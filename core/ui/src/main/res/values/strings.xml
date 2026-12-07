@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Weather conditions -->
+    <string name="condition_clear">Clear</string>
+    <string name="condition_partly_cloudy">Partly cloudy</string>
+    <string name="condition_cloudy">Cloudy</string>
+    <string name="condition_drizzle">Drizzle</string>
+    <string name="condition_rain">Rain</string>
+    <string name="condition_thunderstorm">Thunderstorm</string>
+    <string name="condition_snow">Snow</string>
+    <string name="condition_sleet">Sleet</string>
+    <string name="condition_fog">Fog</string>
+    <string name="condition_haze">Haze</string>
+    <string name="condition_squall">Squalls</string>
+    <string name="condition_tornado">Tornado</string>
+    <string name="condition_unknown">Unknown</string>
+
+    <!-- UV exposure levels -->
+    <string name="uv_level_low">Low</string>
+    <string name="uv_level_moderate">Moderate</string>
+    <string name="uv_level_high">High</string>
+    <string name="uv_level_very_high">Very high</string>
+    <string name="uv_level_extreme">Extreme</string>
+
+    <!-- Units -->
+    <string name="unit_degrees">%1$d°</string>
+    <string name="unit_celsius">%1$d°C</string>
+    <string name="unit_fahrenheit">%1$d°F</string>
+    <string name="unit_kilometers_per_hour">%1$d km/h</string>
+    <string name="unit_miles_per_hour">%1$d mph</string>
+    <string name="unit_kilometers">%1$s km</string>
+    <string name="unit_miles">%1$s mi</string>
+    <string name="unit_hectopascals">%1$d hPa</string>
+    <string name="unit_inches_of_mercury">%1$.2f inHg</string>
+    <string name="unit_percent">%1$d%%</string>
+</resources>
