@@ -1,0 +1,45 @@
+package com.lukic.weatherapp.core.data.di
+
+import android.content.Context
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
+import com.lukic.weatherapp.core.data.repository.FusedLocationRepository
+import com.lukic.weatherapp.core.data.repository.LocaleUnitPreferencesRepository
+import com.lukic.weatherapp.core.data.repository.OfflineFirstWeatherRepository
+import com.lukic.weatherapp.core.domain.repository.LocationRepository
+import com.lukic.weatherapp.core.domain.repository.UnitPreferencesRepository
+import com.lukic.weatherapp.core.domain.repository.WeatherRepository
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import java.time.Clock
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal interface DataBindsModule {
+    @Binds
+    fun bindWeatherRepository(impl: OfflineFirstWeatherRepository): WeatherRepository
+
+    @Binds
+    fun bindLocationRepository(impl: FusedLocationRepository): LocationRepository
+
+    @Binds
+    fun bindUnitPreferencesRepository(impl: LocaleUnitPreferencesRepository): UnitPreferencesRepository
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal object DataModule {
+    @Provides
+    @Singleton
+    fun provideClock(): Clock = Clock.systemUTC()
+
+    @Provides
+    @Singleton
+    fun provideFusedLocationProviderClient(@ApplicationContext context: Context): FusedLocationProviderClient =
+        LocationServices.getFusedLocationProviderClient(context)
+}
