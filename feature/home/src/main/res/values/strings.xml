@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_loading">Loading weather</string>
+    <string name="home_updated_at">Updated %1$s</string>
+    <!-- Place name followed by its country, e.g. "Split, Croatia". -->
+    <string name="home_place_with_country">%1$s, %2$s</string>
+    <!-- Heading when the weather provider reports neither a place name nor a country (e.g. at sea). -->
+    <string name="home_place_unknown">Current location</string>
+    <string name="home_high_low">H %1$s · L %2$s</string>
+    <string name="home_high">High</string>
+    <string name="home_low">Low</string>
+    <string name="home_details_title">Details</string>
+
+    <!-- Detail tiles -->
+    <string name="home_detail_feels_like">Feels like</string>
+    <string name="home_detail_humidity">Humidity</string>
+    <string name="home_detail_wind">Wind</string>
+    <string name="home_detail_pressure">Pressure</string>
+    <string name="home_detail_visibility">Visibility</string>
+    <string name="home_detail_uv_index">UV index</string>
+
+    <!-- Permission -->
+    <string name="home_permission_title">See the weather where you are</string>
+    <string name="home_permission_body">Allow approximate location access to show the weather for your current location. Your location is only used to fetch the weather.</string>
+    <string name="home_permission_action">Allow location access</string>
+    <string name="home_permission_denied_body">Location access is turned off for this app. Enable it in app settings to see your local weather.</string>
+    <string name="home_permission_settings_action">Open settings</string>
+
+    <!-- Location errors -->
+    <string name="home_location_disabled_title">Location is turned off</string>
+    <string name="home_location_disabled_body">Turn on location services so we can find the weather near you.</string>
+    <string name="home_location_disabled_action">Turn on location</string>
+    <string name="home_location_unavailable_title">Couldn\'t find your location</string>
+    <string name="home_location_unavailable_body">Your device couldn\'t determine where you are right now. Please try again in a moment.</string>
+
+    <!-- Network errors -->
+    <string name="home_error_offline_title">You\'re offline</string>
+    <string name="home_error_offline_body">Connect to the internet to load the weather.</string>
+    <string name="home_error_generic_title">Weather is unavailable</string>
+    <string name="home_error_generic_body">We couldn\'t load the weather right now. Please try again.</string>
+    <string name="home_retry">Try again</string>
+
+    <!-- Snackbar messages -->
+    <string name="home_message_offline">You\'re offline. Showing the last saved weather.</string>
+    <string name="home_message_refresh_failed">Couldn\'t refresh the weather.</string>
+    <string name="home_message_location_failed">Couldn\'t update your location. Showing the last known place.</string>
+</resources>
