@@ -1,9 +1,14 @@
 # Overrides on top of Detekt's default configuration (buildUponDefaultConfig = true).
 
 complexity:
+  CyclomaticComplexMethod:
+    # An exhaustive `when` over an enum is a lookup table, not complex logic.
+    ignoreSimpleWhenEntries: true
   LongParameterList:
     # Composables commonly take many parameters (state, callbacks, modifier).
     ignoreAnnotated: ['Composable']
+    # Parameters with defaults act as named builder options (e.g. test data factories).
+    ignoreDefaultParameters: true
   LongMethod:
     ignoreAnnotated: ['Composable']
   TooManyFunctions:
@@ -13,8 +18,6 @@ complexity:
 naming:
   FunctionNaming:
     ignoreAnnotated: ['Composable']
-  TopLevelPropertyNaming:
-    constantPattern: '[A-Z][A-Za-z0-9]*'
 
 style:
   MagicNumber:

@@ -10,4 +10,8 @@ android {
 
 dependencies {
     api(projects.core.model)
+
+    androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(libs.turbine)
 }

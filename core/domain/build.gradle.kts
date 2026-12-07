@@ -6,5 +6,5 @@ plugins {
 dependencies {
     api(projects.core.model)
 
-    implementation(libs.kotlinx.coroutines.core)
+    api(libs.kotlinx.coroutines.core)
 }

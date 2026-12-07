@@ -21,7 +21,13 @@ class DetektConventionPlugin : Plugin<Project> {
                 buildUponDefaultConfig = true
                 parallel = true
                 config.setFrom(isolated.rootProject.projectDirectory.file("config/detekt/detekt.yml"))
-                source.setFrom("src/main/kotlin", "src/main/java", "src/test/kotlin", "src/androidTest/kotlin")
+                source.setFrom(
+                    "src/main/kotlin",
+                    "src/main/java",
+                    "src/test/kotlin",
+                    "src/androidTest/kotlin",
+                    "src/screenshotTest/kotlin",
+                )
             }
 
             tasks.withType<Detekt>().configureEach {
