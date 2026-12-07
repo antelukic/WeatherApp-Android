@@ -1,0 +1,53 @@
+package com.lukic.weatherapp.feature.home
+
+import com.lukic.weatherapp.core.domain.repository.LocationRepository
+import com.lukic.weatherapp.core.domain.repository.UnitPreferencesRepository
+import com.lukic.weatherapp.core.domain.repository.WeatherRepository
+import com.lukic.weatherapp.core.model.location.Coordinates
+import com.lukic.weatherapp.core.model.result.DataResult
+import com.lukic.weatherapp.core.model.result.EmptyResult
+import com.lukic.weatherapp.core.model.result.LocationError
+import com.lukic.weatherapp.core.model.result.NetworkError
+import com.lukic.weatherapp.core.model.units.UnitPreferences
+import com.lukic.weatherapp.core.model.weather.CurrentWeather
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+
+internal class FakeLocationRepository : LocationRepository {
+    var result: DataResult<Coordinates, LocationError> = DataResult.Success(Coordinates(43.51, 16.44))
+    var calls = 0
+
+    override suspend fun getCurrentLocation(): DataResult<Coordinates, LocationError> {
+        calls++
+        return result
+    }
+}
+
+/** In-memory cache; [refreshResult] decides whether a refresh "downloads" [weatherOnRefresh]. */
+internal class FakeWeatherRepository : WeatherRepository {
+    val cache = MutableStateFlow<Map<String, CurrentWeather>>(emptyMap())
+    var refreshResult: EmptyResult<NetworkError> = DataResult.Success(Unit)
+    var weatherOnRefresh: CurrentWeather = HomePreviewData.weather
+    val refreshes = mutableListOf<Pair<Coordinates, Boolean>>()
+
+    /** When set, refreshes suspend until it is completed — to observe in-flight states. */
+    var refreshGate: CompletableDeferred<Unit>? = null
+
+    override fun observeCurrentWeather(coordinates: Coordinates): Flow<CurrentWeather?> =
+        cache.map { it[coordinates.cacheKey] }
+
+    override suspend fun refreshCurrentWeather(coordinates: Coordinates, force: Boolean): EmptyResult<NetworkError> {
+        refreshes += coordinates to force
+        refreshGate?.await()
+        if (refreshResult is DataResult.Success) {
+            cache.value += coordinates.cacheKey to weatherOnRefresh
+        }
+        return refreshResult
+    }
+}
+
+internal class FakeUnitPreferencesRepository : UnitPreferencesRepository {
+    override val unitPreferences = MutableStateFlow(UnitPreferences.Metric)
+}
