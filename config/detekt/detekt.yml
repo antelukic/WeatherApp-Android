@@ -1,5 +1,9 @@
 # Overrides on top of Detekt's default configuration (buildUponDefaultConfig = true).
 
+config:
+  # Compose rules read this option, but their bundled default config doesn't list it, so validation would reject it.
+  excludes: 'Compose>CompositionLocalAllowlist>allowedCompositionLocals'
+
 complexity:
   CyclomaticComplexMethod:
     # An exhaustive `when` over an enum is a lookup table, not complex logic.
@@ -42,6 +46,8 @@ Compose:
     active: true
   CompositionLocalAllowlist:
     active: true
+    # Design tokens provided by WeatherTheme.
+    allowedCompositionLocals: ['LocalWeatherDimensions']
   CompositionLocalNaming:
     active: true
   ComputedStateNeverEqualPolicy:

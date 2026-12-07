@@ -1,0 +1,65 @@
+package com.lukic.weatherapp.core.designsystem.icon
+
+import androidx.annotation.DrawableRes
+import com.lukic.weatherapp.core.designsystem.R
+
+/**
+ * Icon set of the app: Material Symbols Rounded bundled as vector drawables,
+ * so they are crisp at any size, follow the theme tint and work offline.
+ */
+object WeatherIcons {
+    // Weather conditions
+    @DrawableRes val ClearDay = R.drawable.ic_sunny
+
+    @DrawableRes val ClearNight = R.drawable.ic_clear_night
+
+    @DrawableRes val PartlyCloudyDay = R.drawable.ic_partly_cloudy_day
+
+    @DrawableRes val PartlyCloudyNight = R.drawable.ic_partly_cloudy_night
+
+    @DrawableRes val Cloudy = R.drawable.ic_cloud
+
+    @DrawableRes val Drizzle = R.drawable.ic_rainy_light
+
+    @DrawableRes val Rain = R.drawable.ic_rainy
+
+    @DrawableRes val Thunderstorm = R.drawable.ic_thunderstorm
+
+    @DrawableRes val Snow = R.drawable.ic_weather_snowy
+
+    @DrawableRes val Sleet = R.drawable.ic_weather_mix
+
+    @DrawableRes val Fog = R.drawable.ic_foggy
+
+    @DrawableRes val Haze = R.drawable.ic_mist
+
+    @DrawableRes val Tornado = R.drawable.ic_tornado
+
+    @DrawableRes val Wind = R.drawable.ic_air
+
+    // Details
+    @DrawableRes val FeelsLike = R.drawable.ic_thermostat
+
+    @DrawableRes val Humidity = R.drawable.ic_humidity_percentage
+
+    @DrawableRes val Pressure = R.drawable.ic_compress
+
+    @DrawableRes val Visibility = R.drawable.ic_visibility
+
+    @DrawableRes val UvIndex = R.drawable.ic_wb_sunny
+
+    @DrawableRes val High = R.drawable.ic_arrow_upward
+
+    @DrawableRes val Low = R.drawable.ic_arrow_downward
+
+    // States & actions
+    @DrawableRes val Location = R.drawable.ic_near_me
+
+    @DrawableRes val MyLocation = R.drawable.ic_my_location
+
+    @DrawableRes val LocationOff = R.drawable.ic_location_off
+
+    @DrawableRes val LocationDisabled = R.drawable.ic_location_disabled
+
+    @DrawableRes val Offline = R.drawable.ic_cloud_off
+}
