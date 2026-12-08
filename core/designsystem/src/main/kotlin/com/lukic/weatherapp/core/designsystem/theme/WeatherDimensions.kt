@@ -35,6 +35,7 @@ data class WeatherDimensions(
     data class IconSize(
         val small: Dp = 18.dp,
         val medium: Dp = 20.dp,
+        val mediumLarge: Dp = 32.dp,
         val large: Dp = 56.dp,
         val extraLarge: Dp = 64.dp,
     )

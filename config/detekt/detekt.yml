@@ -33,6 +33,9 @@ style:
     ignoreAnnotated: ['Preview', 'PreviewLightDark', 'PreviewScreenSizes']
   MaxLineLength:
     maxLineLength: 120
+  UnusedImports:
+    # Off by default in Detekt, and ktlint (via Spotless) doesn't report unused imports in this setup.
+    active: true
 
 # Compose rules (io.nlopez.compose.rules:detekt) — bundled defaults, Material2 usage forbidden.
 Compose:

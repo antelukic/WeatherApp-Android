@@ -32,8 +32,6 @@ data class NetworkCondition(
 data class NetworkMain(
     @SerialName("temp") val temperature: Double,
     @SerialName("feels_like") val feelsLike: Double,
-    @SerialName("temp_min") val minTemperature: Double,
-    @SerialName("temp_max") val maxTemperature: Double,
     @SerialName("pressure") val pressure: Double,
     @SerialName("humidity") val humidity: Int,
 )

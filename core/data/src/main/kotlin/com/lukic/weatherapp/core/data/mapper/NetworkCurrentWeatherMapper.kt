@@ -22,8 +22,6 @@ internal fun NetworkCurrentWeather.asExternalModel(uvIndex: Double?, fetchedAt: 
         isDay = isDaytime(iconCode = condition?.icon),
         temperature = Temperature(main.temperature),
         feelsLike = Temperature(main.feelsLike),
-        minTemperature = Temperature(main.minTemperature),
-        maxTemperature = Temperature(main.maxTemperature),
         humidity = main.humidity,
         pressure = Pressure(main.pressure),
         visibility = visibility?.let { Distance(it.toDouble()) },
@@ -37,17 +35,20 @@ internal fun NetworkCurrentWeather.asExternalModel(uvIndex: Double?, fetchedAt: 
 
 /** Day/night from sunrise and sunset; falls back to the icon suffix ("d"/"n") near the poles. */
 private fun NetworkCurrentWeather.isDaytime(iconCode: String?): Boolean {
-    val sunrise = sys.sunriseEpochSeconds
-    val sunset = sys.sunsetEpochSeconds
-    return when {
-        sunrise != null && sunset != null && sunrise != 0L && sunset != 0L ->
-            observedAtEpochSeconds in sunrise until sunset
-
-        iconCode != null -> !iconCode.endsWith(NIGHT_ICON_SUFFIX)
-
-        else -> true
+    // Missing or 0 when the sun doesn't rise or set that day (polar day or night).
+    val sunrise = sys.sunriseEpochSeconds?.takeIf { it != 0L }
+    val sunset = sys.sunsetEpochSeconds?.takeIf { it != 0L }
+    return if (sunrise != null &&
+        sunset != null
+    ) {
+        observedAtEpochSeconds in sunrise until sunset
+    } else {
+        isDayIcon(iconCode)
     }
 }
+
+/** Whether an OpenWeatherMap icon code ("10d" or "10n") is a daytime one; daytime when there is no icon. */
+internal fun isDayIcon(iconCode: String?): Boolean = iconCode?.endsWith(NIGHT_ICON_SUFFIX) != true
 
 /** Maps an OpenWeatherMap condition code (https://openweathermap.org/weather-conditions). */
 @Suppress("MagicNumber")

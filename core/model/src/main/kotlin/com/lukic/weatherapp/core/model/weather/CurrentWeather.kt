@@ -18,8 +18,6 @@ data class CurrentWeather(
     val isDay: Boolean,
     val temperature: Temperature,
     val feelsLike: Temperature,
-    val minTemperature: Temperature,
-    val maxTemperature: Temperature,
     /** Relative humidity in percent (0–100). */
     val humidity: Int,
     val pressure: Pressure,

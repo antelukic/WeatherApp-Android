@@ -4,6 +4,7 @@ import com.lukic.weatherapp.core.model.result.LocationError
 import com.lukic.weatherapp.core.model.result.NetworkError
 import com.lukic.weatherapp.core.model.units.UnitPreferences
 import com.lukic.weatherapp.core.model.weather.CurrentWeather
+import com.lukic.weatherapp.core.model.weather.Forecast
 
 sealed interface HomeUiState {
     data object Loading : HomeUiState
@@ -19,6 +20,8 @@ sealed interface HomeUiState {
 
     data class Success(
         val weather: CurrentWeather,
+        /** `null` while no forecast is cached for the location; the forecast section is then hidden. */
+        val forecast: Forecast?,
         val units: UnitPreferences,
         val isRefreshing: Boolean,
         /** A non-blocking problem to surface (e.g. in a snackbar) while showing cached data. */

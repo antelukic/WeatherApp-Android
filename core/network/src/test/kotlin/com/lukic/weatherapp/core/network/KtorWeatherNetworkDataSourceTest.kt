@@ -59,6 +59,37 @@ class KtorWeatherNetworkDataSourceTest {
     }
 
     @Test
+    fun `forecast is requested with coordinates and api key and parsed`() = runTest {
+        val result = dataSource { respondJson(FORECAST_JSON) }.getForecast(coordinates)
+
+        val request = requests.single()
+        assertEquals("api.openweathermap.org", request.url.host)
+        assertEquals("/data/2.5/forecast", request.url.encodedPath)
+        assertEquals("43.51", request.url.parameters["lat"])
+        assertEquals("16.44", request.url.parameters["lon"])
+        assertEquals("test-key", request.url.parameters["appid"])
+
+        val forecast = (result as DataResult.Success).data
+        assertEquals(7200, forecast.city.utcOffsetSeconds)
+        assertEquals(2, forecast.entries.size)
+        val rainy = forecast.entries.first()
+        assertEquals(1781524800, rainy.timeEpochSeconds)
+        assertEquals(291.4, rainy.main.temperature, 0.0)
+        assertEquals(500, rainy.conditions.single().id)
+        assertEquals(0.32, rainy.precipitationProbability, 0.0)
+        assertEquals("d", rainy.sys?.partOfDay)
+    }
+
+    @Test
+    fun `forecast entry without pop or sys uses defaults`() = runTest {
+        val result = dataSource { respondJson(FORECAST_JSON) }.getForecast(coordinates)
+
+        val dry = (result as DataResult.Success).data.entries.last()
+        assertEquals(0.0, dry.precipitationProbability, 0.0)
+        assertEquals(null, dry.sys)
+    }
+
+    @Test
     fun `uv index is requested without the api key`() = runTest {
         val result = dataSource { respondJson("""{"ok":true,"now":{"time":"2026-06-15T12:00:00Z","uvi":5.4}}""") }
             .getUvIndex(coordinates)
@@ -111,6 +142,21 @@ class KtorWeatherNetworkDataSourceTest {
     )
 
     private companion object {
+        val FORECAST_JSON = """
+            {
+              "cod": "200",
+              "cnt": 2,
+              "list": [
+                {"dt": 1781524800, "main": {"temp": 291.4, "feels_like": 290.9, "humidity": 70},
+                 "weather": [{"id": 500, "main": "Rain", "description": "light rain", "icon": "10d"}],
+                 "pop": 0.32, "sys": {"pod": "d"}, "dt_txt": "2026-06-15 12:00:00"},
+                {"dt": 1781535600, "main": {"temp": 289.0},
+                 "weather": [{"id": 800, "main": "Clear", "description": "clear sky", "icon": "01n"}]}
+              ],
+              "city": {"id": 3190261, "name": "Split", "country": "HR", "timezone": 7200}
+            }
+        """.trimIndent()
+
         val CURRENT_WEATHER_JSON = """
             {
               "coord": {"lon": 16.44, "lat": 43.51},

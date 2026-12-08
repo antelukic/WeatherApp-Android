@@ -2,8 +2,9 @@ package com.lukic.weatherapp.feature.home
 
 import com.lukic.weatherapp.core.domain.usecase.GetCurrentLocationUseCase
 import com.lukic.weatherapp.core.domain.usecase.ObserveCurrentWeatherUseCase
+import com.lukic.weatherapp.core.domain.usecase.ObserveForecastUseCase
 import com.lukic.weatherapp.core.domain.usecase.ObserveUnitPreferencesUseCase
-import com.lukic.weatherapp.core.domain.usecase.RefreshCurrentWeatherUseCase
+import com.lukic.weatherapp.core.domain.usecase.RefreshWeatherUseCase
 import com.lukic.weatherapp.core.model.location.Coordinates
 import com.lukic.weatherapp.core.model.result.DataResult
 import com.lukic.weatherapp.core.model.result.LocationError
@@ -37,7 +38,8 @@ class HomeViewModelTest {
         viewModel = HomeViewModel(
             getCurrentLocation = GetCurrentLocationUseCase(locationRepository),
             observeCurrentWeather = ObserveCurrentWeatherUseCase(weatherRepository),
-            refreshCurrentWeather = RefreshCurrentWeatherUseCase(weatherRepository),
+            observeForecast = ObserveForecastUseCase(weatherRepository),
+            refreshWeather = RefreshWeatherUseCase(weatherRepository),
             observeUnitPreferences = ObserveUnitPreferencesUseCase(FakeUnitPreferencesRepository()),
         )
     }
@@ -82,8 +84,21 @@ class HomeViewModelTest {
 
         val state = viewModel.uiState.value as HomeUiState.Success
         assertEquals(HomePreviewData.weather, state.weather)
+        assertEquals(HomePreviewData.forecast, state.forecast)
         assertEquals(false, state.isRefreshing)
         assertEquals(listOf(Coordinates(43.51, 16.44) to false), weatherRepository.refreshes)
+    }
+
+    @Test
+    fun `weather without a cached forecast is shown without the forecast`() = runTest {
+        collectUiState()
+        viewModel.onAction(HomeAction.PermissionStatusChanged(LocationPermissionStatus.Granted))
+
+        weatherRepository.forecastCache.value = emptyMap()
+
+        val state = viewModel.uiState.value as HomeUiState.Success
+        assertEquals(HomePreviewData.weather, state.weather)
+        assertEquals(null, state.forecast)
     }
 
     @Test

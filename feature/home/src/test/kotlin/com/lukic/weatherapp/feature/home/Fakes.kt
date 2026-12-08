@@ -10,6 +10,7 @@ import com.lukic.weatherapp.core.model.result.LocationError
 import com.lukic.weatherapp.core.model.result.NetworkError
 import com.lukic.weatherapp.core.model.units.UnitPreferences
 import com.lukic.weatherapp.core.model.weather.CurrentWeather
+import com.lukic.weatherapp.core.model.weather.Forecast
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,11 +26,16 @@ internal class FakeLocationRepository : LocationRepository {
     }
 }
 
-/** In-memory cache; [refreshResult] decides whether a refresh "downloads" [weatherOnRefresh]. */
+/**
+ * In-memory cache; [refreshResult] decides whether a refresh "downloads" [weatherOnRefresh] and
+ * [forecastOnRefresh].
+ */
 internal class FakeWeatherRepository : WeatherRepository {
     val cache = MutableStateFlow<Map<String, CurrentWeather>>(emptyMap())
+    val forecastCache = MutableStateFlow<Map<String, Forecast>>(emptyMap())
     var refreshResult: EmptyResult<NetworkError> = DataResult.Success(Unit)
     var weatherOnRefresh: CurrentWeather = HomePreviewData.weather
+    var forecastOnRefresh: Forecast = HomePreviewData.forecast
     val refreshes = mutableListOf<Pair<Coordinates, Boolean>>()
 
     /** When set, refreshes suspend until it is completed — to observe in-flight states. */
@@ -38,11 +44,15 @@ internal class FakeWeatherRepository : WeatherRepository {
     override fun observeCurrentWeather(coordinates: Coordinates): Flow<CurrentWeather?> =
         cache.map { it[coordinates.cacheKey] }
 
-    override suspend fun refreshCurrentWeather(coordinates: Coordinates, force: Boolean): EmptyResult<NetworkError> {
+    override fun observeForecast(coordinates: Coordinates): Flow<Forecast?> =
+        forecastCache.map { it[coordinates.cacheKey] }
+
+    override suspend fun refreshWeather(coordinates: Coordinates, force: Boolean): EmptyResult<NetworkError> {
         refreshes += coordinates to force
         refreshGate?.await()
         if (refreshResult is DataResult.Success) {
             cache.value += coordinates.cacheKey to weatherOnRefresh
+            forecastCache.value += coordinates.cacheKey to forecastOnRefresh
         }
         return refreshResult
     }

@@ -97,8 +97,6 @@ class CurrentWeatherDaoTest {
             isDay = true,
             temperatureKelvin = temperatureKelvin,
             feelsLikeKelvin = 293.15,
-            minTemperatureKelvin = 289.15,
-            maxTemperatureKelvin = 297.15,
             humidity = 64,
             pressureHectopascals = 1013.0,
             visibilityMeters = null,

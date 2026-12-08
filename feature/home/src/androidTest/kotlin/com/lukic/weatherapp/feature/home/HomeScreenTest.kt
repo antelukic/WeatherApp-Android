@@ -1,10 +1,16 @@
 package com.lukic.weatherapp.feature.home
 
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
 import com.lukic.weatherapp.core.model.result.LocationError
@@ -89,10 +95,48 @@ class HomeScreenTest {
         setContent(HomePreviewData.success)
 
         composeTestRule.onNodeWithText("Split, Croatia").assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("21°C, Partly cloudy, H 24° · L 16°").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("21°C, Partly cloudy").assertIsDisplayed()
+        scrollTo(hasText("1013 hPa"))
         composeTestRule.onNodeWithText("64%").assertIsDisplayed()
         composeTestRule.onNodeWithText("14 km/h").assertIsDisplayed()
         composeTestRule.onNodeWithText("1013 hPa").assertIsDisplayed()
+    }
+
+    @Test
+    fun success_showsHourlyForecast() {
+        setContent(HomePreviewData.success)
+
+        scrollTo(hasText("Next 24 hours"))
+        composeTestRule.onNodeWithText("Next 24 hours").assertIsDisplayed()
+        composeTestRule
+            .onNodeWithContentDescription("60% chance of precipitation", substring = true)
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun success_showsDailyForecast() {
+        setContent(HomePreviewData.success)
+
+        scrollTo(hasContentDescription("Thursday", substring = true))
+        composeTestRule
+            .onNodeWithContentDescription(
+                "Thursday, Thunderstorm, High 21°, low 14°, 90% chance of precipitation",
+            )
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun success_withoutForecast_hidesForecastSections() {
+        setContent(HomePreviewData.success.copy(forecast = null))
+
+        scrollTo(hasText("Details"))
+        composeTestRule.onNodeWithText("Next 24 hours").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Next days").assertDoesNotExist()
+    }
+
+    /** Scrolls the screen's main list (the outermost scrollable container) until [matcher] is shown. */
+    private fun scrollTo(matcher: SemanticsMatcher) {
+        composeTestRule.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(matcher)
     }
 
     @Test

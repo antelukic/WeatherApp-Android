@@ -3,6 +3,11 @@ package com.lukic.weatherapp.core.data
 import com.lukic.weatherapp.core.network.model.NetworkCondition
 import com.lukic.weatherapp.core.network.model.NetworkCoordinates
 import com.lukic.weatherapp.core.network.model.NetworkCurrentWeather
+import com.lukic.weatherapp.core.network.model.NetworkForecast
+import com.lukic.weatherapp.core.network.model.NetworkForecastCity
+import com.lukic.weatherapp.core.network.model.NetworkForecastEntry
+import com.lukic.weatherapp.core.network.model.NetworkForecastMain
+import com.lukic.weatherapp.core.network.model.NetworkForecastSys
 import com.lukic.weatherapp.core.network.model.NetworkMain
 import com.lukic.weatherapp.core.network.model.NetworkSys
 import com.lukic.weatherapp.core.network.model.NetworkWind
@@ -21,8 +26,6 @@ internal fun networkCurrentWeather(
     main = NetworkMain(
         temperature = 294.15,
         feelsLike = 293.15,
-        minTemperature = 289.15,
-        maxTemperature = 297.15,
         pressure = 1013.0,
         humidity = 64,
     ),
@@ -33,3 +36,20 @@ internal fun networkCurrentWeather(
     utcOffsetSeconds = 7200,
     name = "Split",
 )
+
+/** [steps] forecast entries in 3-hour steps starting at [startEpochSeconds]. */
+internal fun networkForecast(startEpochSeconds: Long = 1_781_524_800, steps: Int = 40, utcOffsetSeconds: Int = 7200) =
+    NetworkForecast(
+        entries = List(steps) { index ->
+            NetworkForecastEntry(
+                timeEpochSeconds = startEpochSeconds + index * THREE_HOURS_SECONDS,
+                main = NetworkForecastMain(temperature = 290.0 + index),
+                conditions = listOf(NetworkCondition(id = 500, icon = "10d")),
+                precipitationProbability = 0.4,
+                sys = NetworkForecastSys(partOfDay = "d"),
+            )
+        },
+        city = NetworkForecastCity(utcOffsetSeconds = utcOffsetSeconds),
+    )
+
+private const val THREE_HOURS_SECONDS = 3 * 60 * 60L

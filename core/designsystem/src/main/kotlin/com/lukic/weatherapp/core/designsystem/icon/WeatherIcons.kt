@@ -48,9 +48,7 @@ object WeatherIcons {
 
     @DrawableRes val UvIndex = R.drawable.ic_wb_sunny
 
-    @DrawableRes val High = R.drawable.ic_arrow_upward
-
-    @DrawableRes val Low = R.drawable.ic_arrow_downward
+    @DrawableRes val PrecipitationChance = R.drawable.ic_water_drop
 
     // States & actions
     @DrawableRes val Location = R.drawable.ic_near_me

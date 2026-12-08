@@ -26,11 +26,9 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,7 +55,10 @@ import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
 import com.lukic.weatherapp.core.model.result.LocationError
 import com.lukic.weatherapp.core.model.result.NetworkError
 import com.lukic.weatherapp.feature.home.component.CurrentConditionsCard
+import com.lukic.weatherapp.feature.home.component.DailyForecastCard
+import com.lukic.weatherapp.feature.home.component.HourlyForecastCard
 import com.lukic.weatherapp.feature.home.component.LocationHeader
+import com.lukic.weatherapp.feature.home.component.SectionTitle
 import com.lukic.weatherapp.feature.home.component.WeatherDetail
 import com.lukic.weatherapp.feature.home.component.WeatherDetailTile
 import com.lukic.weatherapp.feature.home.component.weatherDetails
@@ -268,12 +269,30 @@ private fun WeatherContent(
             item(key = "current", span = { GridItemSpan(maxLineSpan) }) {
                 CurrentConditionsCard(weather = state.weather, units = state.units)
             }
+            state.forecast?.let { forecast ->
+                if (forecast.hourly.isNotEmpty()) {
+                    item(key = "hourly_title", span = { GridItemSpan(maxLineSpan) }) {
+                        SectionTitle(text = stringResource(R.string.home_forecast_hourly_title))
+                    }
+                    item(key = "hourly", span = { GridItemSpan(maxLineSpan) }) {
+                        HourlyForecastCard(
+                            hourly = forecast.hourly,
+                            utcOffset = forecast.utcOffset,
+                            units = state.units,
+                        )
+                    }
+                }
+                if (forecast.daily.isNotEmpty()) {
+                    item(key = "daily_title", span = { GridItemSpan(maxLineSpan) }) {
+                        SectionTitle(text = stringResource(R.string.home_forecast_daily_title))
+                    }
+                    item(key = "daily", span = { GridItemSpan(maxLineSpan) }) {
+                        DailyForecastCard(daily = forecast.daily, units = state.units)
+                    }
+                }
+            }
             item(key = "details_title", span = { GridItemSpan(maxLineSpan) }) {
-                Text(
-                    text = stringResource(R.string.home_details_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = dimensions.spacing.medium, start = dimensions.spacing.extraSmall),
-                )
+                SectionTitle(text = stringResource(R.string.home_details_title))
             }
             items(details, key = WeatherDetail::key) { detail ->
                 WeatherDetailTile(detail = detail)
