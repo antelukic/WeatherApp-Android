@@ -13,6 +13,7 @@ import com.lukic.weatherapp.core.model.units.SpeedUnit
 import com.lukic.weatherapp.core.model.units.TemperatureUnit
 import com.lukic.weatherapp.core.model.units.UnitPreferences
 import com.lukic.weatherapp.core.model.weather.WeatherCondition
+import com.lukic.weatherapp.core.ui.weather.WeatherPreviewData
 
 /** Reference images live in src/screenshotTestDebug/reference; update with `updateDebugScreenshotTest`. */
 class HomeScreenScreenshotTest {
@@ -27,7 +28,7 @@ class HomeScreenScreenshotTest {
     @Composable
     private fun SuccessImperialNight() = Screen(
         HomePreviewData.success.copy(
-            weather = HomePreviewData.weather.copy(condition = WeatherCondition.Clear, isDay = false),
+            weather = WeatherPreviewData.weather.copy(condition = WeatherCondition.Clear, isDay = false),
             units = UnitPreferences(
                 temperature = TemperatureUnit.Fahrenheit,
                 speed = SpeedUnit.MilesPerHour,
@@ -73,6 +74,7 @@ class HomeScreenScreenshotTest {
                 onRefresh = {},
                 onRetry = {},
                 onMessageDismiss = {},
+                onSearchClick = {},
             )
         }
     }

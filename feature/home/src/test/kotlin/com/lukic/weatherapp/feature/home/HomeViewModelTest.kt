@@ -9,6 +9,7 @@ import com.lukic.weatherapp.core.model.location.Coordinates
 import com.lukic.weatherapp.core.model.result.DataResult
 import com.lukic.weatherapp.core.model.result.LocationError
 import com.lukic.weatherapp.core.model.result.NetworkError
+import com.lukic.weatherapp.core.ui.weather.WeatherPreviewData
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
@@ -83,8 +84,8 @@ class HomeViewModelTest {
         viewModel.onAction(HomeAction.PermissionStatusChanged(LocationPermissionStatus.Granted))
 
         val state = viewModel.uiState.value as HomeUiState.Success
-        assertEquals(HomePreviewData.weather, state.weather)
-        assertEquals(HomePreviewData.forecast, state.forecast)
+        assertEquals(WeatherPreviewData.weather, state.weather)
+        assertEquals(WeatherPreviewData.forecast, state.forecast)
         assertEquals(false, state.isRefreshing)
         assertEquals(listOf(Coordinates(43.51, 16.44) to false), weatherRepository.refreshes)
     }
@@ -97,7 +98,7 @@ class HomeViewModelTest {
         weatherRepository.forecastCache.value = emptyMap()
 
         val state = viewModel.uiState.value as HomeUiState.Success
-        assertEquals(HomePreviewData.weather, state.weather)
+        assertEquals(WeatherPreviewData.weather, state.weather)
         assertEquals(null, state.forecast)
     }
 
@@ -153,7 +154,7 @@ class HomeViewModelTest {
         viewModel.onAction(HomeAction.Refresh)
 
         val state = viewModel.uiState.value as HomeUiState.Success
-        assertEquals(HomePreviewData.weather, state.weather)
+        assertEquals(WeatherPreviewData.weather, state.weather)
         assertEquals(HomeMessage.RefreshFailed(NetworkError.NoInternet), state.message)
 
         viewModel.onAction(HomeAction.DismissMessage)

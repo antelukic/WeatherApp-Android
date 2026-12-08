@@ -51,6 +51,14 @@ object WeatherIcons {
     @DrawableRes val PrecipitationChance = R.drawable.ic_water_drop
 
     // States & actions
+    @DrawableRes val Back = R.drawable.ic_arrow_back
+
+    @DrawableRes val Clear = R.drawable.ic_close
+
+    @DrawableRes val Search = R.drawable.ic_search
+
+    @DrawableRes val History = R.drawable.ic_history
+
     @DrawableRes val Location = R.drawable.ic_near_me
 
     @DrawableRes val MyLocation = R.drawable.ic_my_location

@@ -15,6 +15,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
 import com.lukic.weatherapp.core.model.result.LocationError
 import com.lukic.weatherapp.core.model.result.NetworkError
+import com.lukic.weatherapp.core.ui.weather.WeatherPreviewData
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -39,9 +40,19 @@ class HomeScreenTest {
                     onRefresh = { calls += "refresh" },
                     onRetry = { calls += "retry" },
                     onMessageDismiss = { calls += "messageDismiss" },
+                    onSearchClick = { calls += "search" },
                 )
             }
         }
+    }
+
+    @Test
+    fun searchBar_opensSearch() {
+        setContent(HomeUiState.PermissionRequired(permanentlyDenied = false))
+
+        composeTestRule.onNodeWithText("Search for a city").performClick()
+
+        assertEquals(listOf("search"), calls)
     }
 
     @Test
@@ -161,7 +172,7 @@ class HomeScreenTest {
     }
 
     private fun successWith(locationName: String, countryCode: String?) = HomePreviewData.success.copy(
-        weather = HomePreviewData.weather.copy(locationName = locationName, countryCode = countryCode),
+        weather = WeatherPreviewData.weather.copy(locationName = locationName, countryCode = countryCode),
     )
 
     @Test

@@ -33,4 +33,34 @@
     <string name="unit_hectopascals">%1$d hPa</string>
     <string name="unit_inches_of_mercury">%1$.2f inHg</string>
     <string name="unit_percent">%1$d%%</string>
+
+    <!-- Weather content shared by features -->
+    <string name="weather_updated_at">Updated %1$s</string>
+    <!-- Place name followed by its country, e.g. "Split, Croatia". -->
+    <string name="weather_place_with_country">%1$s, %2$s</string>
+    <!-- Heading when the weather provider reports neither a place name nor a country (e.g. at sea). -->
+    <string name="weather_place_unknown">Current location</string>
+    <string name="weather_details_title">Details</string>
+    <string name="weather_forecast_hourly_title">Next 24 hours</string>
+    <string name="weather_forecast_daily_title">Next days</string>
+    <!-- Screen reader text for a forecast's chance of rain or snow; %1$s is a percentage like "60%". -->
+    <string name="weather_forecast_precipitation_description">%1$s chance of precipitation</string>
+    <!-- Screen reader text for a day's temperature range, e.g. "High 22°, low 15°". -->
+    <string name="weather_forecast_high_low_description">High %1$s, low %2$s</string>
+    <string name="weather_detail_feels_like">Feels like</string>
+    <string name="weather_detail_humidity">Humidity</string>
+    <string name="weather_detail_wind">Wind</string>
+    <string name="weather_detail_pressure">Pressure</string>
+    <string name="weather_detail_visibility">Visibility</string>
+    <string name="weather_detail_uv_index">UV index</string>
+
+    <!-- Loading and errors shared by weather screens -->
+    <string name="weather_loading">Loading weather</string>
+    <string name="weather_error_offline_title">You\'re offline</string>
+    <string name="weather_error_offline_body">Connect to the internet to load the weather.</string>
+    <string name="weather_error_generic_title">Weather is unavailable</string>
+    <string name="weather_error_generic_body">We couldn\'t load the weather right now. Please try again.</string>
+    <string name="weather_retry">Try again</string>
+    <string name="weather_message_offline">You\'re offline. Showing the last saved weather.</string>
+    <string name="weather_message_refresh_failed">Couldn\'t refresh the weather.</string>
 </resources>

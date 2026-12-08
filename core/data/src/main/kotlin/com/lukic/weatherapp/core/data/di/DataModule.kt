@@ -3,9 +3,11 @@ package com.lukic.weatherapp.core.data.di
 import android.content.Context
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
-import com.lukic.weatherapp.core.data.repository.FusedLocationRepository
-import com.lukic.weatherapp.core.data.repository.LocaleUnitPreferencesRepository
-import com.lukic.weatherapp.core.data.repository.OfflineFirstWeatherRepository
+import com.lukic.weatherapp.core.data.repository.CityRepositoryImpl
+import com.lukic.weatherapp.core.data.repository.LocationRepositoryImpl
+import com.lukic.weatherapp.core.data.repository.UnitPreferencesRepositoryImpl
+import com.lukic.weatherapp.core.data.repository.WeatherRepositoryImpl
+import com.lukic.weatherapp.core.domain.repository.CityRepository
 import com.lukic.weatherapp.core.domain.repository.LocationRepository
 import com.lukic.weatherapp.core.domain.repository.UnitPreferencesRepository
 import com.lukic.weatherapp.core.domain.repository.WeatherRepository
@@ -22,13 +24,16 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 internal interface DataBindsModule {
     @Binds
-    fun bindWeatherRepository(impl: OfflineFirstWeatherRepository): WeatherRepository
+    fun bindWeatherRepository(impl: WeatherRepositoryImpl): WeatherRepository
 
     @Binds
-    fun bindLocationRepository(impl: FusedLocationRepository): LocationRepository
+    fun bindCityRepository(impl: CityRepositoryImpl): CityRepository
 
     @Binds
-    fun bindUnitPreferencesRepository(impl: LocaleUnitPreferencesRepository): UnitPreferencesRepository
+    fun bindLocationRepository(impl: LocationRepositoryImpl): LocationRepository
+
+    @Binds
+    fun bindUnitPreferencesRepository(impl: UnitPreferencesRepositoryImpl): UnitPreferencesRepository
 }
 
 @Module

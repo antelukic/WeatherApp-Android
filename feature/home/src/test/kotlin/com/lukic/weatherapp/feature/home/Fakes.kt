@@ -11,6 +11,7 @@ import com.lukic.weatherapp.core.model.result.NetworkError
 import com.lukic.weatherapp.core.model.units.UnitPreferences
 import com.lukic.weatherapp.core.model.weather.CurrentWeather
 import com.lukic.weatherapp.core.model.weather.Forecast
+import com.lukic.weatherapp.core.ui.weather.WeatherPreviewData
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,8 +35,8 @@ internal class FakeWeatherRepository : WeatherRepository {
     val cache = MutableStateFlow<Map<String, CurrentWeather>>(emptyMap())
     val forecastCache = MutableStateFlow<Map<String, Forecast>>(emptyMap())
     var refreshResult: EmptyResult<NetworkError> = DataResult.Success(Unit)
-    var weatherOnRefresh: CurrentWeather = HomePreviewData.weather
-    var forecastOnRefresh: Forecast = HomePreviewData.forecast
+    var weatherOnRefresh: CurrentWeather = WeatherPreviewData.weather
+    var forecastOnRefresh: Forecast = WeatherPreviewData.forecast
     val refreshes = mutableListOf<Pair<Coordinates, Boolean>>()
 
     /** When set, refreshes suspend until it is completed — to observe in-flight states. */

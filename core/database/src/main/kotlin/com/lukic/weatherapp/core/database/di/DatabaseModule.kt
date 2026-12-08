@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.lukic.weatherapp.core.database.WeatherDatabase
 import com.lukic.weatherapp.core.database.dao.CurrentWeatherDao
 import com.lukic.weatherapp.core.database.dao.ForecastDao
+import com.lukic.weatherapp.core.database.dao.RecentCityDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -30,4 +31,7 @@ internal object DatabaseModule {
 
     @Provides
     fun provideForecastDao(database: WeatherDatabase): ForecastDao = database.forecastDao()
+
+    @Provides
+    fun provideRecentCityDao(database: WeatherDatabase): RecentCityDao = database.recentCityDao()
 }

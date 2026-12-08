@@ -1,8 +1,10 @@
 package com.lukic.weatherapp.core.network.di
 
 import com.lukic.weatherapp.core.network.BuildConfig
-import com.lukic.weatherapp.core.network.datasource.KtorWeatherNetworkDataSource
+import com.lukic.weatherapp.core.network.datasource.CityNetworkDataSource
+import com.lukic.weatherapp.core.network.datasource.CityNetworkDataSourceImpl
 import com.lukic.weatherapp.core.network.datasource.WeatherNetworkDataSource
+import com.lukic.weatherapp.core.network.datasource.WeatherNetworkDataSourceImpl
 import com.lukic.weatherapp.core.network.ktor.createHttpClient
 import dagger.Binds
 import dagger.Module
@@ -44,5 +46,8 @@ internal object NetworkModule {
 @InstallIn(SingletonComponent::class)
 internal interface NetworkBindsModule {
     @Binds
-    fun bindWeatherNetworkDataSource(impl: KtorWeatherNetworkDataSource): WeatherNetworkDataSource
+    fun bindWeatherNetworkDataSource(impl: WeatherNetworkDataSourceImpl): WeatherNetworkDataSource
+
+    @Binds
+    fun bindCityNetworkDataSource(impl: CityNetworkDataSourceImpl): CityNetworkDataSource
 }

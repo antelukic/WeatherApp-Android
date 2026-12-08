@@ -1,0 +1,106 @@
+package com.lukic.weatherapp.core.ui.weather
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
+import com.lukic.weatherapp.core.model.units.UnitPreferences
+import com.lukic.weatherapp.core.model.weather.CurrentWeather
+import com.lukic.weatherapp.core.model.weather.Forecast
+import com.lukic.weatherapp.core.ui.R
+
+/**
+ * A location's weather as a pull-to-refresh list: header, current conditions, forecast (when one is
+ * available) and detail tiles. Shared by every screen that shows weather. [locationName] overrides the
+ * provider's place name; [isCurrentLocation] marks the device's own location in the header.
+ */
+@OptIn(ExperimentalMaterial3Api::class) // PullToRefreshBox
+@Composable
+fun WeatherContent(
+    weather: CurrentWeather,
+    forecast: Forecast?,
+    units: UnitPreferences,
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    locationName: String = weather.locationName,
+    isCurrentLocation: Boolean = true,
+) {
+    val details = weatherDetails(weather, units)
+    val dimensions = WeatherTheme.dimensions
+    PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
+        modifier = modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding()),
+    ) {
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minSize = DETAIL_TILE_MIN_WIDTH.dp),
+            // Keep line lengths and the hero card readable on large screens.
+            modifier = Modifier
+                .fillMaxHeight()
+                .widthIn(max = dimensions.maxContentWidth)
+                .align(Alignment.TopCenter),
+            contentPadding = PaddingValues(
+                start = dimensions.spacing.large,
+                end = dimensions.spacing.large,
+                top = dimensions.spacing.small,
+                bottom = dimensions.spacing.large + contentPadding.calculateBottomPadding(),
+            ),
+            horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(dimensions.spacing.medium),
+        ) {
+            item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
+                LocationHeader(weather = weather, locationName = locationName, isCurrentLocation = isCurrentLocation)
+            }
+            item(key = "current", span = { GridItemSpan(maxLineSpan) }) {
+                CurrentConditionsCard(weather = weather, units = units)
+            }
+            forecast?.let { forecast ->
+                if (forecast.hourly.isNotEmpty()) {
+                    item(key = "hourly_title", span = { GridItemSpan(maxLineSpan) }) {
+                        SectionTitle(text = stringResource(R.string.weather_forecast_hourly_title))
+                    }
+                    item(key = "hourly", span = { GridItemSpan(maxLineSpan) }) {
+                        HourlyForecastCard(
+                            hourly = forecast.hourly,
+                            utcOffset = forecast.utcOffset,
+                            units = units,
+                        )
+                    }
+                }
+                if (forecast.daily.isNotEmpty()) {
+                    item(key = "daily_title", span = { GridItemSpan(maxLineSpan) }) {
+                        SectionTitle(text = stringResource(R.string.weather_forecast_daily_title))
+                    }
+                    item(key = "daily", span = { GridItemSpan(maxLineSpan) }) {
+                        DailyForecastCard(daily = forecast.daily, units = units)
+                    }
+                }
+            }
+            item(key = "details_title", span = { GridItemSpan(maxLineSpan) }) {
+                SectionTitle(text = stringResource(R.string.weather_details_title))
+            }
+            items(details, key = WeatherDetail::key) { detail ->
+                WeatherDetailTile(detail = detail)
+            }
+        }
+    }
+}
+
+/** Narrowest a detail tile may get before the grid drops a column. */
+private const val DETAIL_TILE_MIN_WIDTH = 160

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_placeholder">Search for a city</string>
+    <string name="search_back">Back</string>
+    <string name="search_clear">Clear search</string>
+    <string name="search_loading">Searching</string>
+    <string name="search_hint">Find the weather anywhere by searching for a city.</string>
+
+    <!-- A search result's region, e.g. "Virginia, United States". -->
+    <string name="search_city_region">%1$s, %2$s</string>
+
+    <!-- Recent cities -->
+    <string name="search_recent_title">Recent</string>
+    <string name="search_recent_clear_all">Clear all</string>
+    <!-- Screen reader label for the button removing one recent city; %1$s is the city name. -->
+    <string name="search_recent_remove">Remove %1$s</string>
+
+    <!-- No results and errors -->
+    <string name="search_no_results_title">No cities found</string>
+    <string name="search_no_results_body">Check the spelling, or try a larger city nearby.</string>
+    <string name="search_error_offline_title">You\'re offline</string>
+    <string name="search_error_offline_body">Connect to the internet to search for cities.</string>
+    <string name="search_error_generic_title">Search is unavailable</string>
+    <string name="search_error_generic_body">We couldn\'t search right now. Please try again.</string>
+    <string name="search_retry">Try again</string>
+</resources>

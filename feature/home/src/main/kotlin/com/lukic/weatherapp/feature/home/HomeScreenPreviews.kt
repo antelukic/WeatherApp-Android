@@ -17,6 +17,7 @@ private fun HomeScreenPreview(uiState: HomeUiState) {
             onRefresh = {},
             onRetry = {},
             onMessageDismiss = {},
+            onSearchClick = {},
         )
     }
 }
