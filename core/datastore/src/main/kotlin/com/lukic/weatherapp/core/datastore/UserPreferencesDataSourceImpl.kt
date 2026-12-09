@@ -1,6 +1,7 @@
 package com.lukic.weatherapp.core.datastore
 
 import androidx.datastore.core.DataStore
+import com.lukic.weatherapp.core.model.settings.ThemeMode
 import com.lukic.weatherapp.core.model.units.ChosenUnits
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
@@ -11,11 +12,17 @@ internal class UserPreferencesDataSourceImpl @Inject constructor(
     private val dataStore: DataStore<UserPreferencesData>,
 ) : UserPreferencesDataSource {
 
-    override val chosenUnits: Flow<ChosenUnits> = dataStore.dataOrDefault(UserPreferencesData())
-        .map { it.chosenUnits() }
-        .distinctUntilChanged()
+    private val data = dataStore.dataOrDefault(UserPreferencesData())
+
+    override val chosenUnits: Flow<ChosenUnits> = data.map { it.chosenUnits() }.distinctUntilChanged()
+
+    override val themeMode: Flow<ThemeMode> = data.map { it.chosenThemeMode() }.distinctUntilChanged()
 
     override suspend fun updateChosenUnits(transform: (ChosenUnits) -> ChosenUnits) {
         dataStore.updateDataOrKeep { data -> data.withChosenUnits(transform(data.chosenUnits())) }
+    }
+
+    override suspend fun setThemeMode(mode: ThemeMode) {
+        dataStore.updateDataOrKeep { it.withThemeMode(mode) }
     }
 }

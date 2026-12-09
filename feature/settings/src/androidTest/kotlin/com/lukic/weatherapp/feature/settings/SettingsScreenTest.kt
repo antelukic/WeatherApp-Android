@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
+import com.lukic.weatherapp.core.model.settings.ThemeMode
 import com.lukic.weatherapp.core.model.units.SpeedUnit
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -27,7 +28,7 @@ class SettingsScreenTest {
     private val actions = mutableListOf<SettingsAction>()
     private var backClicks = 0
 
-    private fun setContent(uiState: SettingsUiState = SettingsUiState.Success(SettingsPreviewData.units)) {
+    private fun setContent(uiState: SettingsUiState = SettingsPreviewData.uiState) {
         composeTestRule.setContent {
             WeatherTheme {
                 SettingsScreen(uiState = uiState, onBack = { backClicks++ }, onAction = { actions += it })
@@ -43,6 +44,19 @@ class SettingsScreenTest {
         composeTestRule.onNodeWithText("Knots (kn)").assertIsDisplayed()
         composeTestRule.onNodeWithText("Use device settings: Kilometers (km)").assertIsDisplayed()
         composeTestRule.onNodeWithText("Millimeters of mercury (mmHg)").assertIsDisplayed()
+    }
+
+    @Test
+    fun themeDialog_marksTheCurrentThemeAndSendsTheNewChoice() {
+        setContent()
+
+        composeTestRule.onNodeWithText("System default").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Theme").performClick()
+        composeTestRule.onNode(radio("System default")).assertIsSelected()
+        composeTestRule.onNode(radio("Dark")).performClick()
+
+        assertEquals(listOf(SettingsAction.ChooseThemeMode(ThemeMode.Dark)), actions)
+        composeTestRule.onNodeWithText("Cancel").assertDoesNotExist()
     }
 
     @Test

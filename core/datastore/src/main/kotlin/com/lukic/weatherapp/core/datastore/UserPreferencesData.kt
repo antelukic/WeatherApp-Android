@@ -1,5 +1,6 @@
 package com.lukic.weatherapp.core.datastore
 
+import com.lukic.weatherapp.core.model.settings.ThemeMode
 import com.lukic.weatherapp.core.model.units.ChosenUnits
 import com.lukic.weatherapp.core.model.units.DistanceUnit
 import com.lukic.weatherapp.core.model.units.PressureUnit
@@ -8,7 +9,7 @@ import com.lukic.weatherapp.core.model.units.TemperatureUnit
 import kotlinx.serialization.Serializable
 
 /**
- * The user's settings. Units are stored as fixed ids rather than enum names, so renaming an enum value can't
+ * The user's settings. Choices are stored as fixed ids rather than enum names, so renaming an enum value can't
  * break saved settings; `null` (or an id this version doesn't know, e.g. from a newer version's backup)
  * follows the device.
  */
@@ -18,6 +19,7 @@ internal data class UserPreferencesData(
     val speedUnit: String? = null,
     val distanceUnit: String? = null,
     val pressureUnit: String? = null,
+    val themeMode: String? = null,
 )
 
 internal fun UserPreferencesData.chosenUnits() = ChosenUnits(
@@ -34,6 +36,18 @@ internal fun UserPreferencesData.withChosenUnits(units: ChosenUnits) = copy(
     distanceUnit = units.distance?.id,
     pressureUnit = units.pressure?.id,
 )
+
+internal fun UserPreferencesData.chosenThemeMode() =
+    ThemeMode.entries.firstOrNull { it.id == themeMode } ?: ThemeMode.System
+
+internal fun UserPreferencesData.withThemeMode(mode: ThemeMode) = copy(themeMode = mode.id)
+
+private val ThemeMode.id
+    get() = when (this) {
+        ThemeMode.System -> "system"
+        ThemeMode.Light -> "light"
+        ThemeMode.Dark -> "dark"
+    }
 
 private val TemperatureUnit.id
     get() = when (this) {

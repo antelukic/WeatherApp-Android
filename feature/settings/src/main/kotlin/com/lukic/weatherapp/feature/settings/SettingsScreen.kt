@@ -42,11 +42,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lukic.weatherapp.core.designsystem.icon.WeatherIcons
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
+import com.lukic.weatherapp.core.model.settings.ThemeMode
 import com.lukic.weatherapp.core.model.units.DistanceUnit
 import com.lukic.weatherapp.core.model.units.PressureUnit
 import com.lukic.weatherapp.core.model.units.SpeedUnit
 import com.lukic.weatherapp.core.model.units.TemperatureUnit
 import com.lukic.weatherapp.core.model.units.UnitSettings
+import kotlin.enums.enumEntries
 
 @Composable
 internal fun SettingsRoute(
@@ -84,59 +86,70 @@ internal fun SettingsScreen(
     ) { innerPadding ->
         // The stored settings are read within milliseconds, so nothing is shown while loading.
         if (uiState is SettingsUiState.Success) {
-            SettingsContent(units = uiState.units, onAction = onAction, contentPadding = innerPadding)
+            SettingsContent(uiState = uiState, onAction = onAction, contentPadding = innerPadding)
         }
     }
 }
 
 /**
- * One unit setting: a row showing the current choice and the dialog to change it. [choose] makes the action
- * for a picked unit, `null` going back to the device's.
+ * One setting picked from a few [options]: a row showing the [selected] option and a dialog to change it.
+ * [choose] makes the action for a picked option.
  */
-private class UnitSetting<T : Any>(
+private class ChoiceSetting<T>(
     @param:StringRes val title: Int,
-    val units: List<T>,
-    val chosen: T?,
-    val device: T,
+    val options: List<T>,
+    val selected: T,
     val label: @Composable (T) -> String,
-    val choose: (T?) -> SettingsAction,
-) {
-    /** The chosen unit, or the device's when none is chosen. */
-    @Composable
-    fun summary(): String = if (chosen != null) label(chosen) else deviceLabel()
+    val choose: (T) -> SettingsAction,
+)
 
-    @Composable
-    fun deviceLabel(): String = stringResource(R.string.settings_unit_device, label(device))
-}
+/** A unit setting: every unit of [T] plus `null` for "Use device settings", which shows the [device] unit. */
+private inline fun <reified T : Enum<T>> unitSetting(
+    @StringRes title: Int,
+    chosen: T?,
+    device: T,
+    noinline label: @Composable (T) -> String,
+    noinline choose: (T?) -> SettingsAction,
+) = ChoiceSetting(
+    title = title,
+    options = listOf(null) + enumEntries<T>(),
+    selected = chosen,
+    label = { unit -> if (unit != null) label(unit) else stringResource(R.string.settings_unit_device, label(device)) },
+    choose = choose,
+)
 
-private fun UnitSettings.asUnitSettingList(): List<UnitSetting<*>> = listOf(
-    UnitSetting(
+private fun themeSetting(themeMode: ThemeMode) = ChoiceSetting(
+    title = R.string.settings_theme,
+    options = ThemeMode.entries,
+    selected = themeMode,
+    label = { it.label() },
+    choose = SettingsAction::ChooseThemeMode,
+)
+
+private fun UnitSettings.asSettingList(): List<ChoiceSetting<*>> = listOf(
+    unitSetting(
         title = R.string.settings_temperature,
-        units = TemperatureUnit.entries,
         chosen = chosen.temperature,
         device = device.temperature,
         label = { it.label() },
         choose = SettingsAction::ChooseTemperatureUnit,
     ),
-    UnitSetting(
+    unitSetting(
         title = R.string.settings_wind_speed,
-        units = SpeedUnit.entries,
         chosen = chosen.speed,
         device = device.speed,
         label = { it.label() },
         choose = SettingsAction::ChooseSpeedUnit,
     ),
-    UnitSetting(
+    unitSetting(
         title = R.string.settings_distance,
-        units = DistanceUnit.entries,
         chosen = chosen.distance,
         device = device.distance,
         label = { it.label() },
         choose = SettingsAction::ChooseDistanceUnit,
     ),
-    UnitSetting(
+    unitSetting(
         title = R.string.settings_pressure,
-        units = PressureUnit.entries,
         chosen = chosen.pressure,
         device = device.pressure,
         label = { it.label() },
@@ -145,8 +158,13 @@ private fun UnitSettings.asUnitSettingList(): List<UnitSetting<*>> = listOf(
 )
 
 @Composable
-private fun SettingsContent(units: UnitSettings, onAction: (SettingsAction) -> Unit, contentPadding: PaddingValues) {
-    val settings = units.asUnitSettingList()
+private fun SettingsContent(
+    uiState: SettingsUiState.Success,
+    onAction: (SettingsAction) -> Unit,
+    contentPadding: PaddingValues,
+) {
+    val appearance = listOf(themeSetting(uiState.themeMode))
+    val units = uiState.units.asSettingList()
     // The title of the setting whose dialog is open; a string resource id survives configuration changes.
     var openDialog by rememberSaveable { mutableStateOf<Int?>(null) }
     Column(
@@ -158,16 +176,26 @@ private fun SettingsContent(units: UnitSettings, onAction: (SettingsAction) -> U
             .wrapContentWidth()
             .widthIn(max = WeatherTheme.dimensions.maxContentWidth),
     ) {
-        SectionHeader(stringResource(R.string.settings_units))
-        settings.forEach { setting ->
-            ListItem(onClick = { openDialog = setting.title }, supportingContent = { Text(setting.summary()) }) {
-                Text(stringResource(setting.title))
-            }
-        }
+        SettingsSection(title = R.string.settings_appearance, settings = appearance, onClick = { openDialog = it })
+        SettingsSection(title = R.string.settings_units, settings = units, onClick = { openDialog = it })
     }
 
-    settings.firstOrNull { it.title == openDialog }?.let { setting ->
-        UnitChoiceDialog(setting = setting, onAction = onAction, onDismiss = { openDialog = null })
+    (appearance + units).firstOrNull { it.title == openDialog }?.let { setting ->
+        ChoiceDialog(setting = setting, onAction = onAction, onDismiss = { openDialog = null })
+    }
+}
+
+/** A titled group of settings; [onClick] gets the title of the tapped setting. */
+@Composable
+private fun SettingsSection(@StringRes title: Int, settings: List<ChoiceSetting<*>>, onClick: (Int) -> Unit) {
+    SectionHeader(stringResource(title))
+    settings.forEach { setting -> SettingRow(setting = setting, onClick = { onClick(setting.title) }) }
+}
+
+@Composable
+private fun <T> SettingRow(setting: ChoiceSetting<T>, onClick: () -> Unit) {
+    ListItem(onClick = onClick, supportingContent = { Text(setting.label(setting.selected)) }) {
+        Text(stringResource(setting.title))
     }
 }
 
@@ -185,28 +213,23 @@ private fun SectionHeader(text: String) {
     )
 }
 
-/**
- * Lets the user pick one of the [setting]'s units, or go back to the device's. Picking closes the dialog, as in
- * the system settings.
- */
+/** Lets the user pick one of the [setting]'s options. Picking closes the dialog, as in the system settings. */
 @Composable
-private fun <T : Any> UnitChoiceDialog(
-    setting: UnitSetting<T>,
-    onAction: (SettingsAction) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val choose = { unit: T? ->
-        onAction(setting.choose(unit))
-        onDismiss()
-    }
+private fun <T> ChoiceDialog(setting: ChoiceSetting<T>, onAction: (SettingsAction) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(setting.title)) },
         text = {
             Column(modifier = Modifier.selectableGroup()) {
-                ChoiceRow(text = setting.deviceLabel(), selected = setting.chosen == null, onClick = { choose(null) })
-                setting.units.forEach { unit ->
-                    ChoiceRow(text = setting.label(unit), selected = setting.chosen == unit, onClick = { choose(unit) })
+                setting.options.forEach { option ->
+                    ChoiceRow(
+                        text = setting.label(option),
+                        selected = option == setting.selected,
+                        onClick = {
+                            onAction(setting.choose(option))
+                            onDismiss()
+                        },
+                    )
                 }
             }
         },
@@ -264,5 +287,14 @@ private fun PressureUnit.label(): String = stringResource(
         PressureUnit.Hectopascals -> R.string.settings_unit_hectopascals
         PressureUnit.InchesOfMercury -> R.string.settings_unit_inches_of_mercury
         PressureUnit.MillimetersOfMercury -> R.string.settings_unit_millimeters_of_mercury
+    },
+)
+
+@Composable
+private fun ThemeMode.label(): String = stringResource(
+    when (this) {
+        ThemeMode.System -> R.string.settings_theme_system
+        ThemeMode.Light -> R.string.settings_theme_light
+        ThemeMode.Dark -> R.string.settings_theme_dark
     },
 )

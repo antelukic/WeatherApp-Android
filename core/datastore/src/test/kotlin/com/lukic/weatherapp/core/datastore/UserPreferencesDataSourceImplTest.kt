@@ -2,6 +2,7 @@ package com.lukic.weatherapp.core.datastore
 
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import com.lukic.weatherapp.core.model.settings.ThemeMode
 import com.lukic.weatherapp.core.model.units.ChosenUnits
 import com.lukic.weatherapp.core.model.units.DistanceUnit
 import com.lukic.weatherapp.core.model.units.PressureUnit
@@ -95,5 +96,34 @@ class UserPreferencesDataSourceImplTest {
         dataSource.updateChosenUnits { it.copy(speed = SpeedUnit.Knots) }
 
         assertEquals(ChosenUnits(), dataSource.chosenUnits.first())
+    }
+
+    @Test
+    fun `the theme follows the phone until one is chosen, and every theme reads back as stored`() = runTest {
+        val dataSource = dataSource()
+        assertEquals(ThemeMode.System, dataSource.themeMode.first())
+
+        ThemeMode.entries.forEach { mode ->
+            dataSource.setThemeMode(mode)
+            assertEquals(mode, dataSource.themeMode.first())
+        }
+    }
+
+    @Test
+    fun `the theme and the units are stored independently`() = runTest {
+        val dataSource = dataSource()
+
+        dataSource.setThemeMode(ThemeMode.Dark)
+        dataSource.updateChosenUnits { it.copy(speed = SpeedUnit.Knots) }
+
+        assertEquals(ThemeMode.Dark, dataSource.themeMode.first())
+        assertEquals(ChosenUnits(speed = SpeedUnit.Knots), dataSource.chosenUnits.first())
+    }
+
+    @Test
+    fun `a theme this version doesn't know follows the phone`() = runTest {
+        val file = folder.newFile("newer_theme.json").apply { writeText("""{"themeMode":"amoled"}""") }
+
+        assertEquals(ThemeMode.System, dataSource(file).themeMode.first())
     }
 }

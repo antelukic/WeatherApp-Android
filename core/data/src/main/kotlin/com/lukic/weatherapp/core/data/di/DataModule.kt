@@ -6,6 +6,7 @@ import com.google.android.gms.location.LocationServices
 import com.lukic.weatherapp.core.data.repository.CityRepositoryImpl
 import com.lukic.weatherapp.core.data.repository.LocationRepositoryImpl
 import com.lukic.weatherapp.core.data.repository.SavedCityRepositoryImpl
+import com.lukic.weatherapp.core.data.repository.ThemeRepositoryImpl
 import com.lukic.weatherapp.core.data.repository.UnitPreferencesRepositoryImpl
 import com.lukic.weatherapp.core.data.repository.WeatherRepositoryImpl
 import com.lukic.weatherapp.core.data.units.DeviceUnitPreferencesSource
@@ -13,6 +14,7 @@ import com.lukic.weatherapp.core.data.units.DeviceUnitPreferencesSourceImpl
 import com.lukic.weatherapp.core.domain.repository.CityRepository
 import com.lukic.weatherapp.core.domain.repository.LocationRepository
 import com.lukic.weatherapp.core.domain.repository.SavedCityRepository
+import com.lukic.weatherapp.core.domain.repository.ThemeRepository
 import com.lukic.weatherapp.core.domain.repository.UnitPreferencesRepository
 import com.lukic.weatherapp.core.domain.repository.WeatherRepository
 import dagger.Binds
@@ -41,6 +43,9 @@ internal interface DataBindsModule {
 
     @Binds
     fun bindUnitPreferencesRepository(impl: UnitPreferencesRepositoryImpl): UnitPreferencesRepository
+
+    @Binds
+    fun bindThemeRepository(impl: ThemeRepositoryImpl): ThemeRepository
 
     @Binds
     fun bindDeviceUnitPreferencesSource(impl: DeviceUnitPreferencesSourceImpl): DeviceUnitPreferencesSource

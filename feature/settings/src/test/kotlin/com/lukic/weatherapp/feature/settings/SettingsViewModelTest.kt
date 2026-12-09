@@ -1,8 +1,12 @@
 package com.lukic.weatherapp.feature.settings
 
+import com.lukic.weatherapp.core.domain.repository.ThemeRepository
 import com.lukic.weatherapp.core.domain.repository.UnitPreferencesRepository
+import com.lukic.weatherapp.core.domain.usecase.ObserveThemeModeUseCase
 import com.lukic.weatherapp.core.domain.usecase.ObserveUnitSettingsUseCase
+import com.lukic.weatherapp.core.domain.usecase.SetThemeModeUseCase
 import com.lukic.weatherapp.core.domain.usecase.UpdateChosenUnitsUseCase
+import com.lukic.weatherapp.core.model.settings.ThemeMode
 import com.lukic.weatherapp.core.model.units.ChosenUnits
 import com.lukic.weatherapp.core.model.units.DistanceUnit
 import com.lukic.weatherapp.core.model.units.PressureUnit
@@ -27,18 +31,24 @@ class SettingsViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val repository = FakeUnitPreferencesRepository()
+    private val themeRepository = FakeThemeRepository()
 
     // Created inside each test, after MainDispatcherRule installed the test Main dispatcher.
     private fun viewModel() = SettingsViewModel(
+        observeThemeMode = ObserveThemeModeUseCase(themeRepository),
         observeUnitSettings = ObserveUnitSettingsUseCase(repository),
+        setThemeMode = SetThemeModeUseCase(themeRepository),
         updateChosenUnits = UpdateChosenUnitsUseCase(repository),
     )
 
     @Test
-    fun `shows the chosen units next to the device's`() = runTest {
+    fun `shows the theme and the chosen units next to the device's`() = runTest {
         val viewModel = viewModel()
         assertEquals(
-            SettingsUiState.Success(UnitSettings(chosen = ChosenUnits(), device = UnitPreferences.Metric)),
+            SettingsUiState.Success(
+                themeMode = ThemeMode.System,
+                units = UnitSettings(chosen = ChosenUnits(), device = UnitPreferences.Metric),
+            ),
             viewModel.uiState.first { it != SettingsUiState.Loading },
         )
     }
@@ -63,6 +73,19 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `choosing a theme stores it and shows it`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onAction(SettingsAction.ChooseThemeMode(ThemeMode.Dark))
+
+        assertEquals(ThemeMode.Dark, themeRepository.themeMode.value)
+        assertEquals(
+            ThemeMode.Dark,
+            (viewModel.uiState.first { it != SettingsUiState.Loading } as SettingsUiState.Success).themeMode,
+        )
+    }
+
+    @Test
     fun `choosing no unit goes back to the device's`() = runTest {
         repository.chosen.value = ChosenUnits(speed = SpeedUnit.Knots, pressure = PressureUnit.Hectopascals)
         val viewModel = viewModel()
@@ -82,4 +105,12 @@ private class FakeUnitPreferencesRepository : UnitPreferencesRepository {
     override val unitPreferences = unitSettings.map { it.effective }
 
     override suspend fun updateChosenUnits(transform: (ChosenUnits) -> ChosenUnits) = chosen.update(transform)
+}
+
+private class FakeThemeRepository : ThemeRepository {
+    override val themeMode = MutableStateFlow(ThemeMode.System)
+
+    override suspend fun setThemeMode(mode: ThemeMode) {
+        themeMode.value = mode
+    }
 }
