@@ -13,4 +13,11 @@ internal class SavedCityRepositoryImpl @Inject constructor(private val savedCiti
     override val savedCities: Flow<List<City>> = savedCitiesDataSource.savedCities
 
     override suspend fun toggleCity(city: City) = savedCitiesDataSource.toggle(city, maxCities = MAX_SAVED_CITIES)
+
+    override suspend fun removeCity(city: City) = savedCitiesDataSource.remove(city)
+
+    override suspend fun restoreCity(city: City, index: Int) =
+        savedCitiesDataSource.restore(city, index, maxCities = MAX_SAVED_CITIES)
+
+    override suspend fun moveCity(city: City, toIndex: Int) = savedCitiesDataSource.move(city, toIndex)
 }

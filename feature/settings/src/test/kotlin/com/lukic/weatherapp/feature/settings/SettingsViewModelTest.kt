@@ -2,6 +2,7 @@ package com.lukic.weatherapp.feature.settings
 
 import com.lukic.weatherapp.core.domain.repository.ThemeRepository
 import com.lukic.weatherapp.core.domain.repository.UnitPreferencesRepository
+import com.lukic.weatherapp.core.domain.usecase.ObserveSavedCitiesUseCase
 import com.lukic.weatherapp.core.domain.usecase.ObserveThemeModeUseCase
 import com.lukic.weatherapp.core.domain.usecase.ObserveUnitSettingsUseCase
 import com.lukic.weatherapp.core.domain.usecase.SetThemeModeUseCase
@@ -14,7 +15,9 @@ import com.lukic.weatherapp.core.model.units.SpeedUnit
 import com.lukic.weatherapp.core.model.units.TemperatureUnit
 import com.lukic.weatherapp.core.model.units.UnitPreferences
 import com.lukic.weatherapp.core.model.units.UnitSettings
+import com.lukic.weatherapp.core.testing.FakeSavedCityRepository
 import com.lukic.weatherapp.core.testing.MainDispatcherRule
+import com.lukic.weatherapp.feature.settings.savedcities.SavedCitiesPreviewData
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -32,9 +35,11 @@ class SettingsViewModelTest {
 
     private val repository = FakeUnitPreferencesRepository()
     private val themeRepository = FakeThemeRepository()
+    private val savedCityRepository = FakeSavedCityRepository()
 
     // Created inside each test, after MainDispatcherRule installed the test Main dispatcher.
     private fun viewModel() = SettingsViewModel(
+        observeSavedCities = ObserveSavedCitiesUseCase(savedCityRepository),
         observeThemeMode = ObserveThemeModeUseCase(themeRepository),
         observeUnitSettings = ObserveUnitSettingsUseCase(repository),
         setThemeMode = SetThemeModeUseCase(themeRepository),
@@ -42,10 +47,12 @@ class SettingsViewModelTest {
     )
 
     @Test
-    fun `shows the theme and the chosen units next to the device's`() = runTest {
+    fun `shows the saved city count, the theme and the chosen units next to the device's`() = runTest {
+        savedCityRepository.savedCities.value = listOf(SavedCitiesPreviewData.vienna, SavedCitiesPreviewData.split)
         val viewModel = viewModel()
         assertEquals(
             SettingsUiState.Success(
+                savedCityCount = 2,
                 themeMode = ThemeMode.System,
                 units = UnitSettings(chosen = ChosenUnits(), device = UnitPreferences.Metric),
             ),

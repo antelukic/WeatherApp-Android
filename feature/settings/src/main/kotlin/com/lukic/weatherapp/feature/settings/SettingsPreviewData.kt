@@ -8,8 +8,12 @@ import com.lukic.weatherapp.core.model.units.UnitPreferences
 import com.lukic.weatherapp.core.model.units.UnitSettings
 
 internal object SettingsPreviewData {
-    /** Theme following the phone; wind and pressure chosen, temperature and distance following the device. */
+    /**
+     * Three saved cities; theme following the phone; wind and pressure chosen, temperature and distance following
+     * the device.
+     */
     val uiState = SettingsUiState.Success(
+        savedCityCount = 3,
         themeMode = ThemeMode.System,
         units = UnitSettings(
             chosen = ChosenUnits(speed = SpeedUnit.Knots, pressure = PressureUnit.MillimetersOfMercury),

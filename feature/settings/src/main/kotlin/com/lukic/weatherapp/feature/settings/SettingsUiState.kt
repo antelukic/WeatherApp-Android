@@ -1,5 +1,6 @@
 package com.lukic.weatherapp.feature.settings
 
+import com.lukic.weatherapp.core.domain.repository.SavedCityRepository.Companion.MAX_SAVED_CITIES
 import com.lukic.weatherapp.core.model.settings.ThemeMode
 import com.lukic.weatherapp.core.model.units.DistanceUnit
 import com.lukic.weatherapp.core.model.units.PressureUnit
@@ -11,7 +12,13 @@ sealed interface SettingsUiState {
     /** The stored settings aren't read yet. */
     data object Loading : SettingsUiState
 
-    data class Success(val themeMode: ThemeMode, val units: UnitSettings) : SettingsUiState
+    /** [savedCityCount] saved cities, out of at most [maxSavedCities]. */
+    data class Success(
+        val savedCityCount: Int,
+        val themeMode: ThemeMode,
+        val units: UnitSettings,
+        val maxSavedCities: Int = MAX_SAVED_CITIES,
+    ) : SettingsUiState
 }
 
 /**

@@ -24,14 +24,30 @@ class SavedCityRepositoryImplTest {
 
         assertEquals(listOf(vienna to SavedCityRepository.MAX_SAVED_CITIES), dataSource.toggles)
     }
+
+    @Test
+    fun `restore passes the place and the saved city limit to the data source`() = runTest {
+        repository.restoreCity(vienna, index = 2)
+
+        assertEquals(listOf(Triple(vienna, 2, SavedCityRepository.MAX_SAVED_CITIES)), dataSource.restores)
+    }
 }
 
 /** Records calls; the storage behaviour is tested in :core:datastore. */
 private class RecordingSavedCitiesDataSource : SavedCitiesDataSource {
     val toggles = mutableListOf<Pair<City, Int>>()
+    val restores = mutableListOf<Triple<City, Int, Int>>()
     override val savedCities: Flow<List<City>> = flowOf(emptyList())
 
     override suspend fun toggle(city: City, maxCities: Int) {
         toggles += city to maxCities
     }
+
+    override suspend fun remove(city: City) = Unit
+
+    override suspend fun restore(city: City, index: Int, maxCities: Int) {
+        restores += Triple(city, index, maxCities)
+    }
+
+    override suspend fun move(city: City, toIndex: Int) = Unit
 }

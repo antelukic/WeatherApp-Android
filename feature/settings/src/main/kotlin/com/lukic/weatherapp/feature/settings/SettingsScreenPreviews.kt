@@ -8,6 +8,6 @@ import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
 @Composable
 private fun SettingsPreview() {
     WeatherTheme {
-        SettingsScreen(uiState = SettingsPreviewData.uiState, onBack = {}, onAction = {})
+        SettingsScreen(uiState = SettingsPreviewData.uiState, onBack = {}, onSavedCitiesClick = {}, onAction = {})
     }
 }

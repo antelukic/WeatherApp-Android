@@ -1,6 +1,5 @@
 package com.lukic.weatherapp.feature.city
 
-import com.lukic.weatherapp.core.domain.repository.SavedCityRepository
 import com.lukic.weatherapp.core.domain.repository.SavedCityRepository.Companion.MAX_SAVED_CITIES
 import com.lukic.weatherapp.core.domain.repository.UnitPreferencesRepository
 import com.lukic.weatherapp.core.domain.repository.WeatherRepository
@@ -20,6 +19,7 @@ import com.lukic.weatherapp.core.model.units.UnitPreferences
 import com.lukic.weatherapp.core.model.units.UnitSettings
 import com.lukic.weatherapp.core.model.weather.CurrentWeather
 import com.lukic.weatherapp.core.model.weather.Forecast
+import com.lukic.weatherapp.core.testing.FakeSavedCityRepository
 import com.lukic.weatherapp.core.testing.MainDispatcherRule
 import com.lukic.weatherapp.core.ui.weather.WeatherPreviewData
 import kotlinx.coroutines.CompletableDeferred
@@ -197,19 +197,6 @@ private class FakeWeatherRepository : WeatherRepository {
             forecasts.value += coordinates.cacheKey to WeatherPreviewData.forecast
         }
         return refreshResult
-    }
-}
-
-/** In-memory saved cities with the real limit; enough to drive the save state. */
-private class FakeSavedCityRepository : SavedCityRepository {
-    override val savedCities = MutableStateFlow<List<City>>(emptyList())
-
-    override suspend fun toggleCity(city: City) {
-        savedCities.value = when {
-            city in savedCities.value -> savedCities.value - city
-            savedCities.value.size < MAX_SAVED_CITIES -> savedCities.value + city
-            else -> savedCities.value
-        }
     }
 }
 

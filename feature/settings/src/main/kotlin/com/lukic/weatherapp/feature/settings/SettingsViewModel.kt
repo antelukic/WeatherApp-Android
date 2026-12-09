@@ -2,6 +2,7 @@ package com.lukic.weatherapp.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lukic.weatherapp.core.domain.usecase.ObserveSavedCitiesUseCase
 import com.lukic.weatherapp.core.domain.usecase.ObserveThemeModeUseCase
 import com.lukic.weatherapp.core.domain.usecase.ObserveUnitSettingsUseCase
 import com.lukic.weatherapp.core.domain.usecase.SetThemeModeUseCase
@@ -16,6 +17,7 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
+    observeSavedCities: ObserveSavedCitiesUseCase,
     observeThemeMode: ObserveThemeModeUseCase,
     observeUnitSettings: ObserveUnitSettingsUseCase,
     private val setThemeMode: SetThemeModeUseCase,
@@ -23,8 +25,12 @@ class SettingsViewModel @Inject constructor(
 ) : ViewModel() {
 
     val uiState: StateFlow<SettingsUiState> =
-        combine<_, _, SettingsUiState>(observeThemeMode(), observeUnitSettings()) { themeMode, units ->
-            SettingsUiState.Success(themeMode = themeMode, units = units)
+        combine<_, _, _, SettingsUiState>(
+            observeSavedCities(),
+            observeThemeMode(),
+            observeUnitSettings(),
+        ) { savedCities, themeMode, units ->
+            SettingsUiState.Success(savedCityCount = savedCities.size, themeMode = themeMode, units = units)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),

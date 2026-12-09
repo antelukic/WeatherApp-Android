@@ -27,11 +27,17 @@ class SettingsScreenTest {
 
     private val actions = mutableListOf<SettingsAction>()
     private var backClicks = 0
+    private var savedCitiesClicks = 0
 
     private fun setContent(uiState: SettingsUiState = SettingsPreviewData.uiState) {
         composeTestRule.setContent {
             WeatherTheme {
-                SettingsScreen(uiState = uiState, onBack = { backClicks++ }, onAction = { actions += it })
+                SettingsScreen(
+                    uiState = uiState,
+                    onBack = { backClicks++ },
+                    onSavedCitiesClick = { savedCitiesClicks++ },
+                    onAction = { actions += it },
+                )
             }
         }
     }
@@ -90,6 +96,23 @@ class SettingsScreenTest {
 
         assertEquals(emptyList<SettingsAction>(), actions)
         composeTestRule.onNodeWithText("Cancel").assertDoesNotExist()
+    }
+
+    @Test
+    fun savedCitiesRow_showsTheCountAndOpensTheList() {
+        setContent()
+
+        composeTestRule.onNodeWithText("3 of 10 cities").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Saved cities").performClick()
+
+        assertEquals(1, savedCitiesClicks)
+    }
+
+    @Test
+    fun savedCitiesRow_saysWhenNoneAreSaved() {
+        setContent(SettingsPreviewData.uiState.copy(savedCityCount = 0))
+
+        composeTestRule.onNodeWithText("No saved cities").assertIsDisplayed()
     }
 
     @Test

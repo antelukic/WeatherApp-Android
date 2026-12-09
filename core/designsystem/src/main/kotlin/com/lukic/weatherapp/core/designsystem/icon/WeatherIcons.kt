@@ -55,6 +55,10 @@ object WeatherIcons {
 
     @DrawableRes val Clear = R.drawable.ic_close
 
+    @DrawableRes val Delete = R.drawable.ic_delete
+
+    @DrawableRes val DragHandle = R.drawable.ic_drag_handle
+
     @DrawableRes val Search = R.drawable.ic_search
 
     @DrawableRes val History = R.drawable.ic_history

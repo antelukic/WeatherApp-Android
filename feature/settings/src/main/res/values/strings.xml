@@ -2,6 +2,14 @@
 <resources>
     <string name="settings_title">Settings</string>
     <string name="settings_back">Back</string>
+    <string name="settings_locations">Locations</string>
+    <string name="settings_saved_cities">Saved cities</string>
+    <!-- How many cities are saved out of the limit, e.g. "3 of 10 cities"; the quantity is the limit. -->
+    <plurals name="settings_saved_cities_count">
+        <item quantity="one">%1$d of %2$d city</item>
+        <item quantity="other">%1$d of %2$d cities</item>
+    </plurals>
+    <string name="settings_saved_cities_none">No saved cities</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_theme_system">System default</string>
@@ -15,6 +23,17 @@
     <!-- A unit that follows the device's language and region; %1$s is that unit, e.g. "Celsius (°C)". -->
     <string name="settings_unit_device">Use device settings: %1$s</string>
     <string name="settings_cancel">Cancel</string>
+
+    <string name="saved_cities_empty_title">No saved cities</string>
+    <string name="saved_cities_empty_body">Save a city from its weather screen with the bookmark button to see it next to your location on home.</string>
+    <!-- Removes a saved city; %1$s is the city, e.g. "Remove Vienna". -->
+    <string name="saved_cities_remove">Remove %1$s</string>
+    <!-- Snackbar after removing a saved city; %1$s is the city. -->
+    <string name="saved_cities_removed">%1$s removed</string>
+    <string name="saved_cities_undo">Undo</string>
+    <!-- Screen reader actions on a saved city row; they change its place in the list. -->
+    <string name="saved_cities_move_up">Move up</string>
+    <string name="saved_cities_move_down">Move down</string>
 
     <string name="settings_unit_celsius">Celsius (°C)</string>
     <string name="settings_unit_fahrenheit">Fahrenheit (°F)</string>

@@ -6,8 +6,6 @@
     <string name="search_loading">Searching</string>
     <string name="search_hint">Find the weather anywhere by searching for a city.</string>
 
-    <!-- A search result's region, e.g. "Virginia, United States". -->
-    <string name="search_city_region">%1$s, %2$s</string>
 
     <!-- Recent cities -->
     <string name="search_recent_title">Recent</string>

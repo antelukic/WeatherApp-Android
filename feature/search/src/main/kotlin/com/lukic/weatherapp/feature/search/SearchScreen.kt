@@ -52,7 +52,7 @@ import com.lukic.weatherapp.core.designsystem.icon.WeatherIcons
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
 import com.lukic.weatherapp.core.model.location.City
 import com.lukic.weatherapp.core.model.result.NetworkError
-import com.lukic.weatherapp.core.ui.countryDisplayName
+import com.lukic.weatherapp.core.ui.regionText
 
 @Composable
 internal fun SearchRoute(
@@ -231,12 +231,7 @@ private fun CityItem(
     leadingIcon: Int? = null,
     onRemove: (() -> Unit)? = null,
 ) {
-    val state = city.state
-    val country = city.countryCode?.let(::countryDisplayName)
-    val region = when {
-        state != null && country != null -> stringResource(R.string.search_city_region, state, country)
-        else -> state ?: country
-    }
+    val region = city.regionText()
     ListItem(
         onClick = onClick,
         modifier = modifier,

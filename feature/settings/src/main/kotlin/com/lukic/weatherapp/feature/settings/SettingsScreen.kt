@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -53,11 +54,18 @@ import kotlin.enums.enumEntries
 @Composable
 internal fun SettingsRoute(
     onBack: () -> Unit,
+    onSavedCitiesClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    SettingsScreen(uiState = uiState, onBack = onBack, onAction = viewModel::onAction, modifier = modifier)
+    SettingsScreen(
+        uiState = uiState,
+        onBack = onBack,
+        onSavedCitiesClick = onSavedCitiesClick,
+        onAction = viewModel::onAction,
+        modifier = modifier,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class) // TopAppBar
@@ -65,6 +73,7 @@ internal fun SettingsRoute(
 internal fun SettingsScreen(
     uiState: SettingsUiState,
     onBack: () -> Unit,
+    onSavedCitiesClick: () -> Unit,
     onAction: (SettingsAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -86,7 +95,12 @@ internal fun SettingsScreen(
     ) { innerPadding ->
         // The stored settings are read within milliseconds, so nothing is shown while loading.
         if (uiState is SettingsUiState.Success) {
-            SettingsContent(uiState = uiState, onAction = onAction, contentPadding = innerPadding)
+            SettingsContent(
+                uiState = uiState,
+                onSavedCitiesClick = onSavedCitiesClick,
+                onAction = onAction,
+                contentPadding = innerPadding,
+            )
         }
     }
 }
@@ -160,6 +174,7 @@ private fun UnitSettings.asSettingList(): List<ChoiceSetting<*>> = listOf(
 @Composable
 private fun SettingsContent(
     uiState: SettingsUiState.Success,
+    onSavedCitiesClick: () -> Unit,
     onAction: (SettingsAction) -> Unit,
     contentPadding: PaddingValues,
 ) {
@@ -176,6 +191,8 @@ private fun SettingsContent(
             .wrapContentWidth()
             .widthIn(max = WeatherTheme.dimensions.maxContentWidth),
     ) {
+        SectionHeader(stringResource(R.string.settings_locations))
+        SavedCitiesRow(count = uiState.savedCityCount, max = uiState.maxSavedCities, onClick = onSavedCitiesClick)
         SettingsSection(title = R.string.settings_appearance, settings = appearance, onClick = { openDialog = it })
         SettingsSection(title = R.string.settings_units, settings = units, onClick = { openDialog = it })
     }
@@ -190,6 +207,18 @@ private fun SettingsContent(
 private fun SettingsSection(@StringRes title: Int, settings: List<ChoiceSetting<*>>, onClick: (Int) -> Unit) {
     SectionHeader(stringResource(title))
     settings.forEach { setting -> SettingRow(setting = setting, onClick = { onClick(setting.title) }) }
+}
+
+/** Opens the saved cities screen; shows how many are saved out of the limit. */
+@Composable
+private fun SavedCitiesRow(count: Int, max: Int, onClick: () -> Unit) {
+    val summary = when (count) {
+        0 -> stringResource(R.string.settings_saved_cities_none)
+        else -> pluralStringResource(R.plurals.settings_saved_cities_count, max, count, max)
+    }
+    ListItem(onClick = onClick, supportingContent = { Text(summary) }) {
+        Text(stringResource(R.string.settings_saved_cities))
+    }
 }
 
 @Composable

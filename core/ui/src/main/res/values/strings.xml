@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- A city's region, e.g. "Virginia, United States". -->
+    <string name="city_region">%1$s, %2$s</string>
+
     <!-- Weather conditions -->
     <string name="condition_clear">Clear</string>
     <string name="condition_partly_cloudy">Partly cloudy</string>

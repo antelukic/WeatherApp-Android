@@ -60,6 +60,24 @@ class SavedCityUseCasesTest {
         confirmVerified(repository)
     }
 
+    @Test
+    fun `remove, restore and move delegate to the repository`() = runTest {
+        coEvery { repository.removeCity(vienna) } returns Unit
+        coEvery { repository.restoreCity(vienna, 1) } returns Unit
+        coEvery { repository.moveCity(vienna, 2) } returns Unit
+
+        RemoveSavedCityUseCase(repository)(vienna)
+        RestoreSavedCityUseCase(repository)(vienna, index = 1)
+        MoveSavedCityUseCase(repository)(vienna, toIndex = 2)
+
+        coVerify(exactly = 1) {
+            repository.removeCity(vienna)
+            repository.restoreCity(vienna, 1)
+            repository.moveCity(vienna, 2)
+        }
+        confirmVerified(repository)
+    }
+
     private fun city(name: String, latitude: Double) =
         City(name = name, state = null, countryCode = "AT", coordinates = Coordinates(latitude, 16.37))
 }
