@@ -1,18 +1,29 @@
 package com.lukic.weatherapp.feature.home
 
+import androidx.compose.material3.Text
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
+import com.lukic.weatherapp.core.model.location.City
 import com.lukic.weatherapp.core.model.result.LocationError
 import com.lukic.weatherapp.core.model.result.NetworkError
 import com.lukic.weatherapp.core.ui.weather.WeatherPreviewData
@@ -29,11 +40,13 @@ class HomeScreenTest {
 
     private val calls = mutableListOf<String>()
 
-    private fun setContent(uiState: HomeUiState) {
+    private fun setContent(uiState: HomeUiState, savedCities: List<City> = emptyList()) {
         composeTestRule.setContent {
             WeatherTheme {
                 HomeScreen(
                     uiState = uiState,
+                    savedCities = savedCities,
+                    savedCityPage = { city, _ -> Text("Saved page: ${city.name}") },
                     onRequestPermission = { calls += "requestPermission" },
                     onOpenAppSettings = { calls += "openAppSettings" },
                     onOpenLocationSettings = { calls += "openLocationSettings" },
@@ -44,6 +57,90 @@ class HomeScreenTest {
                 )
             }
         }
+    }
+
+    @Test
+    fun savedCities_areSwipedToAfterTheCurrentLocation() {
+        setContent(HomePreviewData.success, savedCities = HomePreviewData.savedCities)
+        composeTestRule.onNodeWithContentDescription("Location 1 of 3").assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("Split, Croatia").performTouchInput { swipeLeft() }
+
+        composeTestRule.onNodeWithText("Saved page: Vienna").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Location 2 of 3").assertIsDisplayed()
+    }
+
+    @Test
+    fun removingSavedCities_fallsBackToTheCurrentLocationPage() {
+        var savedCities by mutableStateOf(HomePreviewData.savedCities)
+        composeTestRule.setContent {
+            WeatherTheme {
+                HomeScreen(
+                    uiState = HomePreviewData.success,
+                    savedCities = savedCities,
+                    savedCityPage = { city, _ -> Text("Saved page: ${city.name}") },
+                    onRequestPermission = {},
+                    onOpenAppSettings = {},
+                    onOpenLocationSettings = {},
+                    onRefresh = {},
+                    onRetry = {},
+                    onMessageDismiss = {},
+                    onSearchClick = {},
+                )
+            }
+        }
+        composeTestRule.onNodeWithText("Split, Croatia").performTouchInput { swipeLeft() }
+        composeTestRule.onNodeWithText("Saved page: Vienna").performTouchInput { swipeLeft() }
+        composeTestRule.onNodeWithText("Saved page: Zagreb").assertIsDisplayed()
+
+        // Unsaving from the city's own page, then all of them.
+        savedCities = HomePreviewData.savedCities.take(1)
+        composeTestRule.waitForIdle()
+        savedCities = emptyList()
+
+        composeTestRule.onNodeWithText("Split, Croatia").assertIsDisplayed()
+    }
+
+    @Test
+    fun theRestoredPage_isKeptWhenSavedCitiesAreReadAfterARestore() {
+        val restorationTester = StateRestorationTester(composeTestRule)
+        var restored = false
+        lateinit var savedCities: MutableState<List<City>?>
+        restorationTester.setContent {
+            // A restored screen starts without saved cities, as a new process has to read them again.
+            savedCities = remember { mutableStateOf(if (restored) null else HomePreviewData.savedCities) }
+            WeatherTheme {
+                HomeScreen(
+                    uiState = HomePreviewData.success,
+                    savedCities = savedCities.value,
+                    savedCityPage = { city, _ -> Text("Saved page: ${city.name}") },
+                    onRequestPermission = {},
+                    onOpenAppSettings = {},
+                    onOpenLocationSettings = {},
+                    onRefresh = {},
+                    onRetry = {},
+                    onMessageDismiss = {},
+                    onSearchClick = {},
+                )
+            }
+        }
+        composeTestRule.onNodeWithText("Split, Croatia").performTouchInput { swipeLeft() }
+        composeTestRule.onNodeWithText("Saved page: Vienna").assertIsDisplayed()
+
+        restored = true
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeTestRule.onNodeWithText("Split, Croatia").assertIsDisplayed()
+        savedCities.value = HomePreviewData.savedCities
+
+        composeTestRule.onNodeWithText("Saved page: Vienna").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Location 2 of 3").assertIsDisplayed()
+    }
+
+    @Test
+    fun withoutSavedCities_thereAreNoPageDots() {
+        setContent(HomePreviewData.success)
+
+        composeTestRule.onNodeWithContentDescription("Location 1 of 1").assertDoesNotExist()
     }
 
     @Test
@@ -145,9 +242,14 @@ class HomeScreenTest {
         composeTestRule.onNodeWithText("Next days").assertDoesNotExist()
     }
 
-    /** Scrolls the screen's main list (the outermost scrollable container) until [matcher] is shown. */
+    /** Scrolls the weather list (the first vertically scrolling container) until [matcher] is shown. */
     private fun scrollTo(matcher: SemanticsMatcher) {
-        composeTestRule.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(matcher)
+        composeTestRule
+            .onAllNodes(
+                hasScrollToNodeAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange),
+            )
+            .onFirst()
+            .performScrollToNode(matcher)
     }
 
     @Test

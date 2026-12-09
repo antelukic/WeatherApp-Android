@@ -59,6 +59,10 @@ object WeatherIcons {
 
     @DrawableRes val History = R.drawable.ic_history
 
+    @DrawableRes val Save = R.drawable.ic_bookmark
+
+    @DrawableRes val Saved = R.drawable.ic_bookmark_filled
+
     @DrawableRes val Location = R.drawable.ic_near_me
 
     @DrawableRes val MyLocation = R.drawable.ic_my_location

@@ -5,6 +5,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.android.tools.screenshot.PreviewTest
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
+import com.lukic.weatherapp.core.model.location.City
 import com.lukic.weatherapp.core.model.result.LocationError
 import com.lukic.weatherapp.core.model.result.NetworkError
 import com.lukic.weatherapp.core.model.units.DistanceUnit
@@ -63,11 +64,18 @@ class HomeScreenScreenshotTest {
     @Composable
     private fun Offline() = Screen(HomeUiState.LoadFailed(NetworkError.NoInternet))
 
+    @PreviewTest
+    @Preview
     @Composable
-    private fun Screen(uiState: HomeUiState) {
+    private fun WithSavedCities() = Screen(HomePreviewData.success, savedCities = HomePreviewData.savedCities)
+
+    @Composable
+    private fun Screen(uiState: HomeUiState, savedCities: List<City> = emptyList()) {
         WeatherTheme {
             HomeScreen(
                 uiState = uiState,
+                savedCities = savedCities,
+                savedCityPage = { _, _ -> },
                 onRequestPermission = {},
                 onOpenAppSettings = {},
                 onOpenLocationSettings = {},

@@ -29,6 +29,7 @@ dependencies {
     implementation(projects.core.data)
     implementation(projects.core.designsystem)
 
+    implementation(projects.feature.city)
     implementation(projects.feature.home)
     implementation(projects.feature.search)
     implementation(projects.feature.settings)

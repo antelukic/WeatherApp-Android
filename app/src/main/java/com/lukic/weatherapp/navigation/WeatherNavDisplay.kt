@@ -7,11 +7,12 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.lukic.weatherapp.feature.city.navigation.cityEntry
+import com.lukic.weatherapp.feature.city.navigation.toNavKey
 import com.lukic.weatherapp.feature.home.navigation.HomeNavKey
 import com.lukic.weatherapp.feature.home.navigation.homeEntry
 import com.lukic.weatherapp.feature.search.navigation.SearchNavKey
-import com.lukic.weatherapp.feature.search.navigation.searchEntries
-import com.lukic.weatherapp.feature.search.navigation.toNavKey
+import com.lukic.weatherapp.feature.search.navigation.searchEntry
 
 /**
  * The app's Navigation 3 host. The back stack is owned here and survives process death;
@@ -30,10 +31,11 @@ fun WeatherNavDisplay(modifier: Modifier = Modifier) {
         ),
         entryProvider = entryProvider {
             homeEntry(onSearchClick = { backStack.add(SearchNavKey) })
-            searchEntries(
+            searchEntry(
                 onBack = { backStack.removeLastOrNull() },
                 onCityClick = { city -> backStack.add(city.toNavKey()) },
             )
+            cityEntry(onBack = { backStack.removeLastOrNull() })
         },
     )
 }

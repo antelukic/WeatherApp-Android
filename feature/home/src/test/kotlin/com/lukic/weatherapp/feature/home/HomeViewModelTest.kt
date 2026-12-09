@@ -1,9 +1,9 @@
 package com.lukic.weatherapp.feature.home
 
 import com.lukic.weatherapp.core.domain.usecase.GetCurrentLocationUseCase
-import com.lukic.weatherapp.core.domain.usecase.ObserveCurrentWeatherUseCase
-import com.lukic.weatherapp.core.domain.usecase.ObserveForecastUseCase
+import com.lukic.weatherapp.core.domain.usecase.ObserveSavedCitiesUseCase
 import com.lukic.weatherapp.core.domain.usecase.ObserveUnitPreferencesUseCase
+import com.lukic.weatherapp.core.domain.usecase.ObserveWeatherUseCase
 import com.lukic.weatherapp.core.domain.usecase.RefreshWeatherUseCase
 import com.lukic.weatherapp.core.model.location.Coordinates
 import com.lukic.weatherapp.core.model.result.DataResult
@@ -31,6 +31,7 @@ class HomeViewModelTest {
 
     private val locationRepository = FakeLocationRepository()
     private val weatherRepository = FakeWeatherRepository()
+    private val savedCityRepository = FakeSavedCityRepository()
     private lateinit var viewModel: HomeViewModel
 
     // Created after MainDispatcherRule has installed the test Main dispatcher, which viewModelScope captures.
@@ -38,16 +39,25 @@ class HomeViewModelTest {
     fun setUp() {
         viewModel = HomeViewModel(
             getCurrentLocation = GetCurrentLocationUseCase(locationRepository),
-            observeCurrentWeather = ObserveCurrentWeatherUseCase(weatherRepository),
-            observeForecast = ObserveForecastUseCase(weatherRepository),
+            observeWeather = ObserveWeatherUseCase(weatherRepository),
             refreshWeather = RefreshWeatherUseCase(weatherRepository),
             observeUnitPreferences = ObserveUnitPreferencesUseCase(FakeUnitPreferencesRepository()),
+            observeSavedCities = ObserveSavedCitiesUseCase(savedCityRepository),
         )
     }
 
     /** uiState is shared WhileSubscribed, so keep a collector active for each test. */
     private fun TestScope.collectUiState() {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
+    }
+
+    @Test
+    fun `saved cities are exposed for the pages after the current location`() = runTest {
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.savedCities.collect() }
+
+        savedCityRepository.savedCities.value = HomePreviewData.savedCities
+
+        assertEquals(HomePreviewData.savedCities, viewModel.savedCities.value)
     }
 
     @Test

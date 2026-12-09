@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_search">Search for a city</string>
+    <!-- Screen reader text for the page dots, e.g. "Location 2 of 4". -->
+    <string name="home_page_indicator">Location %1$d of %2$d</string>
 
     <!-- Permission -->
     <string name="home_permission_title">See the weather where you are</string>

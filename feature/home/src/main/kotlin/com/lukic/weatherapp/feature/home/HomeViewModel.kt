@@ -3,17 +3,17 @@ package com.lukic.weatherapp.feature.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lukic.weatherapp.core.domain.usecase.GetCurrentLocationUseCase
-import com.lukic.weatherapp.core.domain.usecase.ObserveCurrentWeatherUseCase
-import com.lukic.weatherapp.core.domain.usecase.ObserveForecastUseCase
+import com.lukic.weatherapp.core.domain.usecase.ObserveSavedCitiesUseCase
 import com.lukic.weatherapp.core.domain.usecase.ObserveUnitPreferencesUseCase
+import com.lukic.weatherapp.core.domain.usecase.ObserveWeatherUseCase
 import com.lukic.weatherapp.core.domain.usecase.RefreshWeatherUseCase
+import com.lukic.weatherapp.core.model.location.City
 import com.lukic.weatherapp.core.model.location.Coordinates
 import com.lukic.weatherapp.core.model.result.DataResult
 import com.lukic.weatherapp.core.model.result.LocationError
 import com.lukic.weatherapp.core.model.result.NetworkError
 import com.lukic.weatherapp.core.model.units.UnitPreferences
-import com.lukic.weatherapp.core.model.weather.CurrentWeather
-import com.lukic.weatherapp.core.model.weather.Forecast
+import com.lukic.weatherapp.core.model.weather.LocationWeather
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -34,29 +34,40 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val getCurrentLocation: GetCurrentLocationUseCase,
-    private val observeCurrentWeather: ObserveCurrentWeatherUseCase,
-    private val observeForecast: ObserveForecastUseCase,
+    private val observeWeather: ObserveWeatherUseCase,
     private val refreshWeather: RefreshWeatherUseCase,
     observeUnitPreferences: ObserveUnitPreferencesUseCase,
+    observeSavedCities: ObserveSavedCitiesUseCase,
 ) : ViewModel() {
 
     private val state = MutableStateFlow(HomeViewModelState())
     private var loadJob: Job? = null
 
-    private val weather: Flow<CurrentWeather?> = observeForFoundLocation { observeCurrentWeather(it) }
-    private val forecast: Flow<Forecast?> = observeForFoundLocation { observeForecast(it) }
+    /** The cached weather of the current location; follows the location as it changes. */
+    @OptIn(ExperimentalCoroutinesApi::class) // flatMapLatest
+    private val weather: Flow<LocationWeather?> = state
+        .map { it.location }
+        .distinctUntilChanged()
+        .flatMapLatest { location ->
+            if (location is LocationState.Found) observeWeather(location.coordinates) else flowOf(null)
+        }
 
-    val uiState: StateFlow<HomeUiState> = combine(
-        state,
-        weather,
-        forecast,
-        observeUnitPreferences(),
-    ) { state, weather, forecast, units ->
-        state.toUiState(weather, forecast, units)
+    val uiState: StateFlow<HomeUiState> = combine(state, weather, observeUnitPreferences()) { state, weather, units ->
+        state.toUiState(weather, units)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
         initialValue = HomeUiState.Loading,
+    )
+
+    /**
+     * The saved cities shown as pages after the current location, oldest first; `null` until they are read, so
+     * the pager isn't built with too few pages (which would lose the page restored after process death).
+     */
+    val savedCities: StateFlow<List<City>?> = observeSavedCities().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+        initialValue = null,
     )
 
     fun onAction(action: HomeAction) {
@@ -134,45 +145,33 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /** Cached data for the current location; follows the location as it changes and is `null` without one. */
-    @OptIn(ExperimentalCoroutinesApi::class) // flatMapLatest
-    private fun <T> observeForFoundLocation(observe: (Coordinates) -> Flow<T?>): Flow<T?> = state
-        .map { it.location }
-        .distinctUntilChanged()
-        .flatMapLatest { location ->
-            if (location is LocationState.Found) observe(location.coordinates) else flowOf(null)
-        }
+    private fun HomeViewModelState.toUiState(weather: LocationWeather?, units: UnitPreferences): HomeUiState =
+        when (permission) {
+            null -> HomeUiState.Loading
 
-    private fun HomeViewModelState.toUiState(
-        weather: CurrentWeather?,
-        forecast: Forecast?,
-        units: UnitPreferences,
-    ): HomeUiState = when (permission) {
-        null -> HomeUiState.Loading
+            LocationPermissionStatus.Denied -> HomeUiState.PermissionRequired(permanentlyDenied = false)
 
-        LocationPermissionStatus.Denied -> HomeUiState.PermissionRequired(permanentlyDenied = false)
+            LocationPermissionStatus.PermanentlyDenied -> HomeUiState.PermissionRequired(permanentlyDenied = true)
 
-        LocationPermissionStatus.PermanentlyDenied -> HomeUiState.PermissionRequired(permanentlyDenied = true)
+            LocationPermissionStatus.Granted -> when {
+                weather != null -> HomeUiState.Success(
+                    weather = weather.current,
+                    forecast = weather.forecast,
+                    units = units,
+                    isRefreshing = isFetching && isUserInitiatedFetch,
+                    message = message,
+                )
 
-        LocationPermissionStatus.Granted -> when {
-            weather != null -> HomeUiState.Success(
-                weather = weather,
-                forecast = forecast,
-                units = units,
-                isRefreshing = isFetching && isUserInitiatedFetch,
-                message = message,
-            )
+                location is LocationState.Failed -> when (location.error) {
+                    LocationError.PermissionDenied -> HomeUiState.PermissionRequired(permanentlyDenied = false)
+                    else -> HomeUiState.LocationUnavailable(location.error)
+                }
 
-            location is LocationState.Failed -> when (location.error) {
-                LocationError.PermissionDenied -> HomeUiState.PermissionRequired(permanentlyDenied = false)
-                else -> HomeUiState.LocationUnavailable(location.error)
+                !isFetching && fetchError != null -> HomeUiState.LoadFailed(fetchError)
+
+                else -> HomeUiState.Loading
             }
-
-            !isFetching && fetchError != null -> HomeUiState.LoadFailed(fetchError)
-
-            else -> HomeUiState.Loading
         }
-    }
 
     /** Everything the screen state is derived from, apart from the observed weather and units. */
     private data class HomeViewModelState(

@@ -12,16 +12,26 @@ import android.util.Log
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -31,17 +41,23 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.ViewModelStoreProvider
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import com.lukic.weatherapp.core.designsystem.component.MessageState
 import com.lukic.weatherapp.core.designsystem.component.MessageStateButton
+import com.lukic.weatherapp.core.designsystem.component.PagerIndicator
 import com.lukic.weatherapp.core.designsystem.component.SearchBarButton
 import com.lukic.weatherapp.core.designsystem.icon.WeatherIcons
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
+import com.lukic.weatherapp.core.model.location.City
 import com.lukic.weatherapp.core.model.result.LocationError
 import com.lukic.weatherapp.core.ui.R as CoreUiR
 import com.lukic.weatherapp.core.ui.weather.WeatherContent
 import com.lukic.weatherapp.core.ui.weather.WeatherLoadFailed
 import com.lukic.weatherapp.core.ui.weather.WeatherLoading
 import com.lukic.weatherapp.core.ui.weather.refreshFailedMessage
+import com.lukic.weatherapp.feature.city.CityWeatherPage
 
 @Composable
 internal fun HomeRoute(
@@ -50,6 +66,8 @@ internal fun HomeRoute(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val savedCities by viewModel.savedCities.collectAsStateWithLifecycle()
+    val savedCityViewModels = rememberSavedCityViewModels(savedCities)
     val context = LocalContext.current
     val activity = LocalActivity.current
 
@@ -74,6 +92,13 @@ internal fun HomeRoute(
 
     HomeScreen(
         uiState = uiState,
+        savedCities = savedCities,
+        savedCityPage = { city, contentPadding ->
+            val owner = rememberViewModelStoreOwner(key = city.coordinates.cacheKey, provider = savedCityViewModels)
+            CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
+                CityWeatherPage(city = city, contentPadding = contentPadding)
+            }
+        },
         onRequestPermission = { permissionLauncher.launch(LOCATION_PERMISSION) },
         onOpenAppSettings = { context.startActivitySafely(context.appDetailsSettingsIntent()) },
         onOpenLocationSettings = { context.startActivitySafely(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) },
@@ -85,9 +110,15 @@ internal fun HomeRoute(
     )
 }
 
+/**
+ * The current location's weather, followed by one page per saved city ([savedCityPage]); swiped horizontally.
+ * Until [savedCities] are read (`null`), only the current location is shown.
+ */
 @Composable
 internal fun HomeScreen(
     uiState: HomeUiState,
+    savedCities: List<City>?,
+    savedCityPage: @Composable (city: City, contentPadding: PaddingValues) -> Unit,
     onRequestPermission: () -> Unit,
     onOpenAppSettings: () -> Unit,
     onOpenLocationSettings: () -> Unit,
@@ -98,6 +129,8 @@ internal fun HomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    // Created once the saved cities are known: a pager restored with too few pages would drop its restored page.
+    val pagerState = savedCities?.let { cities -> rememberPagerState(pageCount = { 1 + cities.size }) }
     val message = (uiState as? HomeUiState.Success)?.message
     val messageText = message?.let { messageText(it) }
     val currentOnMessageDismiss by rememberUpdatedState(onMessageDismiss)
@@ -112,50 +145,134 @@ internal fun HomeScreen(
         modifier = modifier,
         // Search is available in every state, also before location access is granted.
         topBar = {
-            SearchBarButton(
-                text = stringResource(R.string.home_search),
-                onClick = onSearchClick,
+            Column(
                 modifier = Modifier
                     .statusBarsPadding()
                     .padding(horizontal = WeatherTheme.dimensions.spacing.large)
                     .padding(top = WeatherTheme.dimensions.spacing.small),
-            )
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(WeatherTheme.dimensions.spacing.medium),
+            ) {
+                SearchBarButton(text = stringResource(R.string.home_search), onClick = onSearchClick)
+                if (pagerState != null && pagerState.pageCount > 1) {
+                    PagerIndicator(
+                        pageCount = pagerState.pageCount,
+                        currentPage = pagerState.currentPage,
+                        contentDescription = stringResource(
+                            R.string.home_page_indicator,
+                            pagerState.currentPage + 1,
+                            pagerState.pageCount,
+                        ),
+                    )
+                }
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
-        val contentModifier = Modifier.padding(innerPadding)
-        when (uiState) {
-            HomeUiState.Loading -> WeatherLoading(contentModifier)
-
-            is HomeUiState.PermissionRequired -> PermissionContent(
-                permanentlyDenied = uiState.permanentlyDenied,
+        val currentLocationPage = @Composable {
+            CurrentLocationPage(
+                uiState = uiState,
+                contentPadding = innerPadding,
                 onRequestPermission = onRequestPermission,
                 onOpenAppSettings = onOpenAppSettings,
-                modifier = contentModifier,
-            )
-
-            is HomeUiState.LocationUnavailable -> LocationUnavailableContent(
-                error = uiState.error,
                 onOpenLocationSettings = onOpenLocationSettings,
-                onRetry = onRetry,
-                modifier = contentModifier,
-            )
-
-            is HomeUiState.LoadFailed -> WeatherLoadFailed(
-                error = uiState.error,
-                onRetry = onRetry,
-                modifier = contentModifier,
-            )
-
-            is HomeUiState.Success -> WeatherContent(
-                weather = uiState.weather,
-                forecast = uiState.forecast,
-                units = uiState.units,
-                isRefreshing = uiState.isRefreshing,
                 onRefresh = onRefresh,
-                contentPadding = innerPadding,
+                onRetry = onRetry,
             )
         }
+        if (pagerState == null) {
+            currentLocationPage()
+        } else {
+            HorizontalPager(
+                state = pagerState,
+                // Keyed by place, so a removed city doesn't hand its state to the next page. The pager can still
+                // ask for a page that was just removed (it adopts a new page count a frame later), hence getOrNull.
+                key = { page ->
+                    if (page == 0) {
+                        CURRENT_LOCATION_PAGE
+                    } else {
+                        savedCities.getOrNull(page - 1)?.coordinates?.cacheKey ?: "$REMOVED_PAGE$page"
+                    }
+                },
+            ) { page ->
+                if (page == 0) {
+                    currentLocationPage()
+                } else {
+                    savedCities.getOrNull(page - 1)?.let { city -> savedCityPage(city, innerPadding) }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Holds one ViewModelStore per saved city page. A store is kept while its city is saved (across configuration
+ * changes and while other screens are on top) and cleared once the city is removed, also when it was removed
+ * from another screen.
+ */
+@Composable
+private fun rememberSavedCityViewModels(savedCities: List<City>?): ViewModelStoreProvider {
+    val parent = checkNotNull(LocalViewModelStoreOwner.current) { "Home needs a ViewModelStoreOwner" }
+    // Not rememberViewModelStoreProvider(): it clears every store whenever home leaves the composition, e.g. while
+    // search is open, so each saved city would reload on return.
+    val provider = remember(parent) { ViewModelStoreProvider(parentOwner = parent, parentKey = SAVED_CITY_PAGES) }
+    // Saved with home's state, so cities removed while home isn't composed are cleared once it is again.
+    var pageKeys by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    LaunchedEffect(provider, savedCities) {
+        if (savedCities != null) {
+            val keys = savedCities.map { it.coordinates.cacheKey }
+            (pageKeys - keys.toSet()).forEach(provider::clearKey)
+            pageKeys = keys
+        }
+    }
+    return provider
+}
+
+/** The device location's weather, or what is needed to show it (permission, location services, connection). */
+@Composable
+private fun CurrentLocationPage(
+    uiState: HomeUiState,
+    contentPadding: PaddingValues,
+    onRequestPermission: () -> Unit,
+    onOpenAppSettings: () -> Unit,
+    onOpenLocationSettings: () -> Unit,
+    onRefresh: () -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val contentModifier = modifier.padding(contentPadding)
+    when (uiState) {
+        HomeUiState.Loading -> WeatherLoading(contentModifier)
+
+        is HomeUiState.PermissionRequired -> PermissionContent(
+            permanentlyDenied = uiState.permanentlyDenied,
+            onRequestPermission = onRequestPermission,
+            onOpenAppSettings = onOpenAppSettings,
+            modifier = contentModifier,
+        )
+
+        is HomeUiState.LocationUnavailable -> LocationUnavailableContent(
+            error = uiState.error,
+            onOpenLocationSettings = onOpenLocationSettings,
+            onRetry = onRetry,
+            modifier = contentModifier,
+        )
+
+        is HomeUiState.LoadFailed -> WeatherLoadFailed(
+            error = uiState.error,
+            onRetry = onRetry,
+            modifier = contentModifier,
+        )
+
+        is HomeUiState.Success -> WeatherContent(
+            weather = uiState.weather,
+            forecast = uiState.forecast,
+            units = uiState.units,
+            isRefreshing = uiState.isRefreshing,
+            onRefresh = onRefresh,
+            contentPadding = contentPadding,
+            modifier = modifier,
+        )
     }
 }
 
@@ -236,4 +353,7 @@ private fun Context.startActivitySafely(intent: Intent) {
 }
 
 private const val LOG_TAG = "HomeScreen"
+private const val CURRENT_LOCATION_PAGE = "current_location"
+private const val SAVED_CITY_PAGES = "saved_city_pages"
+private const val REMOVED_PAGE = "removed_page_"
 private const val LOCATION_PERMISSION = Manifest.permission.ACCESS_COARSE_LOCATION

@@ -44,6 +44,7 @@ include(":core:model")
 include(":core:network")
 include(":core:ui")
 
+include(":feature:city")
 include(":feature:home")
 include(":feature:search")
 include(":feature:settings")

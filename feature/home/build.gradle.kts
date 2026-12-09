@@ -9,6 +9,8 @@ android {
 }
 
 dependencies {
+    implementation(projects.feature.city)
+
     implementation(libs.androidx.activity.compose)
 
     screenshotTestImplementation(libs.androidx.compose.ui.tooling)

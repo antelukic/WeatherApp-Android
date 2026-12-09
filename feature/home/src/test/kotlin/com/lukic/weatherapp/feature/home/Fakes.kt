@@ -1,8 +1,10 @@
 package com.lukic.weatherapp.feature.home
 
 import com.lukic.weatherapp.core.domain.repository.LocationRepository
+import com.lukic.weatherapp.core.domain.repository.SavedCityRepository
 import com.lukic.weatherapp.core.domain.repository.UnitPreferencesRepository
 import com.lukic.weatherapp.core.domain.repository.WeatherRepository
+import com.lukic.weatherapp.core.model.location.City
 import com.lukic.weatherapp.core.model.location.Coordinates
 import com.lukic.weatherapp.core.model.result.DataResult
 import com.lukic.weatherapp.core.model.result.EmptyResult
@@ -56,6 +58,16 @@ internal class FakeWeatherRepository : WeatherRepository {
             forecastCache.value += coordinates.cacheKey to forecastOnRefresh
         }
         return refreshResult
+    }
+}
+
+/** Saved cities set directly by tests. */
+internal class FakeSavedCityRepository : SavedCityRepository {
+    override val savedCities = MutableStateFlow<List<City>>(emptyList())
+
+    override suspend fun toggleCity(city: City): Boolean {
+        savedCities.value = if (city in savedCities.value) savedCities.value - city else savedCities.value + city
+        return city in savedCities.value
     }
 }
 

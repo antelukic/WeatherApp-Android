@@ -26,7 +26,8 @@ import com.lukic.weatherapp.core.ui.R
 /**
  * A location's weather as a pull-to-refresh list: header, current conditions, forecast (when one is
  * available) and detail tiles. Shared by every screen that shows weather. [locationName] overrides the
- * provider's place name; [isCurrentLocation] marks the device's own location in the header.
+ * provider's place name; [isCurrentLocation] marks the device's own location in the header; [headerAction]
+ * (e.g. a save button) sits at the end of the header.
  */
 @OptIn(ExperimentalMaterial3Api::class) // PullToRefreshBox
 @Composable
@@ -40,6 +41,7 @@ fun WeatherContent(
     modifier: Modifier = Modifier,
     locationName: String = weather.locationName,
     isCurrentLocation: Boolean = true,
+    headerAction: (@Composable () -> Unit)? = null,
 ) {
     val details = weatherDetails(weather, units)
     val dimensions = WeatherTheme.dimensions
@@ -65,7 +67,12 @@ fun WeatherContent(
             verticalArrangement = Arrangement.spacedBy(dimensions.spacing.medium),
         ) {
             item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
-                LocationHeader(weather = weather, locationName = locationName, isCurrentLocation = isCurrentLocation)
+                LocationHeader(
+                    weather = weather,
+                    locationName = locationName,
+                    isCurrentLocation = isCurrentLocation,
+                    action = headerAction,
+                )
             }
             item(key = "current", span = { GridItemSpan(maxLineSpan) }) {
                 CurrentConditionsCard(weather = weather, units = units)

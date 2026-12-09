@@ -29,7 +29,8 @@ import java.util.TimeZone
 
 /**
  * Place name and the local time of the last update. [locationName] replaces the provider's name (e.g. the
- * name the user searched for); the arrow marks the device's own location.
+ * name the user searched for); the arrow marks the device's own location; [action] (e.g. a save button)
+ * sits at the end of the header.
  */
 @Composable
 internal fun LocationHeader(
@@ -37,6 +38,7 @@ internal fun LocationHeader(
     modifier: Modifier = Modifier,
     locationName: String = weather.locationName,
     isCurrentLocation: Boolean = true,
+    action: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val updatedAt = remember(weather.fetchedAt, weather.utcOffset) {
@@ -48,36 +50,40 @@ internal fun LocationHeader(
     val place = placeLabel(locationName, weather.countryCode)
     val dimensions = WeatherTheme.dimensions
 
-    Column(
+    Row(
         modifier = modifier.padding(horizontal = dimensions.spacing.extraSmall, vertical = dimensions.spacing.small),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
-        ) {
-            if (isCurrentLocation) {
-                Icon(
-                    painter = painterResource(WeatherIcons.Location),
-                    contentDescription = null,
-                    modifier = Modifier.size(dimensions.iconSize.medium),
-                    tint = MaterialTheme.colorScheme.primary,
+        Column(modifier = Modifier.weight(1f)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
+            ) {
+                if (isCurrentLocation) {
+                    Icon(
+                        painter = painterResource(WeatherIcons.Location),
+                        contentDescription = null,
+                        modifier = Modifier.size(dimensions.iconSize.medium),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                Text(
+                    text = place,
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.semantics { heading() },
                 )
             }
             Text(
-                text = place,
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.semantics { heading() },
+                text = stringResource(R.string.weather_updated_at, updatedAt),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                // Aligns with the place name: after the arrow and its gap, when there is one.
+                modifier = Modifier.padding(
+                    start = if (isCurrentLocation) dimensions.iconSize.medium + dimensions.spacing.small else 0.dp,
+                ),
             )
         }
-        Text(
-            text = stringResource(R.string.weather_updated_at, updatedAt),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            // Aligns with the place name: after the arrow and its gap, when there is one.
-            modifier = Modifier.padding(
-                start = if (isCurrentLocation) dimensions.iconSize.medium + dimensions.spacing.small else 0.dp,
-            ),
-        )
+        action?.invoke()
     }
 }
 
