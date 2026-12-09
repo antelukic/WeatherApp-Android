@@ -15,9 +15,12 @@ import com.lukic.weatherapp.core.model.location.SavedCityStatus
 import com.lukic.weatherapp.core.model.result.DataResult
 import com.lukic.weatherapp.core.model.result.EmptyResult
 import com.lukic.weatherapp.core.model.result.NetworkError
+import com.lukic.weatherapp.core.model.units.ChosenUnits
 import com.lukic.weatherapp.core.model.units.UnitPreferences
+import com.lukic.weatherapp.core.model.units.UnitSettings
 import com.lukic.weatherapp.core.model.weather.CurrentWeather
 import com.lukic.weatherapp.core.model.weather.Forecast
+import com.lukic.weatherapp.core.testing.MainDispatcherRule
 import com.lukic.weatherapp.core.ui.weather.WeatherPreviewData
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -201,16 +204,19 @@ private class FakeWeatherRepository : WeatherRepository {
 private class FakeSavedCityRepository : SavedCityRepository {
     override val savedCities = MutableStateFlow<List<City>>(emptyList())
 
-    override suspend fun toggleCity(city: City): Boolean {
+    override suspend fun toggleCity(city: City) {
         savedCities.value = when {
             city in savedCities.value -> savedCities.value - city
             savedCities.value.size < MAX_SAVED_CITIES -> savedCities.value + city
             else -> savedCities.value
         }
-        return city in savedCities.value
     }
 }
 
 private class FakeUnitPreferencesRepository : UnitPreferencesRepository {
     override val unitPreferences: Flow<UnitPreferences> = flowOf(UnitPreferences.Metric)
+    override val unitSettings: Flow<UnitSettings> =
+        flowOf(UnitSettings(chosen = ChosenUnits(), device = UnitPreferences.Metric))
+
+    override suspend fun updateChosenUnits(transform: (ChosenUnits) -> ChosenUnits) = Unit
 }

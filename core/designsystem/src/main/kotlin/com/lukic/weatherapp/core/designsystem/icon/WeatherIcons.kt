@@ -72,4 +72,6 @@ object WeatherIcons {
     @DrawableRes val LocationDisabled = R.drawable.ic_location_disabled
 
     @DrawableRes val Offline = R.drawable.ic_cloud_off
+
+    @DrawableRes val Settings = R.drawable.ic_settings
 }

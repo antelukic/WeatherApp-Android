@@ -8,12 +8,8 @@ interface SavedCityRepository {
     /** Saved cities, oldest first. */
     val savedCities: Flow<List<City>>
 
-    /**
-     * Removes [city] when it is saved, otherwise saves it unless [MAX_SAVED_CITIES] are already saved.
-     *
-     * @return whether [city] is saved afterwards.
-     */
-    suspend fun toggleCity(city: City): Boolean
+    /** Removes [city] when it is saved, otherwise saves it unless [MAX_SAVED_CITIES] are already saved. */
+    suspend fun toggleCity(city: City)
 
     companion object {
         /** Each saved city is refreshed with its own API calls; the cap keeps refreshes within the API's limits. */

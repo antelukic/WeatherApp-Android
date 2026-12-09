@@ -1,46 +1,30 @@
 package com.lukic.weatherapp.core.data.repository
 
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import androidx.core.content.ContextCompat
-import androidx.core.text.util.LocalePreferences
-import com.lukic.weatherapp.core.data.units.unitPreferencesFor
+import com.lukic.weatherapp.core.data.units.DeviceUnitPreferencesSource
+import com.lukic.weatherapp.core.datastore.UserPreferencesDataSource
 import com.lukic.weatherapp.core.domain.repository.UnitPreferencesRepository
+import com.lukic.weatherapp.core.model.units.ChosenUnits
 import com.lukic.weatherapp.core.model.units.UnitPreferences
-import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.Locale
+import com.lukic.weatherapp.core.model.units.UnitSettings
 import javax.inject.Inject
-import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
-/** Units derived from the device locale; re-emits when the user changes language or region. */
+/** The user's chosen units from settings, with the device locale's units for those not chosen. */
 internal class UnitPreferencesRepositoryImpl @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+    deviceUnitPreferences: DeviceUnitPreferencesSource,
+    private val userPreferences: UserPreferencesDataSource,
 ) : UnitPreferencesRepository {
 
-    override val unitPreferences: Flow<UnitPreferences> = callbackFlow {
-        trySend(currentPreferences())
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) {
-                trySend(currentPreferences())
-            }
-        }
-        ContextCompat.registerReceiver(
-            context,
-            receiver,
-            IntentFilter(Intent.ACTION_LOCALE_CHANGED),
-            ContextCompat.RECEIVER_NOT_EXPORTED,
-        )
-        awaitClose { context.unregisterReceiver(receiver) }
-    }.conflate().distinctUntilChanged()
+    override val unitSettings: Flow<UnitSettings> =
+        combine(userPreferences.chosenUnits, deviceUnitPreferences.unitPreferences) { chosen, device ->
+            UnitSettings(chosen = chosen, device = device)
+        }.distinctUntilChanged()
 
-    private fun currentPreferences(): UnitPreferences = unitPreferencesFor(
-        countryCode = Locale.getDefault(Locale.Category.FORMAT).country,
-        prefersFahrenheit = LocalePreferences.getTemperatureUnit() == LocalePreferences.TemperatureUnit.FAHRENHEIT,
-    )
+    override val unitPreferences: Flow<UnitPreferences> = unitSettings.map { it.effective }.distinctUntilChanged()
+
+    override suspend fun updateChosenUnits(transform: (ChosenUnits) -> ChosenUnits) =
+        userPreferences.updateChosenUnits(transform)
 }

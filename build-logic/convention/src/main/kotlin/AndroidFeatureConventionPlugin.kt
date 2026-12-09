@@ -28,6 +28,7 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
                 add("implementation", libs.library("kotlinx-collections-immutable"))
                 add("implementation", libs.library("kotlinx-serialization-json"))
 
+                add("testImplementation", project(":core:testing"))
                 add("androidTestImplementation", libs.library("androidx-compose-ui-test-junit4"))
                 add("debugImplementation", libs.library("androidx-compose-ui-test-manifest"))
             }

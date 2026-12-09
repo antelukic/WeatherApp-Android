@@ -8,10 +8,6 @@ interface SavedCitiesDataSource {
     /** Saved cities, oldest first. */
     val savedCities: Flow<List<City>>
 
-    /**
-     * Removes [city] when it is saved, otherwise saves it unless [maxCities] are already saved.
-     *
-     * @return whether [city] is saved afterwards.
-     */
-    suspend fun toggle(city: City, maxCities: Int): Boolean
+    /** Removes [city] when it is saved, otherwise saves it unless [maxCities] are already saved. */
+    suspend fun toggle(city: City, maxCities: Int)
 }

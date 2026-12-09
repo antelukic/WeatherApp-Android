@@ -54,6 +54,7 @@ class HomeScreenTest {
                     onRetry = { calls += "retry" },
                     onMessageDismiss = { calls += "messageDismiss" },
                     onSearchClick = { calls += "search" },
+                    onSettingsClick = { calls += "settings" },
                 )
             }
         }
@@ -86,6 +87,7 @@ class HomeScreenTest {
                     onRetry = {},
                     onMessageDismiss = {},
                     onSearchClick = {},
+                    onSettingsClick = {},
                 )
             }
         }
@@ -121,6 +123,7 @@ class HomeScreenTest {
                     onRetry = {},
                     onMessageDismiss = {},
                     onSearchClick = {},
+                    onSettingsClick = {},
                 )
             }
         }
@@ -150,6 +153,15 @@ class HomeScreenTest {
         composeTestRule.onNodeWithText("Search for a city").performClick()
 
         assertEquals(listOf("search"), calls)
+    }
+
+    @Test
+    fun settingsGear_opensSettingsOnly() {
+        setContent(HomeUiState.PermissionRequired(permanentlyDenied = false))
+
+        composeTestRule.onNodeWithContentDescription("Settings").performClick()
+
+        assertEquals(listOf("settings"), calls)
     }
 
     @Test

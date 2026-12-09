@@ -8,6 +8,8 @@ import com.lukic.weatherapp.core.data.repository.LocationRepositoryImpl
 import com.lukic.weatherapp.core.data.repository.SavedCityRepositoryImpl
 import com.lukic.weatherapp.core.data.repository.UnitPreferencesRepositoryImpl
 import com.lukic.weatherapp.core.data.repository.WeatherRepositoryImpl
+import com.lukic.weatherapp.core.data.units.DeviceUnitPreferencesSource
+import com.lukic.weatherapp.core.data.units.DeviceUnitPreferencesSourceImpl
 import com.lukic.weatherapp.core.domain.repository.CityRepository
 import com.lukic.weatherapp.core.domain.repository.LocationRepository
 import com.lukic.weatherapp.core.domain.repository.SavedCityRepository
@@ -39,6 +41,9 @@ internal interface DataBindsModule {
 
     @Binds
     fun bindUnitPreferencesRepository(impl: UnitPreferencesRepositoryImpl): UnitPreferencesRepository
+
+    @Binds
+    fun bindDeviceUnitPreferencesSource(impl: DeviceUnitPreferencesSourceImpl): DeviceUnitPreferencesSource
 }
 
 @Module

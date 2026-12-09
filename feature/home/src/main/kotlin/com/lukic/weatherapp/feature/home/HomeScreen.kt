@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -34,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -62,6 +65,7 @@ import com.lukic.weatherapp.feature.city.CityWeatherPage
 @Composable
 internal fun HomeRoute(
     onSearchClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -106,6 +110,7 @@ internal fun HomeRoute(
         onRetry = { viewModel.onAction(HomeAction.Retry) },
         onMessageDismiss = { viewModel.onAction(HomeAction.DismissMessage) },
         onSearchClick = onSearchClick,
+        onSettingsClick = onSettingsClick,
         modifier = modifier,
     )
 }
@@ -126,6 +131,7 @@ internal fun HomeScreen(
     onRetry: () -> Unit,
     onMessageDismiss: () -> Unit,
     onSearchClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -149,20 +155,30 @@ internal fun HomeScreen(
                 modifier = Modifier
                     .statusBarsPadding()
                     .padding(horizontal = WeatherTheme.dimensions.spacing.large)
-                    .padding(top = WeatherTheme.dimensions.spacing.small),
+                    // The gap below keeps the page dots clear of content scrolled up to the top bar's edge.
+                    .padding(vertical = WeatherTheme.dimensions.spacing.small),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(WeatherTheme.dimensions.spacing.medium),
             ) {
-                SearchBarButton(text = stringResource(R.string.home_search), onClick = onSearchClick)
-                if (pagerState != null && pagerState.pageCount > 1) {
+                SearchBarButton(
+                    text = stringResource(R.string.home_search),
+                    onClick = onSearchClick,
+                    trailingContent = {
+                        IconButton(onClick = onSettingsClick) {
+                            Icon(
+                                painter = painterResource(WeatherIcons.Settings),
+                                contentDescription = stringResource(R.string.home_settings),
+                            )
+                        }
+                    },
+                )
+                val pageCount = pagerState?.pageCount ?: 0
+                if (pagerState != null && pageCount > 1) {
+                    val currentPage = pagerState.currentPage
                     PagerIndicator(
-                        pageCount = pagerState.pageCount,
-                        currentPage = pagerState.currentPage,
-                        contentDescription = stringResource(
-                            R.string.home_page_indicator,
-                            pagerState.currentPage + 1,
-                            pagerState.pageCount,
-                        ),
+                        pageCount = pageCount,
+                        currentPage = currentPage,
+                        contentDescription = stringResource(R.string.home_page_indicator, currentPage + 1, pageCount),
                     )
                 }
             }

@@ -10,7 +10,9 @@ import com.lukic.weatherapp.core.model.result.DataResult
 import com.lukic.weatherapp.core.model.result.EmptyResult
 import com.lukic.weatherapp.core.model.result.LocationError
 import com.lukic.weatherapp.core.model.result.NetworkError
+import com.lukic.weatherapp.core.model.units.ChosenUnits
 import com.lukic.weatherapp.core.model.units.UnitPreferences
+import com.lukic.weatherapp.core.model.units.UnitSettings
 import com.lukic.weatherapp.core.model.weather.CurrentWeather
 import com.lukic.weatherapp.core.model.weather.Forecast
 import com.lukic.weatherapp.core.ui.weather.WeatherPreviewData
@@ -65,12 +67,15 @@ internal class FakeWeatherRepository : WeatherRepository {
 internal class FakeSavedCityRepository : SavedCityRepository {
     override val savedCities = MutableStateFlow<List<City>>(emptyList())
 
-    override suspend fun toggleCity(city: City): Boolean {
+    override suspend fun toggleCity(city: City) {
         savedCities.value = if (city in savedCities.value) savedCities.value - city else savedCities.value + city
-        return city in savedCities.value
     }
 }
 
 internal class FakeUnitPreferencesRepository : UnitPreferencesRepository {
     override val unitPreferences = MutableStateFlow(UnitPreferences.Metric)
+    override val unitSettings: Flow<UnitSettings> =
+        unitPreferences.map { UnitSettings(chosen = ChosenUnits(), device = it) }
+
+    override suspend fun updateChosenUnits(transform: (ChosenUnits) -> ChosenUnits) = Unit
 }

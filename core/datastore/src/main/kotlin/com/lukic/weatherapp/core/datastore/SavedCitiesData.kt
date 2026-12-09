@@ -31,3 +31,6 @@ internal fun City.asData() = SavedCityData(
     latitude = coordinates.latitude,
     longitude = coordinates.longitude,
 )
+
+/** Stores [SavedCitiesData] as JSON. */
+internal val SavedCitiesSerializer = JsonSerializer(SavedCitiesData.serializer(), defaultValue = SavedCitiesData())

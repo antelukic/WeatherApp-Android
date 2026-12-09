@@ -1,4 +1,4 @@
-package com.lukic.weatherapp.feature.home
+package com.lukic.weatherapp.core.testing
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

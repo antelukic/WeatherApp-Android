@@ -9,6 +9,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object HomeNavKey : NavKey
 
-fun EntryProviderScope<NavKey>.homeEntry(onSearchClick: () -> Unit) {
-    entry<HomeNavKey> { HomeRoute(onSearchClick = onSearchClick) }
+fun EntryProviderScope<NavKey>.homeEntry(onSearchClick: () -> Unit, onSettingsClick: () -> Unit) {
+    entry<HomeNavKey> { HomeRoute(onSearchClick = onSearchClick, onSettingsClick = onSettingsClick) }
 }

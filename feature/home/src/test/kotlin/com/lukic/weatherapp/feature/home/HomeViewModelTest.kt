@@ -9,6 +9,7 @@ import com.lukic.weatherapp.core.model.location.Coordinates
 import com.lukic.weatherapp.core.model.result.DataResult
 import com.lukic.weatherapp.core.model.result.LocationError
 import com.lukic.weatherapp.core.model.result.NetworkError
+import com.lukic.weatherapp.core.testing.MainDispatcherRule
 import com.lukic.weatherapp.core.ui.weather.WeatherPreviewData
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi

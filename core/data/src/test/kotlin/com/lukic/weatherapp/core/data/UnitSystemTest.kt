@@ -12,7 +12,7 @@ import org.junit.Test
 class UnitSystemTest {
     @Test
     fun `metric countries use metric units`() {
-        assertEquals(UnitPreferences.Metric, unitPreferencesFor(countryCode = "HR", prefersFahrenheit = false))
+        assertEquals(UnitPreferences.Metric, unitPreferencesFor(countryCode = "HR", prefersCelsius = true))
     }
 
     @Test
@@ -24,7 +24,7 @@ class UnitSystemTest {
                 distance = DistanceUnit.Miles,
                 pressure = PressureUnit.InchesOfMercury,
             ),
-            unitPreferencesFor(countryCode = "us", prefersFahrenheit = true),
+            unitPreferencesFor(countryCode = "us", prefersCelsius = false),
         )
     }
 
@@ -37,7 +37,7 @@ class UnitSystemTest {
                 distance = DistanceUnit.Miles,
                 pressure = PressureUnit.Hectopascals,
             ),
-            unitPreferencesFor(countryCode = "GB", prefersFahrenheit = false),
+            unitPreferencesFor(countryCode = "GB", prefersCelsius = true),
         )
     }
 
@@ -45,7 +45,7 @@ class UnitSystemTest {
     fun `temperature follows the user's regional preference`() {
         assertEquals(
             TemperatureUnit.Fahrenheit,
-            unitPreferencesFor(countryCode = "DE", prefersFahrenheit = true).temperature,
+            unitPreferencesFor(countryCode = "DE", prefersCelsius = false).temperature,
         )
     }
 }

@@ -1,0 +1,100 @@
+package com.lukic.weatherapp.feature.settings
+
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
+import com.lukic.weatherapp.core.model.units.SpeedUnit
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class SettingsScreenTest {
+
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
+    private val actions = mutableListOf<SettingsAction>()
+    private var backClicks = 0
+
+    private fun setContent(uiState: SettingsUiState = SettingsUiState.Success(SettingsPreviewData.units)) {
+        composeTestRule.setContent {
+            WeatherTheme {
+                SettingsScreen(uiState = uiState, onBack = { backClicks++ }, onAction = { actions += it })
+            }
+        }
+    }
+
+    @Test
+    fun rows_showChosenUnitsAndTheDevicesForTheRest() {
+        setContent()
+
+        composeTestRule.onNodeWithText("Use device settings: Celsius (°C)").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Knots (kn)").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Use device settings: Kilometers (km)").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Millimeters of mercury (mmHg)").assertIsDisplayed()
+    }
+
+    @Test
+    fun dialog_marksTheChosenUnitAndSendsTheNewChoice() {
+        setContent()
+
+        composeTestRule.onNodeWithText("Wind speed").performClick()
+        composeTestRule.onNode(radio("Knots (kn)")).assertIsSelected()
+        composeTestRule.onNode(radio("Meters per second (m/s)")).performClick()
+
+        assertEquals(listOf(SettingsAction.ChooseSpeedUnit(SpeedUnit.MetersPerSecond)), actions)
+        composeTestRule.onNodeWithText("Cancel").assertDoesNotExist()
+    }
+
+    @Test
+    fun dialog_offersToGoBackToTheDeviceUnit() {
+        setContent()
+
+        composeTestRule.onNodeWithText("Wind speed").performClick()
+        composeTestRule.onNode(radio("Use device settings: Kilometers per hour (km/h)")).performClick()
+
+        assertEquals(listOf(SettingsAction.ChooseSpeedUnit(null)), actions)
+    }
+
+    @Test
+    fun dialog_cancelChangesNothing() {
+        setContent()
+
+        composeTestRule.onNodeWithText("Pressure").performClick()
+        composeTestRule.onNodeWithText("Cancel").performClick()
+
+        assertEquals(emptyList<SettingsAction>(), actions)
+        composeTestRule.onNodeWithText("Cancel").assertDoesNotExist()
+    }
+
+    @Test
+    fun back_isSent() {
+        setContent()
+
+        composeTestRule.onNodeWithContentDescription("Back").performClick()
+
+        assertEquals(1, backClicks)
+    }
+
+    @Test
+    fun loading_showsNoRows() {
+        setContent(SettingsUiState.Loading)
+
+        composeTestRule.onNodeWithText("Units").assertDoesNotExist()
+    }
+
+    /** The dialog's radio option with [text]; the row behind the dialog may show the same text. */
+    private fun radio(text: String) =
+        hasText(text) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
+}

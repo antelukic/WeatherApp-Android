@@ -6,6 +6,5 @@ import javax.inject.Inject
 
 /** Saves [City], or removes it when it is already saved. */
 class ToggleSavedCityUseCase @Inject constructor(private val savedCityRepository: SavedCityRepository) {
-    /** @return whether the city is saved afterwards. */
-    suspend operator fun invoke(city: City): Boolean = savedCityRepository.toggleCity(city)
+    suspend operator fun invoke(city: City) = savedCityRepository.toggleCity(city)
 }

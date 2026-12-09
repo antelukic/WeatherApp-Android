@@ -83,6 +83,7 @@ class HomeScreenScreenshotTest {
                 onRetry = {},
                 onMessageDismiss = {},
                 onSearchClick = {},
+                onSettingsClick = {},
             )
         }
     }

@@ -1,0 +1,99 @@
+package com.lukic.weatherapp.core.datastore
+
+import androidx.datastore.core.DataStoreFactory
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import com.lukic.weatherapp.core.model.units.ChosenUnits
+import com.lukic.weatherapp.core.model.units.DistanceUnit
+import com.lukic.weatherapp.core.model.units.PressureUnit
+import com.lukic.weatherapp.core.model.units.SpeedUnit
+import com.lukic.weatherapp.core.model.units.TemperatureUnit
+import java.io.File
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class UserPreferencesDataSourceImplTest {
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private fun TestScope.dataSource(file: File = folder.newFile("user_preferences.json").also { it.delete() }) =
+        UserPreferencesDataSourceImpl(
+            DataStoreFactory.create(
+                serializer = UserPreferencesSerializer,
+                corruptionHandler = ReplaceFileCorruptionHandler { UserPreferencesSerializer.defaultValue },
+                scope = backgroundScope,
+                produceFile = { file },
+            ),
+        )
+
+    @Test
+    fun `every unit follows the device until one is chosen`() = runTest {
+        assertEquals(ChosenUnits(), dataSource().chosenUnits.first())
+    }
+
+    @Test
+    fun `chosen units are stored and can go back to the device's`() = runTest {
+        val dataSource = dataSource()
+        val all = ChosenUnits(
+            temperature = TemperatureUnit.Fahrenheit,
+            speed = SpeedUnit.Knots,
+            distance = DistanceUnit.Miles,
+            pressure = PressureUnit.MillimetersOfMercury,
+        )
+
+        dataSource.updateChosenUnits { all }
+        assertEquals(all, dataSource.chosenUnits.first())
+
+        dataSource.updateChosenUnits { it.copy(speed = null) }
+        assertEquals(all.copy(speed = null), dataSource.chosenUnits.first())
+    }
+
+    @Test
+    fun `every unit reads back as stored`() = runTest {
+        val dataSource = dataSource()
+        val units = TemperatureUnit.entries.map { ChosenUnits(temperature = it) } +
+            SpeedUnit.entries.map { ChosenUnits(speed = it) } +
+            DistanceUnit.entries.map { ChosenUnits(distance = it) } +
+            PressureUnit.entries.map { ChosenUnits(pressure = it) }
+
+        units.forEach { chosen ->
+            dataSource.updateChosenUnits { chosen }
+            assertEquals(chosen, dataSource.chosenUnits.first())
+        }
+    }
+
+    @Test
+    fun `a unit this version doesn't know follows the device and is dropped on the next change`() = runTest {
+        val file = folder.newFile("newer.json").apply { writeText("""{"speedUnit":"beaufort"}""") }
+        val dataSource = dataSource(file)
+
+        assertEquals(ChosenUnits(), dataSource.chosenUnits.first())
+
+        dataSource.updateChosenUnits { it.copy(temperature = TemperatureUnit.Celsius) }
+
+        assertEquals(ChosenUnits(temperature = TemperatureUnit.Celsius), dataSource.chosenUnits.first())
+        assertFalse(file.readText(), file.readText().contains("beaufort"))
+    }
+
+    @Test
+    fun `a corrupt file resets every unit to the device's`() = runTest {
+        val file = folder.newFile("corrupt.json").apply { writeText("{ not json") }
+
+        assertEquals(ChosenUnits(), dataSource(file).chosenUnits.first())
+    }
+
+    @Test
+    fun `failing storage reads as the device's units and ignores changes`() = runTest {
+        val dataSource = UserPreferencesDataSourceImpl(FailingDataStore())
+
+        dataSource.updateChosenUnits { it.copy(speed = SpeedUnit.Knots) }
+
+        assertEquals(ChosenUnits(), dataSource.chosenUnits.first())
+    }
+}

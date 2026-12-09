@@ -9,11 +9,13 @@ import kotlinx.coroutines.flow.map
 internal class SavedCitiesDataSourceImpl @Inject constructor(private val dataStore: DataStore<SavedCitiesData>) :
     SavedCitiesDataSource {
 
-    override val savedCities: Flow<List<City>> = dataStore.data.map { data -> data.cities.map { it.asExternalModel() } }
+    override val savedCities: Flow<List<City>> = dataStore.dataOrDefault(SavedCitiesData()).map { data ->
+        data.cities.map { it.asExternalModel() }
+    }
 
     // Read and write in one atomic update: quick repeated taps toggle in turn and can't exceed the limit.
-    override suspend fun toggle(city: City, maxCities: Int): Boolean {
-        val updated = dataStore.updateData { data ->
+    override suspend fun toggle(city: City, maxCities: Int) {
+        dataStore.updateDataOrKeep { data ->
             when {
                 data.cities.any { it.isSamePlaceAs(city) } ->
                     data.copy(cities = data.cities.filterNot { it.isSamePlaceAs(city) })
@@ -23,7 +25,6 @@ internal class SavedCitiesDataSourceImpl @Inject constructor(private val dataSto
                 else -> data.copy(cities = data.cities + city.asData())
             }
         }
-        return updated.cities.any { it.isSamePlaceAs(city) }
     }
 
     /** Places within the same ~1 km area are the same saved city (see `Coordinates.cacheKey`). */

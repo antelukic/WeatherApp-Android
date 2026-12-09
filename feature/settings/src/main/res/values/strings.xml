@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_units">Units</string>
+    <string name="settings_temperature">Temperature</string>
+    <string name="settings_wind_speed">Wind speed</string>
+    <string name="settings_distance">Distance</string>
+    <string name="settings_pressure">Pressure</string>
+    <!-- A unit that follows the device's language and region; %1$s is that unit, e.g. "Celsius (°C)". -->
+    <string name="settings_unit_device">Use device settings: %1$s</string>
+    <string name="settings_cancel">Cancel</string>
+
+    <string name="settings_unit_celsius">Celsius (°C)</string>
+    <string name="settings_unit_fahrenheit">Fahrenheit (°F)</string>
+    <string name="settings_unit_kilometers_per_hour">Kilometers per hour (km/h)</string>
+    <string name="settings_unit_miles_per_hour">Miles per hour (mph)</string>
+    <string name="settings_unit_meters_per_second">Meters per second (m/s)</string>
+    <string name="settings_unit_knots">Knots (kn)</string>
+    <string name="settings_unit_kilometers">Kilometers (km)</string>
+    <string name="settings_unit_miles">Miles (mi)</string>
+    <string name="settings_unit_hectopascals">Hectopascals (hPa)</string>
+    <string name="settings_unit_inches_of_mercury">Inches of mercury (inHg)</string>
+    <string name="settings_unit_millimeters_of_mercury">Millimeters of mercury (mmHg)</string>
+</resources>

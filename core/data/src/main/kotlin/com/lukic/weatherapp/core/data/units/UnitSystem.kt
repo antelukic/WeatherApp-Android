@@ -10,15 +10,15 @@ import com.lukic.weatherapp.core.model.units.UnitPreferences
  * Derives display units from the device locale.
  *
  * @param countryCode ISO 3166 region of the locale, e.g. "US".
- * @param prefersFahrenheit the user's temperature preference as resolved by
+ * @param prefersCelsius the user's temperature preference as resolved by
  * `androidx.core.text.util.LocalePreferences` (honours Android 14 regional preferences).
  */
-internal fun unitPreferencesFor(countryCode: String, prefersFahrenheit: Boolean): UnitPreferences {
+internal fun unitPreferencesFor(countryCode: String, prefersCelsius: Boolean): UnitPreferences {
     val country = countryCode.uppercase()
     val usesMiles = country in MILES_COUNTRIES
     val usesInchesOfMercury = country in INCHES_OF_MERCURY_COUNTRIES
     return UnitPreferences(
-        temperature = if (prefersFahrenheit) TemperatureUnit.Fahrenheit else TemperatureUnit.Celsius,
+        temperature = if (prefersCelsius) TemperatureUnit.Celsius else TemperatureUnit.Fahrenheit,
         speed = if (usesMiles) SpeedUnit.MilesPerHour else SpeedUnit.KilometersPerHour,
         distance = if (usesMiles) DistanceUnit.Miles else DistanceUnit.Kilometers,
         pressure = if (usesInchesOfMercury) PressureUnit.InchesOfMercury else PressureUnit.Hectopascals,

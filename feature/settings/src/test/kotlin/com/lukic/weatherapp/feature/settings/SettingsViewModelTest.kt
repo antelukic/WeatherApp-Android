@@ -1,0 +1,85 @@
+package com.lukic.weatherapp.feature.settings
+
+import com.lukic.weatherapp.core.domain.repository.UnitPreferencesRepository
+import com.lukic.weatherapp.core.domain.usecase.ObserveUnitSettingsUseCase
+import com.lukic.weatherapp.core.domain.usecase.UpdateChosenUnitsUseCase
+import com.lukic.weatherapp.core.model.units.ChosenUnits
+import com.lukic.weatherapp.core.model.units.DistanceUnit
+import com.lukic.weatherapp.core.model.units.PressureUnit
+import com.lukic.weatherapp.core.model.units.SpeedUnit
+import com.lukic.weatherapp.core.model.units.TemperatureUnit
+import com.lukic.weatherapp.core.model.units.UnitPreferences
+import com.lukic.weatherapp.core.model.units.UnitSettings
+import com.lukic.weatherapp.core.testing.MainDispatcherRule
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+class SettingsViewModelTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val repository = FakeUnitPreferencesRepository()
+
+    // Created inside each test, after MainDispatcherRule installed the test Main dispatcher.
+    private fun viewModel() = SettingsViewModel(
+        observeUnitSettings = ObserveUnitSettingsUseCase(repository),
+        updateChosenUnits = UpdateChosenUnitsUseCase(repository),
+    )
+
+    @Test
+    fun `shows the chosen units next to the device's`() = runTest {
+        val viewModel = viewModel()
+        assertEquals(
+            SettingsUiState.Success(UnitSettings(chosen = ChosenUnits(), device = UnitPreferences.Metric)),
+            viewModel.uiState.first { it != SettingsUiState.Loading },
+        )
+    }
+
+    @Test
+    fun `each choice changes only its own unit`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onAction(SettingsAction.ChooseTemperatureUnit(TemperatureUnit.Fahrenheit))
+        viewModel.onAction(SettingsAction.ChooseSpeedUnit(SpeedUnit.MetersPerSecond))
+        viewModel.onAction(SettingsAction.ChooseDistanceUnit(DistanceUnit.Miles))
+        viewModel.onAction(SettingsAction.ChoosePressureUnit(PressureUnit.InchesOfMercury))
+
+        assertEquals(
+            ChosenUnits(
+                temperature = TemperatureUnit.Fahrenheit,
+                speed = SpeedUnit.MetersPerSecond,
+                distance = DistanceUnit.Miles,
+                pressure = PressureUnit.InchesOfMercury,
+            ),
+            repository.chosen.value,
+        )
+    }
+
+    @Test
+    fun `choosing no unit goes back to the device's`() = runTest {
+        repository.chosen.value = ChosenUnits(speed = SpeedUnit.Knots, pressure = PressureUnit.Hectopascals)
+        val viewModel = viewModel()
+
+        viewModel.onAction(SettingsAction.ChooseSpeedUnit(null))
+
+        assertEquals(ChosenUnits(pressure = PressureUnit.Hectopascals), repository.chosen.value)
+    }
+}
+
+/** Keeps the chosen units in memory, like the stored settings. */
+private class FakeUnitPreferencesRepository : UnitPreferencesRepository {
+    val chosen = MutableStateFlow(ChosenUnits())
+    private val device = MutableStateFlow(UnitPreferences.Metric)
+
+    override val unitSettings = combine(chosen, device) { chosen, device -> UnitSettings(chosen, device) }
+    override val unitPreferences = unitSettings.map { it.effective }
+
+    override suspend fun updateChosenUnits(transform: (ChosenUnits) -> ChosenUnits) = chosen.update(transform)
+}

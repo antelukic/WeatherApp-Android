@@ -21,6 +21,7 @@ private fun HomeScreenPreview(uiState: HomeUiState, savedCities: List<City> = em
             onRetry = {},
             onMessageDismiss = {},
             onSearchClick = {},
+            onSettingsClick = {},
         )
     }
 }

@@ -13,8 +13,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -41,8 +39,8 @@ class SavedCitiesDataSourceImplTest {
     fun `saved cities are kept oldest first`() = runTest {
         val dataSource = dataSource()
 
-        assertTrue(dataSource.toggle(vienna, maxCities = 10))
-        assertTrue(dataSource.toggle(split, maxCities = 10))
+        dataSource.toggle(vienna, maxCities = 10)
+        dataSource.toggle(split, maxCities = 10)
 
         assertEquals(listOf(vienna, split), dataSource.savedCities.first())
     }
@@ -53,7 +51,7 @@ class SavedCitiesDataSourceImplTest {
         dataSource.toggle(vienna, maxCities = 10)
         dataSource.toggle(split, maxCities = 10)
 
-        assertFalse(dataSource.toggle(vienna.copy(coordinates = Coordinates(48.2101, 16.3702)), maxCities = 10))
+        dataSource.toggle(vienna.copy(coordinates = Coordinates(48.2101, 16.3702)), maxCities = 10)
 
         assertEquals(listOf(split), dataSource.savedCities.first())
     }
@@ -63,7 +61,7 @@ class SavedCitiesDataSourceImplTest {
         val dataSource = dataSource()
         dataSource.toggle(vienna, maxCities = 1)
 
-        assertFalse(dataSource.toggle(split, maxCities = 1))
+        dataSource.toggle(split, maxCities = 1)
 
         assertEquals(listOf(vienna), dataSource.savedCities.first())
     }
@@ -73,7 +71,7 @@ class SavedCitiesDataSourceImplTest {
         val dataSource = dataSource()
         dataSource.toggle(vienna, maxCities = 1)
 
-        assertFalse(dataSource.toggle(vienna, maxCities = 1))
+        dataSource.toggle(vienna, maxCities = 1)
 
         assertEquals(emptyList<City>(), dataSource.savedCities.first())
     }
@@ -92,6 +90,15 @@ class SavedCitiesDataSourceImplTest {
         val file = folder.newFile("corrupt.json").apply { writeText("{ not json") }
 
         assertEquals(emptyList<City>(), dataSource(file).savedCities.first())
+    }
+
+    @Test
+    fun `failing storage reads as no saved cities and ignores changes`() = runTest {
+        val dataSource = SavedCitiesDataSourceImpl(FailingDataStore())
+
+        dataSource.toggle(vienna, maxCities = 10)
+
+        assertEquals(emptyList<City>(), dataSource.savedCities.first())
     }
 
     @Test

@@ -13,6 +13,8 @@ import com.lukic.weatherapp.feature.home.navigation.HomeNavKey
 import com.lukic.weatherapp.feature.home.navigation.homeEntry
 import com.lukic.weatherapp.feature.search.navigation.SearchNavKey
 import com.lukic.weatherapp.feature.search.navigation.searchEntry
+import com.lukic.weatherapp.feature.settings.navigation.SettingsNavKey
+import com.lukic.weatherapp.feature.settings.navigation.settingsEntry
 
 /**
  * The app's Navigation 3 host. The back stack is owned here and survives process death;
@@ -30,12 +32,16 @@ fun WeatherNavDisplay(modifier: Modifier = Modifier) {
             rememberViewModelStoreNavEntryDecorator(),
         ),
         entryProvider = entryProvider {
-            homeEntry(onSearchClick = { backStack.add(SearchNavKey) })
+            homeEntry(
+                onSearchClick = { backStack.add(SearchNavKey) },
+                onSettingsClick = { backStack.add(SettingsNavKey) },
+            )
             searchEntry(
                 onBack = { backStack.removeLastOrNull() },
                 onCityClick = { city -> backStack.add(city.toNavKey()) },
             )
             cityEntry(onBack = { backStack.removeLastOrNull() })
+            settingsEntry(onBack = { backStack.removeLastOrNull() })
         },
     )
 }

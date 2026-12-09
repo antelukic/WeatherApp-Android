@@ -1,0 +1,67 @@
+package com.lukic.weatherapp.core.datastore
+
+import com.lukic.weatherapp.core.model.units.ChosenUnits
+import com.lukic.weatherapp.core.model.units.DistanceUnit
+import com.lukic.weatherapp.core.model.units.PressureUnit
+import com.lukic.weatherapp.core.model.units.SpeedUnit
+import com.lukic.weatherapp.core.model.units.TemperatureUnit
+import kotlinx.serialization.Serializable
+
+/**
+ * The user's settings. Units are stored as fixed ids rather than enum names, so renaming an enum value can't
+ * break saved settings; `null` (or an id this version doesn't know, e.g. from a newer version's backup)
+ * follows the device.
+ */
+@Serializable
+internal data class UserPreferencesData(
+    val temperatureUnit: String? = null,
+    val speedUnit: String? = null,
+    val distanceUnit: String? = null,
+    val pressureUnit: String? = null,
+)
+
+internal fun UserPreferencesData.chosenUnits() = ChosenUnits(
+    temperature = TemperatureUnit.entries.firstOrNull { it.id == temperatureUnit },
+    speed = SpeedUnit.entries.firstOrNull { it.id == speedUnit },
+    distance = DistanceUnit.entries.firstOrNull { it.id == distanceUnit },
+    pressure = PressureUnit.entries.firstOrNull { it.id == pressureUnit },
+)
+
+/** Stores [units]. Ids this version doesn't know are dropped, so what the user sees in settings is what is stored. */
+internal fun UserPreferencesData.withChosenUnits(units: ChosenUnits) = copy(
+    temperatureUnit = units.temperature?.id,
+    speedUnit = units.speed?.id,
+    distanceUnit = units.distance?.id,
+    pressureUnit = units.pressure?.id,
+)
+
+private val TemperatureUnit.id
+    get() = when (this) {
+        TemperatureUnit.Celsius -> "celsius"
+        TemperatureUnit.Fahrenheit -> "fahrenheit"
+    }
+
+private val SpeedUnit.id
+    get() = when (this) {
+        SpeedUnit.KilometersPerHour -> "km_h"
+        SpeedUnit.MilesPerHour -> "mph"
+        SpeedUnit.MetersPerSecond -> "m_s"
+        SpeedUnit.Knots -> "knots"
+    }
+
+private val DistanceUnit.id
+    get() = when (this) {
+        DistanceUnit.Kilometers -> "km"
+        DistanceUnit.Miles -> "mi"
+    }
+
+private val PressureUnit.id
+    get() = when (this) {
+        PressureUnit.Hectopascals -> "hpa"
+        PressureUnit.InchesOfMercury -> "in_hg"
+        PressureUnit.MillimetersOfMercury -> "mm_hg"
+    }
+
+/** Stores [UserPreferencesData] as JSON. */
+internal val UserPreferencesSerializer =
+    JsonSerializer(UserPreferencesData.serializer(), defaultValue = UserPreferencesData())

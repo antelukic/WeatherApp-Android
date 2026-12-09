@@ -6,6 +6,8 @@ plugins {
 
 android {
     namespace = "com.lukic.weatherapp.core.datastore"
+    // Storage errors are logged with android.util.Log, which local unit tests don't provide.
+    testOptions.unitTests.isReturnDefaultValues = true
 }
 
 dependencies {

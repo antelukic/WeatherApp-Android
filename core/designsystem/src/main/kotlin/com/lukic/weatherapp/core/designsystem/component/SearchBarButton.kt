@@ -20,11 +20,17 @@ import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
 
 /**
  * Looks like a collapsed Material 3 search bar and opens search when tapped. For screens where the search
- * itself happens on a separate screen.
+ * itself happens on a separate screen. [trailingContent] (e.g. an icon button) sits at the end of the bar and
+ * handles its own clicks.
  */
 @OptIn(ExperimentalMaterial3Api::class) // SearchBarDefaults
 @Composable
-fun SearchBarButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun SearchBarButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    trailingContent: (@Composable () -> Unit)? = null,
+) {
     val dimensions = WeatherTheme.dimensions
     Surface(
         onClick = onClick,
@@ -35,7 +41,11 @@ fun SearchBarButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
         color = SearchBarDefaults.colors().containerColor,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = dimensions.spacing.large),
+            // An icon button brings its own touch padding, so the bar's end padding is smaller next to it.
+            modifier = Modifier.padding(
+                start = dimensions.spacing.large,
+                end = if (trailingContent != null) dimensions.spacing.extraSmall else dimensions.spacing.large,
+            ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.large),
         ) {
@@ -44,7 +54,9 @@ fun SearchBarButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
                 text = text,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
             )
+            trailingContent?.invoke()
         }
     }
 }

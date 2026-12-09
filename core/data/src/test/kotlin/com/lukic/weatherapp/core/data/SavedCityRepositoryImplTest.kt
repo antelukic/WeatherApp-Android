@@ -20,19 +20,18 @@ class SavedCityRepositoryImplTest {
 
     @Test
     fun `toggle passes the city and the saved city limit to the data source`() = runTest {
-        assertEquals(true, repository.toggleCity(vienna))
+        repository.toggleCity(vienna)
 
         assertEquals(listOf(vienna to SavedCityRepository.MAX_SAVED_CITIES), dataSource.toggles)
     }
 }
 
-/** Records calls and returns fixed values; the storage behaviour is tested in :core:datastore. */
+/** Records calls; the storage behaviour is tested in :core:datastore. */
 private class RecordingSavedCitiesDataSource : SavedCitiesDataSource {
     val toggles = mutableListOf<Pair<City, Int>>()
     override val savedCities: Flow<List<City>> = flowOf(emptyList())
 
-    override suspend fun toggle(city: City, maxCities: Int): Boolean {
+    override suspend fun toggle(city: City, maxCities: Int) {
         toggles += city to maxCities
-        return true
     }
 }

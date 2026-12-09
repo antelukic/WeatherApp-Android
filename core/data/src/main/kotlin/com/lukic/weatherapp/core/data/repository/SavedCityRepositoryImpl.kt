@@ -12,6 +12,5 @@ internal class SavedCityRepositoryImpl @Inject constructor(private val savedCiti
 
     override val savedCities: Flow<List<City>> = savedCitiesDataSource.savedCities
 
-    override suspend fun toggleCity(city: City): Boolean =
-        savedCitiesDataSource.toggle(city, maxCities = MAX_SAVED_CITIES)
+    override suspend fun toggleCity(city: City) = savedCitiesDataSource.toggle(city, maxCities = MAX_SAVED_CITIES)
 }

@@ -28,12 +28,14 @@ fun Temperature.format(unit: TemperatureUnit): String = stringResource(
     valueIn(unit).roundToInt(),
 )
 
-/** "12 km/h" / "7 mph". */
+/** "12 km/h" / "7 mph" / "3 m/s" / "6 kn". */
 @Composable
 fun Speed.format(unit: SpeedUnit): String = stringResource(
     when (unit) {
         SpeedUnit.KilometersPerHour -> R.string.unit_kilometers_per_hour
         SpeedUnit.MilesPerHour -> R.string.unit_miles_per_hour
+        SpeedUnit.MetersPerSecond -> R.string.unit_meters_per_second
+        SpeedUnit.Knots -> R.string.unit_knots
     },
     valueIn(unit).roundToInt(),
 )
@@ -51,11 +53,15 @@ fun Distance.format(unit: DistanceUnit): String {
     )
 }
 
-/** "1013 hPa" / "29.92 inHg". */
+/** "1013 hPa" / "29.92 inHg" / "760 mmHg". */
 @Composable
 fun Pressure.format(unit: PressureUnit): String = when (unit) {
     PressureUnit.Hectopascals -> stringResource(R.string.unit_hectopascals, hectopascals.roundToInt())
+
     PressureUnit.InchesOfMercury -> stringResource(R.string.unit_inches_of_mercury, inchesOfMercury)
+
+    PressureUnit.MillimetersOfMercury ->
+        stringResource(R.string.unit_millimeters_of_mercury, millimetersOfMercury.roundToInt())
 }
 
 /** "64%". */

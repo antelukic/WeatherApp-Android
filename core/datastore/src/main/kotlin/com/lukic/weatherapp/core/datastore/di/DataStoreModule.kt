@@ -9,6 +9,10 @@ import com.lukic.weatherapp.core.datastore.SavedCitiesData
 import com.lukic.weatherapp.core.datastore.SavedCitiesDataSource
 import com.lukic.weatherapp.core.datastore.SavedCitiesDataSourceImpl
 import com.lukic.weatherapp.core.datastore.SavedCitiesSerializer
+import com.lukic.weatherapp.core.datastore.UserPreferencesData
+import com.lukic.weatherapp.core.datastore.UserPreferencesDataSource
+import com.lukic.weatherapp.core.datastore.UserPreferencesDataSourceImpl
+import com.lukic.weatherapp.core.datastore.UserPreferencesSerializer
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -31,6 +35,17 @@ internal object DataStoreModule {
             // Under files/datastore/, which Auto Backup and device transfer include (only weather.db is excluded).
             produceFile = { context.dataStoreFile("saved_cities.json") },
         )
+
+    @Provides
+    @Singleton
+    fun provideUserPreferencesDataStore(@ApplicationContext context: Context): DataStore<UserPreferencesData> =
+        DataStoreFactory.create(
+            serializer = UserPreferencesSerializer,
+            // A damaged file resets the settings to the device's rather than crashing the app on every start.
+            corruptionHandler = ReplaceFileCorruptionHandler { UserPreferencesSerializer.defaultValue },
+            // Under files/datastore/, which Auto Backup and device transfer include.
+            produceFile = { context.dataStoreFile("user_preferences.json") },
+        )
 }
 
 @Module
@@ -38,4 +53,7 @@ internal object DataStoreModule {
 internal interface DataStoreBindsModule {
     @Binds
     fun bindSavedCitiesDataSource(impl: SavedCitiesDataSourceImpl): SavedCitiesDataSource
+
+    @Binds
+    fun bindUserPreferencesDataSource(impl: UserPreferencesDataSourceImpl): UserPreferencesDataSource
 }

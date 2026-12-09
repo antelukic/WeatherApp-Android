@@ -51,10 +51,10 @@ class SavedCityUseCasesTest {
     }
 
     @Test
-    fun `toggle delegates to the repository and returns whether the city is saved`() = runTest {
-        coEvery { repository.toggleCity(vienna) } returns true
+    fun `toggle delegates to the repository`() = runTest {
+        coEvery { repository.toggleCity(vienna) } returns Unit
 
-        assertEquals(true, ToggleSavedCityUseCase(repository)(vienna))
+        ToggleSavedCityUseCase(repository)(vienna)
 
         coVerify(exactly = 1) { repository.toggleCity(vienna) }
         confirmVerified(repository)
