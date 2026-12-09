@@ -10,6 +10,12 @@ import kotlinx.serialization.Serializable
 data object SettingsNavKey : NavKey
 
 /** The settings screen, opened from home. */
-fun EntryProviderScope<NavKey>.settingsEntry(onBack: () -> Unit, onSavedCitiesClick: () -> Unit) {
-    entry<SettingsNavKey> { SettingsRoute(onBack = onBack, onSavedCitiesClick = onSavedCitiesClick) }
+fun EntryProviderScope<NavKey>.settingsEntry(
+    onBack: () -> Unit,
+    onSavedCitiesClick: () -> Unit,
+    onLicensesClick: () -> Unit,
+) {
+    entry<SettingsNavKey> {
+        SettingsRoute(onBack = onBack, onSavedCitiesClick = onSavedCitiesClick, onLicensesClick = onLicensesClick)
+    }
 }

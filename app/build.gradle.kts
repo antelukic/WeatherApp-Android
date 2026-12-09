@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.weatherapp.android.application)
     alias(libs.plugins.weatherapp.android.application.compose)
     alias(libs.plugins.weatherapp.hilt)
+    alias(libs.plugins.aboutlibraries.android)
 }
 
 android {
@@ -13,6 +14,11 @@ android {
         versionName = "1.0"
     }
 
+    buildFeatures {
+        // The version name is shown in settings.
+        buildConfig = true
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -22,6 +28,18 @@ android {
                 "proguard-rules.pro",
             )
         }
+    }
+}
+
+// Lists the app's open-source libraries and their licenses for the licenses screen, per build variant.
+aboutLibraries {
+    collect {
+        // Manual entries, e.g. the Material Symbols icons copied into the app.
+        configPath = file("aboutlibraries")
+    }
+    export {
+        // Only what the screen shows; keeps the generated resource small.
+        excludeFields.addAll("description", "developers", "organization", "scm", "funding")
     }
 }
 

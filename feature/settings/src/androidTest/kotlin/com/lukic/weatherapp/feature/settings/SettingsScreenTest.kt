@@ -1,6 +1,7 @@
 package com.lukic.weatherapp.feature.settings
 
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
 import com.lukic.weatherapp.core.model.settings.ThemeMode
@@ -28,6 +30,7 @@ class SettingsScreenTest {
     private val actions = mutableListOf<SettingsAction>()
     private var backClicks = 0
     private var savedCitiesClicks = 0
+    private var licensesClicks = 0
 
     private fun setContent(uiState: SettingsUiState = SettingsPreviewData.uiState) {
         composeTestRule.setContent {
@@ -36,6 +39,7 @@ class SettingsScreenTest {
                     uiState = uiState,
                     onBack = { backClicks++ },
                     onSavedCitiesClick = { savedCitiesClicks++ },
+                    onLicensesClick = { licensesClicks++ },
                     onAction = { actions += it },
                 )
             }
@@ -116,6 +120,27 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun about_showsTheVersionAndCreditsAndOpensTheLicenses() {
+        setContent()
+
+        composeTestRule.onNodeWithText("1.0").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("OpenWeatherMap").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("currentuvindex.com").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Open-source licenses").performScrollTo().performClick()
+
+        assertEquals(1, licensesClicks)
+    }
+
+    @Test
+    fun credits_tellScreenReadersTheyOpenAWebsite() {
+        setContent()
+
+        composeTestRule.onNodeWithText("OpenWeatherMap").performScrollTo()
+        composeTestRule.onNode(hasText("Weather data") and hasClickLabel("Open website")).assertExists()
+        composeTestRule.onNode(hasText("UV index") and hasClickLabel("Open website")).assertExists()
+    }
+
+    @Test
     fun back_isSent() {
         setContent()
 
@@ -134,4 +159,8 @@ class SettingsScreenTest {
     /** The dialog's radio option with [text]; the row behind the dialog may show the same text. */
     private fun radio(text: String) =
         hasText(text) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
+
+    private fun hasClickLabel(label: String) = SemanticsMatcher("click label is $label") { node ->
+        SemanticsActions.OnClick in node.config && node.config[SemanticsActions.OnClick].label == label
+    }
 }

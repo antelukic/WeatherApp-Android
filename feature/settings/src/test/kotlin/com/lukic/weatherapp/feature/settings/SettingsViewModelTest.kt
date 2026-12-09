@@ -44,6 +44,7 @@ class SettingsViewModelTest {
         observeUnitSettings = ObserveUnitSettingsUseCase(repository),
         setThemeMode = SetThemeModeUseCase(themeRepository),
         updateChosenUnits = UpdateChosenUnitsUseCase(repository),
+        appVersion = "1.0",
     )
 
     @Test
@@ -55,6 +56,7 @@ class SettingsViewModelTest {
                 savedCityCount = 2,
                 themeMode = ThemeMode.System,
                 units = UnitSettings(chosen = ChosenUnits(), device = UnitPreferences.Metric),
+                appVersion = "1.0",
             ),
             viewModel.uiState.first { it != SettingsUiState.Loading },
         )

@@ -13,7 +13,13 @@ class SettingsScreenshotTest {
     @Composable
     private fun Settings() {
         WeatherTheme {
-            SettingsScreen(uiState = SettingsPreviewData.uiState, onBack = {}, onSavedCitiesClick = {}, onAction = {})
+            SettingsScreen(
+                uiState = SettingsPreviewData.uiState,
+                onBack = {},
+                onSavedCitiesClick = {},
+                onLicensesClick = {},
+                onAction = {},
+            )
         }
     }
 }

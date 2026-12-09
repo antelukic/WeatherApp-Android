@@ -13,8 +13,10 @@ import com.lukic.weatherapp.feature.home.navigation.HomeNavKey
 import com.lukic.weatherapp.feature.home.navigation.homeEntry
 import com.lukic.weatherapp.feature.search.navigation.SearchNavKey
 import com.lukic.weatherapp.feature.search.navigation.searchEntry
+import com.lukic.weatherapp.feature.settings.navigation.LicensesNavKey
 import com.lukic.weatherapp.feature.settings.navigation.SavedCitiesNavKey
 import com.lukic.weatherapp.feature.settings.navigation.SettingsNavKey
+import com.lukic.weatherapp.feature.settings.navigation.licensesEntry
 import com.lukic.weatherapp.feature.settings.navigation.savedCitiesEntry
 import com.lukic.weatherapp.feature.settings.navigation.settingsEntry
 
@@ -46,8 +48,10 @@ fun WeatherNavDisplay(modifier: Modifier = Modifier) {
             settingsEntry(
                 onBack = { backStack.removeLastOrNull() },
                 onSavedCitiesClick = { backStack.add(SavedCitiesNavKey) },
+                onLicensesClick = { backStack.add(LicensesNavKey) },
             )
             savedCitiesEntry(onBack = { backStack.removeLastOrNull() })
+            licensesEntry(onBack = { backStack.removeLastOrNull() })
         },
     )
 }

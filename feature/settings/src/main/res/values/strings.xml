@@ -23,6 +23,22 @@
     <!-- A unit that follows the device's language and region; %1$s is that unit, e.g. "Celsius (°C)". -->
     <string name="settings_unit_device">Use device settings: %1$s</string>
     <string name="settings_cancel">Cancel</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_weather_data">Weather data</string>
+    <string name="settings_weather_data_source" translatable="false">OpenWeatherMap</string>
+    <string name="settings_uv_index">UV index</string>
+    <string name="settings_uv_index_source" translatable="false">currentuvindex.com</string>
+    <string name="settings_licenses">Open-source licenses</string>
+    <!-- Screen reader label for what tapping a credit does. -->
+    <string name="settings_open_website">Open website</string>
+
+    <!-- Between a library's version and its license, e.g. "3.6.2 · Apache License 2.0". -->
+    <string name="licenses_separator">" · "</string>
+    <string name="licenses_close">Close</string>
+    <string name="licenses_website">Website</string>
+    <!-- Opens a license whose text isn't in the app. -->
+    <string name="licenses_view_license">View license</string>
 
     <string name="saved_cities_empty_title">No saved cities</string>
     <string name="saved_cities_empty_body">Save a city from its weather screen with the bookmark button to see it next to your location on home.</string>

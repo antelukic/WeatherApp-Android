@@ -1,6 +1,7 @@
 package com.lukic.weatherapp.feature.settings
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -33,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -55,6 +57,7 @@ import kotlin.enums.enumEntries
 internal fun SettingsRoute(
     onBack: () -> Unit,
     onSavedCitiesClick: () -> Unit,
+    onLicensesClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -63,6 +66,7 @@ internal fun SettingsRoute(
         uiState = uiState,
         onBack = onBack,
         onSavedCitiesClick = onSavedCitiesClick,
+        onLicensesClick = onLicensesClick,
         onAction = viewModel::onAction,
         modifier = modifier,
     )
@@ -74,6 +78,7 @@ internal fun SettingsScreen(
     uiState: SettingsUiState,
     onBack: () -> Unit,
     onSavedCitiesClick: () -> Unit,
+    onLicensesClick: () -> Unit,
     onAction: (SettingsAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -98,6 +103,7 @@ internal fun SettingsScreen(
             SettingsContent(
                 uiState = uiState,
                 onSavedCitiesClick = onSavedCitiesClick,
+                onLicensesClick = onLicensesClick,
                 onAction = onAction,
                 contentPadding = innerPadding,
             )
@@ -175,6 +181,7 @@ private fun UnitSettings.asSettingList(): List<ChoiceSetting<*>> = listOf(
 private fun SettingsContent(
     uiState: SettingsUiState.Success,
     onSavedCitiesClick: () -> Unit,
+    onLicensesClick: () -> Unit,
     onAction: (SettingsAction) -> Unit,
     contentPadding: PaddingValues,
 ) {
@@ -195,6 +202,7 @@ private fun SettingsContent(
         SavedCitiesRow(count = uiState.savedCityCount, max = uiState.maxSavedCities, onClick = onSavedCitiesClick)
         SettingsSection(title = R.string.settings_appearance, settings = appearance, onClick = { openDialog = it })
         SettingsSection(title = R.string.settings_units, settings = units, onClick = { openDialog = it })
+        AboutSection(appVersion = uiState.appVersion, onLicensesClick = onLicensesClick)
     }
 
     (appearance + units).firstOrNull { it.title == openDialog }?.let { setting ->
@@ -218,6 +226,42 @@ private fun SavedCitiesRow(count: Int, max: Int, onClick: () -> Unit) {
     }
     ListItem(onClick = onClick, supportingContent = { Text(summary) }) {
         Text(stringResource(R.string.settings_saved_cities))
+    }
+}
+
+/** The app's version, credits for the data it shows (linking to the providers, as they ask) and licenses. */
+@Composable
+private fun AboutSection(appVersion: String, onLicensesClick: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
+    Column {
+        SectionHeader(stringResource(R.string.settings_about))
+        ListItem(supportingContent = { Text(appVersion) }) { Text(stringResource(R.string.settings_version)) }
+        WebsiteRow(
+            title = stringResource(R.string.settings_weather_data),
+            source = stringResource(R.string.settings_weather_data_source),
+            onClick = { uriHandler.openUriIfPossible(OPEN_WEATHER_MAP_URL) },
+        )
+        WebsiteRow(
+            title = stringResource(R.string.settings_uv_index),
+            source = stringResource(R.string.settings_uv_index_source),
+            onClick = { uriHandler.openUriIfPossible(CURRENT_UV_INDEX_URL) },
+        )
+        ListItem(onClick = onLicensesClick) { Text(stringResource(R.string.settings_licenses)) }
+    }
+}
+
+/** A credit that opens the [source]'s website; screen readers announce that it does. */
+@Composable
+private fun WebsiteRow(title: String, source: String, onClick: () -> Unit) {
+    ListItem(
+        supportingContent = { Text(source) },
+        modifier = Modifier.clickable(
+            onClickLabel = stringResource(R.string.settings_open_website),
+            role = Role.Button,
+            onClick = onClick,
+        ),
+    ) {
+        Text(title)
     }
 }
 
@@ -327,3 +371,6 @@ private fun ThemeMode.label(): String = stringResource(
         ThemeMode.Dark -> R.string.settings_theme_dark
     },
 )
+
+private const val OPEN_WEATHER_MAP_URL = "https://openweathermap.org"
+private const val CURRENT_UV_INDEX_URL = "https://currentuvindex.com"

@@ -12,11 +12,12 @@ sealed interface SettingsUiState {
     /** The stored settings aren't read yet. */
     data object Loading : SettingsUiState
 
-    /** [savedCityCount] saved cities, out of at most [maxSavedCities]. */
+    /** [savedCityCount] saved cities, out of at most [maxSavedCities]; [appVersion] is e.g. "1.0". */
     data class Success(
         val savedCityCount: Int,
         val themeMode: ThemeMode,
         val units: UnitSettings,
+        val appVersion: String,
         val maxSavedCities: Int = MAX_SAVED_CITIES,
     ) : SettingsUiState
 }

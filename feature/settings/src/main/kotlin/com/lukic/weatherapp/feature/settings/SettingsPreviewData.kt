@@ -19,5 +19,6 @@ internal object SettingsPreviewData {
             chosen = ChosenUnits(speed = SpeedUnit.Knots, pressure = PressureUnit.MillimetersOfMercury),
             device = UnitPreferences.Metric,
         ),
+        appVersion = "1.0",
     )
 }

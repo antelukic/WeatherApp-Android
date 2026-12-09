@@ -1,6 +1,7 @@
 // Top-level build file. Module configuration lives in the build-logic convention plugins.
 plugins {
     alias(libs.plugins.spotless)
+    alias(libs.plugins.aboutlibraries.android) apply false
     alias(libs.plugins.detekt) apply false
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false

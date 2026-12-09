@@ -53,7 +53,7 @@ where the local database is the single source of truth.
 | `:feature:home` | Weather for the device location, with saved cities as swipeable pages |
 | `:feature:search` | City search with recent cities |
 | `:feature:city` | A city's weather, and saving it |
-| `:feature:settings` | Settings: theme and units |
+| `:feature:settings` | Settings: saved cities, theme, units, about and open-source licenses |
 | `:core:designsystem` | Theme (Material 3 Expressive, brand colors, Roboto Flex), icons, shared components |
 | `:core:ui` | Compose helpers shared by features: unit formatting, condition icons and labels |
 | `:core:domain` | Repository interfaces and use cases (pure Kotlin) |
