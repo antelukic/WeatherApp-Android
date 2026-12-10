@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Behind the launcher icon's artwork, which covers it fully; matches the artwork's edges. -->
+    <color name="ic_launcher_background">#0C69F8</color>
+</resources>
