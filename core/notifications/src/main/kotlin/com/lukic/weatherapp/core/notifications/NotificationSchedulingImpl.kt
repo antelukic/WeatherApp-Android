@@ -3,6 +3,7 @@ package com.lukic.weatherapp.core.notifications
 import android.content.Context
 import androidx.annotation.VisibleForTesting
 import com.lukic.weatherapp.core.domain.usecase.ObserveNotificationSettingsUseCase
+import com.lukic.weatherapp.core.model.settings.isOn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
@@ -17,7 +18,7 @@ internal class NotificationSchedulingImpl @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val observeNotificationSettings: ObserveNotificationSettingsUseCase,
     private val morningSummaryScheduler: MorningSummaryScheduler,
-    private val rainSoonScheduler: RainSoonScheduler,
+    private val weatherCheckScheduler: WeatherCheckScheduler,
 ) : NotificationScheduling {
 
     // Lives as long as the app process, like the settings it follows.
@@ -26,7 +27,7 @@ internal class NotificationSchedulingImpl @Inject constructor(
     override fun start() {
         scope.launch { NotificationChannels.create(context) }
         scope.launch { followMorningSummary() }
-        scope.launch { followRainSoon() }
+        WeatherCheck.entries.forEach { check -> scope.launch { followCheck(check) } }
     }
 
     @VisibleForTesting
@@ -50,11 +51,14 @@ internal class NotificationSchedulingImpl @Inject constructor(
             }
     }
 
+    /** Runs [check] while its notification is on. */
     @VisibleForTesting
-    internal suspend fun followRainSoon() {
+    internal suspend fun followCheck(check: WeatherCheck) {
         observeNotificationSettings()
-            .map { it.rainSoon }
+            .map { it.isOn(check.type) }
             .distinctUntilChanged()
-            .collect { enabled -> if (enabled) rainSoonScheduler.ensureScheduled() else rainSoonScheduler.cancel() }
+            .collect { on ->
+                if (on) weatherCheckScheduler.ensureScheduled(check) else weatherCheckScheduler.cancel(check)
+            }
     }
 }

@@ -135,7 +135,12 @@ class UserPreferencesDataSourceImplTest {
         assertEquals(NotificationSettings(), dataSource.notificationSettings.first())
 
         val changed =
-            NotificationSettings(morningSummary = true, morningSummaryTime = LocalTime.of(23, 59), rainSoon = true)
+            NotificationSettings(
+                morningSummary = true,
+                morningSummaryTime = LocalTime.of(23, 59),
+                rainSoon = true,
+                severeWeather = true,
+            )
         dataSource.updateNotificationSettings { changed }
 
         assertEquals(changed, dataSource.notificationSettings.first())

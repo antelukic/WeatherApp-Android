@@ -7,4 +7,5 @@ val NotificationType.channelId: String
     get() = when (this) {
         NotificationType.MorningSummary -> "morning_summary"
         NotificationType.RainSoon -> "rain_soon"
+        NotificationType.SevereWeather -> "severe_weather"
     }

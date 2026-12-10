@@ -17,6 +17,7 @@ data class NetworkForecastEntry(
     @SerialName("weather") val conditions: List<NetworkCondition>,
     /** Probability of precipitation, 0.0–1.0. */
     @SerialName("pop") val precipitationProbability: Double = 0.0,
+    @SerialName("wind") val wind: NetworkWind? = null,
     @SerialName("sys") val sys: NetworkForecastSys? = null,
 )
 

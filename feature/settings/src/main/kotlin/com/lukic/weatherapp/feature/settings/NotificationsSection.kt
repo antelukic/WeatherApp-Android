@@ -17,6 +17,7 @@ import androidx.compose.material3.TimePickerDisplayMode
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -77,6 +78,15 @@ internal fun NotificationsSection(
             onCheckedChange = onNotificationChange,
             onOpenSettings = onOpenNotificationSettings,
         )
+        NotificationSwitch(
+            type = NotificationType.SevereWeather,
+            checked = settings.severeWeather,
+            access = access,
+            title = R.string.settings_severe_weather,
+            description = R.string.settings_severe_weather_description,
+            onCheckedChange = onNotificationChange,
+            onOpenSettings = onOpenNotificationSettings,
+        )
     }
 }
 
@@ -99,6 +109,8 @@ private fun NotificationSwitch(
         enabled = enabled,
         supportingContent = { Text(stringResource(description)) },
         trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
+        // The switch sits in the middle of the row, also beside a description of several lines.
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(stringResource(title))
     }

@@ -2,6 +2,7 @@ package com.lukic.weatherapp.core.notifications
 
 import com.lukic.weatherapp.core.model.location.Coordinates
 import com.lukic.weatherapp.core.model.notification.AnnouncedRain
+import com.lukic.weatherapp.core.model.units.Speed
 import com.lukic.weatherapp.core.model.weather.Forecast
 import com.lukic.weatherapp.core.model.weather.HourlyForecast
 import com.lukic.weatherapp.core.model.weather.WeatherCondition
@@ -27,6 +28,9 @@ class RainSoonTest {
         condition = condition,
         isDay = true,
         precipitationChance = chance,
+        isHeavyPrecipitation = false,
+        windSpeed = Speed(3.0),
+        windGust = null,
     )
 
     private fun forecast(vararg steps: HourlyForecast) =
@@ -175,6 +179,9 @@ class RainSoonTest {
         condition = WeatherCondition.Rain,
         isDay = false,
         precipitationChance = 80,
+        isHeavyPrecipitation = false,
+        windSpeed = Speed(3.0),
+        windGust = null,
     )
 
     @Test
@@ -188,10 +195,10 @@ class RainSoonTest {
 
     @Test
     fun `a failed check is retried twice, other results never`() {
-        assertTrue(shouldRetryRainSoon(SendResult.Failed, runAttemptCount = 0))
-        assertTrue(shouldRetryRainSoon(SendResult.Failed, runAttemptCount = 1))
-        assertFalse(shouldRetryRainSoon(SendResult.Failed, runAttemptCount = 2))
-        assertFalse(shouldRetryRainSoon(SendResult.Skipped, runAttemptCount = 0))
-        assertFalse(shouldRetryRainSoon(SendResult.Sent, runAttemptCount = 0))
+        assertTrue(shouldRetryCheck(SendResult.Failed, runAttemptCount = 0))
+        assertTrue(shouldRetryCheck(SendResult.Failed, runAttemptCount = 1))
+        assertFalse(shouldRetryCheck(SendResult.Failed, runAttemptCount = 2))
+        assertFalse(shouldRetryCheck(SendResult.Skipped, runAttemptCount = 0))
+        assertFalse(shouldRetryCheck(SendResult.Sent, runAttemptCount = 0))
     }
 }

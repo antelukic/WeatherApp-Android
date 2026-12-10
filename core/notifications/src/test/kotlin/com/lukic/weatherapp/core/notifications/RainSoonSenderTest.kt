@@ -11,8 +11,10 @@ import com.lukic.weatherapp.core.domain.usecase.RefreshWeatherUseCase
 import com.lukic.weatherapp.core.domain.usecase.SetAnnouncedRainUseCase
 import com.lukic.weatherapp.core.model.location.Coordinates
 import com.lukic.weatherapp.core.model.notification.AnnouncedRain
+import com.lukic.weatherapp.core.model.notification.AnnouncedSevereWeather
 import com.lukic.weatherapp.core.model.result.DataResult
 import com.lukic.weatherapp.core.model.result.NetworkError
+import com.lukic.weatherapp.core.model.units.Speed
 import com.lukic.weatherapp.core.model.weather.Forecast
 import com.lukic.weatherapp.core.model.weather.HourlyForecast
 import com.lukic.weatherapp.core.model.weather.WeatherCondition
@@ -46,6 +48,9 @@ class RainSoonSenderTest {
         condition = WeatherCondition.Rain,
         isDay = true,
         precipitationChance = 70,
+        isHeavyPrecipitation = false,
+        windSpeed = Speed(3.0),
+        windGust = null,
     )
 
     private val locationRepository = mockk<LocationRepository> {
@@ -63,6 +68,12 @@ class RainSoonSenderTest {
 
         override suspend fun setAnnouncedRain(rain: AnnouncedRain?) {
             announcedRain.value = rain
+        }
+
+        override val announcedSevereWeather = MutableStateFlow<AnnouncedSevereWeather?>(null)
+
+        override suspend fun setAnnouncedSevereWeather(severe: AnnouncedSevereWeather?) {
+            announcedSevereWeather.value = severe
         }
     }
     private val notifier = mockk<WeatherNotifier> {

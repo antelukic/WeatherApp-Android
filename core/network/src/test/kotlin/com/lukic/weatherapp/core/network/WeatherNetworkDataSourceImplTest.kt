@@ -78,6 +78,8 @@ class WeatherNetworkDataSourceImplTest {
         assertEquals(500, rainy.conditions.single().id)
         assertEquals(0.32, rainy.precipitationProbability, 0.0)
         assertEquals("d", rainy.sys?.partOfDay)
+        assertEquals(6.2, rainy.wind?.speed ?: 0.0, 0.0)
+        assertEquals(14.5, rainy.wind?.gust ?: 0.0, 0.0)
     }
 
     @Test
@@ -87,6 +89,7 @@ class WeatherNetworkDataSourceImplTest {
         val dry = (result as DataResult.Success).data.entries.last()
         assertEquals(0.0, dry.precipitationProbability, 0.0)
         assertEquals(null, dry.sys)
+        assertEquals(null, dry.wind)
     }
 
     @Test
@@ -149,6 +152,7 @@ class WeatherNetworkDataSourceImplTest {
               "list": [
                 {"dt": 1781524800, "main": {"temp": 291.4, "feels_like": 290.9, "humidity": 70},
                  "weather": [{"id": 500, "main": "Rain", "description": "light rain", "icon": "10d"}],
+                 "wind": {"speed": 6.2, "deg": 240, "gust": 14.5},
                  "pop": 0.32, "sys": {"pod": "d"}, "dt_txt": "2026-06-15 12:00:00"},
                 {"dt": 1781535600, "main": {"temp": 289.0},
                  "weather": [{"id": 800, "main": "Clear", "description": "clear sky", "icon": "01n"}]}

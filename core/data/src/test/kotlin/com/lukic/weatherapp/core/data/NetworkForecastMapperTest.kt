@@ -5,6 +5,7 @@ import com.lukic.weatherapp.core.data.mapper.utcOffset
 import com.lukic.weatherapp.core.model.weather.WeatherCondition
 import com.lukic.weatherapp.core.network.model.NetworkCondition
 import com.lukic.weatherapp.core.network.model.NetworkForecastSys
+import com.lukic.weatherapp.core.network.model.NetworkWind
 import java.time.Instant
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
@@ -59,5 +60,34 @@ class NetworkForecastMapperTest {
         assertFalse(steps[1].isDay)
         assertTrue(steps[2].isDay)
         assertEquals(WeatherCondition.Unknown, steps[2].condition)
+    }
+
+    @Test
+    fun `heavy rain and snow codes are marked heavy, others aren't`() {
+        val entry = networkForecast(steps = 1).entries.single()
+        val codes = listOf(500, 501, 502, 503, 504, 522, 531, 600, 601, 602, 622, 211)
+        val forecast = networkForecast().copy(
+            entries = codes.map { entry.copy(conditions = listOf(NetworkCondition(id = it, icon = "10d"))) },
+        )
+
+        assertEquals(
+            listOf(false, false, true, true, true, true, false, false, false, true, true, false),
+            forecast.asHourlyForecasts().map { it.isHeavyPrecipitation },
+        )
+    }
+
+    @Test
+    fun `wind speed and gusts are mapped, and missing wind reads as calm without gusts`() {
+        val entry = networkForecast(steps = 1).entries.single()
+        val forecast = networkForecast().copy(
+            entries = listOf(entry.copy(wind = NetworkWind(speed = 6.2, gust = 14.5)), entry.copy(wind = null)),
+        )
+
+        val steps = forecast.asHourlyForecasts()
+
+        assertEquals(6.2, steps[0].windSpeed.metersPerSecond, 0.0)
+        assertEquals(14.5, steps[0].windGust?.metersPerSecond ?: 0.0, 0.0)
+        assertEquals(0.0, steps[1].windSpeed.metersPerSecond, 0.0)
+        assertEquals(null, steps[1].windGust)
     }
 }

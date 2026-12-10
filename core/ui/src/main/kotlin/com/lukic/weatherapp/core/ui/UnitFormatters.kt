@@ -1,5 +1,6 @@
 package com.lukic.weatherapp.core.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.lukic.weatherapp.core.model.units.Distance
@@ -30,15 +31,17 @@ fun Temperature.format(unit: TemperatureUnit): String = stringResource(
 
 /** "12 km/h" / "7 mph" / "3 m/s" / "6 kn". */
 @Composable
-fun Speed.format(unit: SpeedUnit): String = stringResource(
-    when (unit) {
+fun Speed.format(unit: SpeedUnit): String = stringResource(unit.formatRes, valueIn(unit).roundToInt())
+
+/** The format of a speed in this unit, taking the rounded value, e.g. "%1$d km/h"; also for use outside Compose. */
+@get:StringRes
+val SpeedUnit.formatRes: Int
+    get() = when (this) {
         SpeedUnit.KilometersPerHour -> R.string.unit_kilometers_per_hour
         SpeedUnit.MilesPerHour -> R.string.unit_miles_per_hour
         SpeedUnit.MetersPerSecond -> R.string.unit_meters_per_second
         SpeedUnit.Knots -> R.string.unit_knots
-    },
-    valueIn(unit).roundToInt(),
-)
+    }
 
 /** "10 km" / "6.2 mi" — at most one decimal, localized. */
 @Composable

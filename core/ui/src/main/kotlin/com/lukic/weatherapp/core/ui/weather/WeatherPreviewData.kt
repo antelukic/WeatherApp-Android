@@ -60,6 +60,9 @@ object WeatherPreviewData {
                 condition = condition,
                 isDay = localHour in DAYLIGHT_START_HOUR..DAYLIGHT_END_HOUR,
                 precipitationChance = precipitationChance,
+                isHeavyPrecipitation = false,
+                windSpeed = Speed(3.0),
+                windGust = null,
             )
         },
         daily = listOf(

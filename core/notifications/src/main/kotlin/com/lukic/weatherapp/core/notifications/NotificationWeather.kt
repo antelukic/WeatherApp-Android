@@ -62,13 +62,8 @@ internal class NotificationWeatherSource @Inject constructor(
                 // A successful refresh stored both, so a missing one means the cache was cleared in between.
                 val weather = observeWeather(coordinates).first()
                 val forecast = weather?.forecast
-                if (forecast ==
-                    null
-                ) {
-                    NotificationWeather.Failed
-                } else {
-                    NotificationWeather.Ready(coordinates, weather.current, forecast)
-                }
+                forecast?.let { NotificationWeather.Ready(coordinates, weather.current, it) }
+                    ?: NotificationWeather.Failed
             }
         }
     }

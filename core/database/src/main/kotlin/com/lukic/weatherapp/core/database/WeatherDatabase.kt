@@ -11,7 +11,7 @@ import com.lukic.weatherapp.core.database.entity.RecentCityEntity
 
 @Database(
     entities = [CurrentWeatherEntity::class, ForecastEntryEntity::class, RecentCityEntity::class],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 internal abstract class WeatherDatabase : RoomDatabase() {

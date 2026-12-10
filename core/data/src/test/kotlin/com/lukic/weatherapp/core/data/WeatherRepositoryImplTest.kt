@@ -18,6 +18,8 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -85,6 +87,20 @@ class WeatherRepositoryImplTest {
         repository().refreshWeather(coordinates, force = true)
         assertEquals(2, network.weatherRequests)
         assertEquals(2, network.forecastRequests)
+    }
+
+    @Test
+    fun `refreshes started together download once`() = runTest {
+        network.delayMillis = 1_000
+        val repository = repository()
+
+        val first = async { repository.refreshWeather(coordinates, force = false) }
+        val second = async { repository.refreshWeather(coordinates, force = false) }
+
+        assertEquals(DataResult.Success(Unit), first.await())
+        assertEquals(DataResult.Success(Unit), second.await())
+        assertEquals(1, network.weatherRequests)
+        assertEquals(1, network.forecastRequests)
     }
 
     @Test
@@ -168,8 +184,12 @@ private class FakeWeatherNetworkDataSource : WeatherNetworkDataSource {
     var weatherRequests = 0
     var forecastRequests = 0
 
+    /** How long each download takes, in virtual time. */
+    var delayMillis = 0L
+
     override suspend fun getCurrentWeather(coordinates: Coordinates): DataResult<NetworkCurrentWeather, NetworkError> {
         weatherRequests++
+        delay(delayMillis)
         return weatherResult
     }
 

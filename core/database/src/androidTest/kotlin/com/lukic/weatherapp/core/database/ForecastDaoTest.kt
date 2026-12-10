@@ -90,6 +90,9 @@ class ForecastDaoTest {
         condition = WeatherCondition.Rain,
         isDay = true,
         precipitationChance = 40,
+        isHeavyPrecipitation = false,
+        windSpeedMetersPerSecond = 4.0,
+        windGustMetersPerSecond = null,
         utcOffsetSeconds = 7200,
         fetchedAtEpochMillis = fetchedAt,
     )

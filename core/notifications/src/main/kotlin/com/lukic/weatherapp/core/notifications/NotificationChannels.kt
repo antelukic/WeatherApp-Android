@@ -9,6 +9,7 @@ import com.lukic.weatherapp.core.model.settings.NotificationType
 internal object NotificationChannels {
     val MORNING_SUMMARY = NotificationType.MorningSummary.channelId
     val RAIN_SOON = NotificationType.RainSoon.channelId
+    val SEVERE_WEATHER = NotificationType.SevereWeather.channelId
 
     /** Creates the channels, or updates their names after a language change; safe to call repeatedly. */
     fun create(context: Context) {
@@ -22,6 +23,13 @@ internal object NotificationChannels {
             .setName(context.getString(R.string.notification_channel_rain_soon))
             .setDescription(context.getString(R.string.notification_channel_rain_soon_description))
             .build()
-        NotificationManagerCompat.from(context).createNotificationChannelsCompat(listOf(morningSummary, rainSoon))
+        // High importance: severe weather may need action, so it pops up on screen.
+        val severeWeather = NotificationChannelCompat
+            .Builder(SEVERE_WEATHER, NotificationManagerCompat.IMPORTANCE_HIGH)
+            .setName(context.getString(R.string.notification_channel_severe_weather))
+            .setDescription(context.getString(R.string.notification_channel_severe_weather_description))
+            .build()
+        NotificationManagerCompat.from(context)
+            .createNotificationChannelsCompat(listOf(morningSummary, rainSoon, severeWeather))
     }
 }

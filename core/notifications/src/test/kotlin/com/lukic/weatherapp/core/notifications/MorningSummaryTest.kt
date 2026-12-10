@@ -1,5 +1,6 @@
 package com.lukic.weatherapp.core.notifications
 
+import com.lukic.weatherapp.core.model.units.Speed
 import com.lukic.weatherapp.core.model.weather.Forecast
 import com.lukic.weatherapp.core.model.weather.HourlyForecast
 import com.lukic.weatherapp.core.model.weather.WeatherCondition
@@ -19,6 +20,9 @@ class MorningSummaryTest {
         condition = WeatherCondition.Cloudy,
         isDay = true,
         precipitationChance = chance,
+        isHeavyPrecipitation = false,
+        windSpeed = Speed(3.0),
+        windGust = null,
     )
 
     @Test

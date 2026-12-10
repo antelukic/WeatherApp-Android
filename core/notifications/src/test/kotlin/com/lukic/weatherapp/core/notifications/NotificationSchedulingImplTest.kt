@@ -19,7 +19,7 @@ class NotificationSchedulingImplTest {
 
     private val settings = MutableStateFlow(NotificationSettings())
     private val morningSummaryScheduler = mockk<MorningSummaryScheduler>(relaxed = true)
-    private val rainSoonScheduler = mockk<RainSoonScheduler>(relaxed = true)
+    private val checkScheduler = mockk<WeatherCheckScheduler>(relaxed = true)
 
     private val scheduling = NotificationSchedulingImpl(
         context = mockk(),
@@ -35,31 +35,41 @@ class NotificationSchedulingImplTest {
             },
         ),
         morningSummaryScheduler = morningSummaryScheduler,
-        rainSoonScheduler = rainSoonScheduler,
+        weatherCheckScheduler = checkScheduler,
     )
 
     @Test
-    fun `rain soon checks start when turned on and stop when turned off`() = runTest {
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { scheduling.followRainSoon() }
-        verify(exactly = 1) { rainSoonScheduler.cancel() }
+    fun `each check starts when its notification is turned on and stops when turned off`() = runTest {
+        WeatherCheck.entries.forEach { check ->
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { scheduling.followCheck(check) }
+        }
+        verify(exactly = 1) { checkScheduler.cancel(WeatherCheck.RainSoon) }
+        verify(exactly = 1) { checkScheduler.cancel(WeatherCheck.SevereWeather) }
 
         settings.value = settings.value.copy(rainSoon = true)
-        verify(exactly = 1) { rainSoonScheduler.ensureScheduled() }
+        verify(exactly = 1) { checkScheduler.ensureScheduled(WeatherCheck.RainSoon) }
+        verify(exactly = 0) { checkScheduler.ensureScheduled(WeatherCheck.SevereWeather) }
+
+        settings.value = settings.value.copy(severeWeather = true)
+        verify(exactly = 1) { checkScheduler.ensureScheduled(WeatherCheck.SevereWeather) }
 
         settings.value = settings.value.copy(rainSoon = false)
-        verify(exactly = 2) { rainSoonScheduler.cancel() }
+        verify(exactly = 2) { checkScheduler.cancel(WeatherCheck.RainSoon) }
+        verify(exactly = 1) { checkScheduler.cancel(WeatherCheck.SevereWeather) }
     }
 
     @Test
-    fun `rain soon follows only its own switch`() = runTest {
+    fun `a check follows only its own switch`() = runTest {
         settings.value = NotificationSettings(rainSoon = true)
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { scheduling.followRainSoon() }
-        clearMocks(rainSoonScheduler)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            scheduling.followCheck(WeatherCheck.RainSoon)
+        }
+        clearMocks(checkScheduler)
 
         settings.value = settings.value.copy(morningSummary = true, morningSummaryTime = LocalTime.of(6, 0))
 
-        verify(exactly = 0) { rainSoonScheduler.ensureScheduled() }
-        verify(exactly = 0) { rainSoonScheduler.cancel() }
+        verify(exactly = 0) { checkScheduler.ensureScheduled(any()) }
+        verify(exactly = 0) { checkScheduler.cancel(any()) }
     }
 
     @Test

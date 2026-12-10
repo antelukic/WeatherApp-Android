@@ -37,7 +37,12 @@ data class NetworkMain(
 )
 
 @Serializable
-data class NetworkWind(@SerialName("speed") val speed: Double)
+data class NetworkWind(
+    /** Metres per second. */
+    @SerialName("speed") val speed: Double,
+    /** Metres per second; only given when there are gusts. */
+    @SerialName("gust") val gust: Double? = null,
+)
 
 @Serializable
 data class NetworkSys(

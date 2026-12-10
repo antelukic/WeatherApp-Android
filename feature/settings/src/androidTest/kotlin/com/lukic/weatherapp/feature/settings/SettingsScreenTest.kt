@@ -67,10 +67,10 @@ class SettingsScreenTest {
     fun rows_showChosenUnitsAndTheDevicesForTheRest() {
         setContent()
 
-        composeTestRule.onNodeWithText("Use device settings: Celsius (°C)").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Knots (kn)").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Use device settings: Kilometers (km)").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Millimeters of mercury (mmHg)").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Use device settings: Celsius (°C)").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Knots (kn)").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Use device settings: Kilometers (km)").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Millimeters of mercury (mmHg)").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -90,7 +90,7 @@ class SettingsScreenTest {
     fun dialog_marksTheChosenUnitAndSendsTheNewChoice() {
         setContent()
 
-        composeTestRule.onNodeWithText("Wind speed").performClick()
+        composeTestRule.onNodeWithText("Wind speed").performScrollTo().performClick()
         composeTestRule.onNode(radio("Knots (kn)")).assertIsSelected()
         composeTestRule.onNode(radio("Meters per second (m/s)")).performClick()
 
@@ -102,7 +102,7 @@ class SettingsScreenTest {
     fun dialog_offersToGoBackToTheDeviceUnit() {
         setContent()
 
-        composeTestRule.onNodeWithText("Wind speed").performClick()
+        composeTestRule.onNodeWithText("Wind speed").performScrollTo().performClick()
         composeTestRule.onNode(radio("Use device settings: Kilometers per hour (km/h)")).performClick()
 
         assertEquals(listOf(SettingsAction.ChooseSpeedUnit(null)), actions)
@@ -112,7 +112,7 @@ class SettingsScreenTest {
     fun dialog_cancelChangesNothing() {
         setContent()
 
-        composeTestRule.onNodeWithText("Pressure").performClick()
+        composeTestRule.onNodeWithText("Pressure").performScrollTo().performClick()
         composeTestRule.onNodeWithText("Cancel").performClick()
 
         assertEquals(emptyList<SettingsAction>(), actions)
@@ -180,6 +180,14 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun severeWeather_isBelowRainSoonAndSendsChanges() {
+        setContent()
+
+        composeTestRule.onNodeWithText("Severe weather").performScrollTo().assertIsOff().performClick()
+        assertEquals(listOf(NotificationType.SevereWeather to true), notificationChanges)
+    }
+
+    @Test
     fun morningSummaryTime_isDisabledWhileTheSummaryIsOff() {
         val settings = SettingsPreviewData.uiState
         setContent(uiState = settings.copy(notifications = settings.notifications.copy(morningSummary = false)))
@@ -196,6 +204,7 @@ class SettingsScreenTest {
         composeTestRule.onNodeWithText("Morning summary").assertIsNotEnabled()
         composeTestRule.onNodeWithText("Time").assertIsNotEnabled()
         composeTestRule.onNodeWithText("Rain soon").assertIsNotEnabled()
+        composeTestRule.onNodeWithText("Severe weather").assertIsNotEnabled()
     }
 
     @Test

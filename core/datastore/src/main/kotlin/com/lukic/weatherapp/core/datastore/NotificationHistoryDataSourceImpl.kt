@@ -2,6 +2,7 @@ package com.lukic.weatherapp.core.datastore
 
 import androidx.datastore.core.DataStore
 import com.lukic.weatherapp.core.model.notification.AnnouncedRain
+import com.lukic.weatherapp.core.model.notification.AnnouncedSevereWeather
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -16,5 +17,12 @@ internal class NotificationHistoryDataSourceImpl @Inject constructor(
 
     override suspend fun setAnnouncedRain(rain: AnnouncedRain?) {
         dataStore.updateDataOrKeep { it.withAnnouncedRain(rain) }
+    }
+
+    override val announcedSevereWeather: Flow<AnnouncedSevereWeather?> =
+        dataStore.dataOrDefault(NotificationHistoryData()).map { it.announcedSevereWeather() }.distinctUntilChanged()
+
+    override suspend fun setAnnouncedSevereWeather(severe: AnnouncedSevereWeather?) {
+        dataStore.updateDataOrKeep { it.withAnnouncedSevereWeather(severe) }
     }
 }

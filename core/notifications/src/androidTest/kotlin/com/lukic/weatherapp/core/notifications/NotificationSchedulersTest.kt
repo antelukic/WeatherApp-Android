@@ -33,20 +33,23 @@ class NotificationSchedulersTest {
         workManager.getWorkInfosForUniqueWork(name).get().filterNot { it.state.isFinished }
 
     @Test
-    fun rainSoon_runsEvery3HoursWithAConnection_andStopsWhenCancelled() {
-        val scheduler = RainSoonScheduler(workManager)
+    fun checks_runEvery3HoursWithAConnection_andStopWhenCancelled() {
+        val scheduler = WeatherCheckScheduler(workManager)
 
-        scheduler.ensureScheduled()
-        val info = work("rain_soon").single()
-        assertEquals(TimeUnit.HOURS.toMillis(3), info.periodicityInfo?.repeatIntervalMillis)
-        assertEquals(NetworkType.CONNECTED, info.constraints.requiredNetworkType)
+        WeatherCheck.entries.forEach { check ->
+            scheduler.ensureScheduled(check)
+            val info = work(check.workName).single()
+            assertEquals(TimeUnit.HOURS.toMillis(3), info.periodicityInfo?.repeatIntervalMillis)
+            assertEquals(NetworkType.CONNECTED, info.constraints.requiredNetworkType)
 
-        // Scheduling again keeps the same work, so its timing isn't reset.
-        scheduler.ensureScheduled()
-        assertEquals(info.id, work("rain_soon").single().id)
+            // Scheduling again keeps the same work, so its timing isn't reset.
+            scheduler.ensureScheduled(check)
+            assertEquals(info.id, work(check.workName).single().id)
+        }
 
-        scheduler.cancel()
-        assertTrue(work("rain_soon").isEmpty())
+        scheduler.cancel(WeatherCheck.RainSoon)
+        assertTrue(work(WeatherCheck.RainSoon.workName).isEmpty())
+        assertEquals(1, work(WeatherCheck.SevereWeather.workName).size)
     }
 
     @Test

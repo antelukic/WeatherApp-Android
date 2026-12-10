@@ -1,6 +1,7 @@
 package com.lukic.weatherapp.core.database.entity
 
 import androidx.room.Entity
+import com.lukic.weatherapp.core.model.units.Speed
 import com.lukic.weatherapp.core.model.units.Temperature
 import com.lukic.weatherapp.core.model.weather.HourlyForecast
 import com.lukic.weatherapp.core.model.weather.WeatherCondition
@@ -16,6 +17,9 @@ data class ForecastEntryEntity(
     val condition: WeatherCondition,
     val isDay: Boolean,
     val precipitationChance: Int,
+    val isHeavyPrecipitation: Boolean,
+    val windSpeedMetersPerSecond: Double,
+    val windGustMetersPerSecond: Double?,
     val utcOffsetSeconds: Int,
     val fetchedAtEpochMillis: Long,
 )
@@ -26,6 +30,9 @@ fun ForecastEntryEntity.asExternalModel() = HourlyForecast(
     condition = condition,
     isDay = isDay,
     precipitationChance = precipitationChance,
+    isHeavyPrecipitation = isHeavyPrecipitation,
+    windSpeed = Speed(windSpeedMetersPerSecond),
+    windGust = windGustMetersPerSecond?.let(::Speed),
 )
 
 /** Stores [this] under [locationKey], together with the location's [utcOffset] and when it was [fetchedAt]. */
@@ -36,6 +43,9 @@ fun HourlyForecast.asEntity(locationKey: String, utcOffset: ZoneOffset, fetchedA
     condition = condition,
     isDay = isDay,
     precipitationChance = precipitationChance,
+    isHeavyPrecipitation = isHeavyPrecipitation,
+    windSpeedMetersPerSecond = windSpeed.metersPerSecond,
+    windGustMetersPerSecond = windGust?.metersPerSecond,
     utcOffsetSeconds = utcOffset.totalSeconds,
     fetchedAtEpochMillis = fetchedAt.toEpochMilli(),
 )

@@ -1,5 +1,6 @@
 package com.lukic.weatherapp.core.model.weather
 
+import com.lukic.weatherapp.core.model.units.Speed
 import com.lukic.weatherapp.core.model.units.Temperature
 import java.time.Instant
 import java.time.LocalDate
@@ -23,6 +24,12 @@ data class HourlyForecast(
     val isDay: Boolean,
     /** Chance of precipitation in percent (0–100). */
     val precipitationChance: Int,
+    /** The provider forecasts the rain or snow as heavy (or very heavy, or extreme). */
+    val isHeavyPrecipitation: Boolean,
+    /** Average wind speed. */
+    val windSpeed: Speed,
+    /** Strongest gusts; `null` when the provider gives none. */
+    val windGust: Speed?,
 )
 
 /** The forecast for one calendar day at the location. */

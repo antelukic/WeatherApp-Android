@@ -71,6 +71,7 @@ constructor(
                     when (action.type) {
                         NotificationType.MorningSummary -> settings.copy(morningSummary = action.enabled)
                         NotificationType.RainSoon -> settings.copy(rainSoon = action.enabled)
+                        NotificationType.SevereWeather -> settings.copy(severeWeather = action.enabled)
                     }
                 }
 

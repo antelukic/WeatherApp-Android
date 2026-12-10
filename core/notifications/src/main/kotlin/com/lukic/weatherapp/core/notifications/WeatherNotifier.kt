@@ -8,14 +8,20 @@ import android.content.Intent
 import android.text.format.DateFormat
 import android.util.Log
 import androidx.annotation.DrawableRes
+import androidx.annotation.VisibleForTesting
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.lukic.weatherapp.core.designsystem.icon.WeatherIcons
+import com.lukic.weatherapp.core.model.notification.SevereWeatherType
+import com.lukic.weatherapp.core.model.units.SpeedUnit
 import com.lukic.weatherapp.core.model.units.Temperature
 import com.lukic.weatherapp.core.model.units.TemperatureUnit
 import com.lukic.weatherapp.core.ui.R as UiR
+import com.lukic.weatherapp.core.ui.formatRes
 import com.lukic.weatherapp.core.ui.labelRes
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.Duration
+import java.time.Instant
 import java.util.Date
 import javax.inject.Inject
 import kotlin.math.roundToInt
@@ -71,22 +77,87 @@ internal class WeatherNotifier @Inject constructor(@param:ApplicationContext pri
                 WeatherIcons.Sleet,
             )
         }
-        // The phone's time zone and 12/24-hour setting, like its clock.
-        val time = DateFormat.getTimeFormat(context).format(Date.from(alert.startsAt))
         val chance = context.getString(UiR.string.unit_percent, alert.chance)
         val title = context.getString(titleRes, alert.place)
-        val text = context.getString(textRes, time, chance)
+        val text = context.getString(textRes, time(alert.startsAt), chance)
         post(RAIN_SOON_ID, notification(NotificationChannels.RAIN_SOON, icon, title, text))
     }
 
-    private fun notification(channelId: String, @DrawableRes icon: Int, title: String, text: String): Notification =
-        NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(icon)
-            .setContentTitle(title)
-            .setContentText(text)
-            .setContentIntent(openAppIntent())
-            .setAutoCancel(true)
-            .build()
+    /**
+     * One event: its own title and text. Several: a summary title and one line each, shown when expanded. The
+     * notification removes itself once the events are over ([now] is the current time).
+     */
+    fun postSevereWeather(alert: SevereWeatherAlert, speedUnit: SpeedUnit, now: Instant) {
+        post(SEVERE_WEATHER_ID, severeWeatherNotification(alert, speedUnit, now))
+    }
+
+    @VisibleForTesting
+    internal fun severeWeatherNotification(
+        alert: SevereWeatherAlert,
+        speedUnit: SpeedUnit,
+        now: Instant,
+    ): Notification {
+        val single = alert.events.singleOrNull()
+        val title: String
+        val text: String
+        if (single != null) {
+            title = context.getString(single.type.titleRes, alert.place)
+            text = when (single.type) {
+                SevereWeatherType.StrongWind ->
+                    context.getString(
+                        R.string.notification_severe_text_gusts,
+                        time(single.startsAt),
+                        single.gusts(speedUnit),
+                    )
+
+                else -> context.getString(
+                    R.string.notification_severe_text_chance,
+                    time(single.startsAt),
+                    single.chance(),
+                )
+            }
+        } else {
+            title = context.getString(R.string.notification_severe_title_several, alert.place)
+            text = alert.events.joinToString("\n") { event ->
+                val detail = if (event.type == SevereWeatherType.StrongWind) event.gusts(speedUnit) else event.chance()
+                context.getString(event.type.lineRes, time(event.startsAt), detail)
+            }
+        }
+        val icon = when (alert.events.first().type) {
+            SevereWeatherType.Thunderstorm -> WeatherIcons.Thunderstorm
+            SevereWeatherType.HeavyRain -> WeatherIcons.Rain
+            SevereWeatherType.HeavySnow -> WeatherIcons.Snow
+            SevereWeatherType.StrongWind -> WeatherIcons.Wind
+        }
+        return notification(NotificationChannels.SEVERE_WEATHER, icon, title, text) {
+            setTimeoutAfter(Duration.between(now, alert.endsAt).toMillis().coerceAtLeast(1))
+        }
+    }
+
+    private fun SevereWeatherEvent.chance() = context.getString(UiR.string.unit_percent, chance)
+
+    private fun SevereWeatherEvent.gusts(unit: SpeedUnit) =
+        context.getString(unit.formatRes, gust.valueIn(unit).roundToInt())
+
+    /** The phone's time zone and 12/24-hour setting, like its clock. */
+    private fun time(instant: Instant): String = DateFormat.getTimeFormat(context).format(Date.from(instant))
+
+    private fun notification(
+        channelId: String,
+        @DrawableRes icon: Int,
+        title: String,
+        text: String,
+        configure: NotificationCompat.Builder.() -> Unit = {},
+    ): Notification = NotificationCompat.Builder(context, channelId)
+        .setSmallIcon(icon)
+        .setContentTitle(title)
+        .setContentText(text)
+        // Shows every line of a longer text when expanded.
+        .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+        .setContentIntent(openAppIntent())
+        .setAutoCancel(true)
+        .apply(configure)
+        .build()
 
     // canNotify() is checked first; SecurityException still covers the permission being revoked in between.
     @SuppressLint("MissingPermission")
@@ -111,9 +182,26 @@ internal class WeatherNotifier @Inject constructor(@param:ApplicationContext pri
         return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
     }
 
+    private val SevereWeatherType.titleRes
+        get() = when (this) {
+            SevereWeatherType.Thunderstorm -> R.string.notification_severe_title_thunderstorm
+            SevereWeatherType.HeavyRain -> R.string.notification_severe_title_heavy_rain
+            SevereWeatherType.HeavySnow -> R.string.notification_severe_title_heavy_snow
+            SevereWeatherType.StrongWind -> R.string.notification_severe_title_strong_wind
+        }
+
+    private val SevereWeatherType.lineRes
+        get() = when (this) {
+            SevereWeatherType.Thunderstorm -> R.string.notification_severe_line_thunderstorm
+            SevereWeatherType.HeavyRain -> R.string.notification_severe_line_heavy_rain
+            SevereWeatherType.HeavySnow -> R.string.notification_severe_line_heavy_snow
+            SevereWeatherType.StrongWind -> R.string.notification_severe_line_strong_wind
+        }
+
     private companion object {
         const val MORNING_SUMMARY_ID = 1
         const val RAIN_SOON_ID = 2
+        const val SEVERE_WEATHER_ID = 3
         const val LOG_TAG = "WeatherNotifier"
     }
 }

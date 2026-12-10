@@ -24,18 +24,29 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
+/** One per app, so refreshes from the screens and from background checks never download in parallel. */
+@Singleton
 internal class WeatherRepositoryImpl @Inject constructor(
     private val networkDataSource: WeatherNetworkDataSource,
     private val currentWeatherDao: CurrentWeatherDao,
     private val forecastDao: ForecastDao,
     private val clock: Clock,
 ) : WeatherRepository {
+
+    /**
+     * One refresh at a time: when the rain-soon and severe weather checks (or a screen) refresh together, the later
+     * one finds the weather fresh instead of downloading it again.
+     */
+    private val refreshMutex = Mutex()
 
     override fun observeCurrentWeather(coordinates: Coordinates): Flow<CurrentWeather?> =
         currentWeatherDao.observe(coordinates.cacheKey)
@@ -57,9 +68,13 @@ internal class WeatherRepositoryImpl @Inject constructor(
 
     override suspend fun refreshWeather(coordinates: Coordinates, force: Boolean): EmptyResult<NetworkError> {
         val locationKey = coordinates.cacheKey
-        if (!force && isFresh(locationKey)) return DataResult.Success(Unit)
+        return refreshMutex.withLock {
+            if (!force && isFresh(locationKey)) DataResult.Success(Unit) else download(coordinates, locationKey)
+        }
+    }
 
-        return coroutineScope {
+    private suspend fun download(coordinates: Coordinates, locationKey: String): EmptyResult<NetworkError> =
+        coroutineScope {
             // UV (a separate, non-essential source) and the forecast are fetched in parallel.
             val uvIndex = async { networkDataSource.getUvIndex(coordinates) }
             val forecast = async { networkDataSource.getForecast(coordinates) }
@@ -81,7 +96,6 @@ internal class WeatherRepositoryImpl @Inject constructor(
                 }
             }
         }
-    }
 
     private suspend fun saveCurrentWeather(
         weather: NetworkCurrentWeather,

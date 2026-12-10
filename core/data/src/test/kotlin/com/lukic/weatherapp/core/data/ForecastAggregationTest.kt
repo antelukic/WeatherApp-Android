@@ -1,6 +1,7 @@
 package com.lukic.weatherapp.core.data
 
 import com.lukic.weatherapp.core.data.forecast.forecastFrom
+import com.lukic.weatherapp.core.model.units.Speed
 import com.lukic.weatherapp.core.model.units.Temperature
 import com.lukic.weatherapp.core.model.weather.HourlyForecast
 import com.lukic.weatherapp.core.model.weather.WeatherCondition
@@ -88,6 +89,9 @@ class ForecastAggregationTest {
             condition = WeatherCondition.Clear,
             isDay = true,
             precipitationChance = 0,
+            isHeavyPrecipitation = false,
+            windSpeed = Speed(3.0),
+            windGust = null,
         )
     }
 }

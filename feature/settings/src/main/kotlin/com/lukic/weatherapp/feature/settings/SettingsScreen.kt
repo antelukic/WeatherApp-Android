@@ -55,6 +55,7 @@ import com.lukic.weatherapp.core.designsystem.icon.WeatherIcons
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
 import com.lukic.weatherapp.core.model.settings.NotificationType
 import com.lukic.weatherapp.core.model.settings.ThemeMode
+import com.lukic.weatherapp.core.model.settings.anyOn
 import com.lukic.weatherapp.core.model.units.DistanceUnit
 import com.lukic.weatherapp.core.model.units.PressureUnit
 import com.lukic.weatherapp.core.model.units.SpeedUnit
@@ -89,7 +90,7 @@ internal fun SettingsRoute(
         }
     }
     val anyNotificationOn = (uiState as? SettingsUiState.Success)?.notifications
-        ?.let { it.morningSummary || it.rainSoon } == true
+        ?.anyOn == true
 
     SettingsScreen(
         uiState = uiState,

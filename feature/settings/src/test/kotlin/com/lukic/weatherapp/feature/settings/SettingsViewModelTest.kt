@@ -133,11 +133,18 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `rain soon is turned on and off apart from the morning summary`() = runTest {
+    fun `rain soon and severe weather are turned on and off apart from the others`() = runTest {
         val viewModel = viewModel()
 
         viewModel.onAction(SettingsAction.SetNotification(NotificationType.RainSoon, enabled = true))
         assertEquals(NotificationSettings(rainSoon = true), notificationSettingsRepository.notificationSettings.value)
+
+        viewModel.onAction(SettingsAction.SetNotification(NotificationType.SevereWeather, enabled = true))
+        assertEquals(
+            NotificationSettings(rainSoon = true, severeWeather = true),
+            notificationSettingsRepository.notificationSettings.value,
+        )
+        viewModel.onAction(SettingsAction.SetNotification(NotificationType.SevereWeather, enabled = false))
 
         viewModel.onAction(SettingsAction.SetNotification(NotificationType.MorningSummary, enabled = true))
         viewModel.onAction(SettingsAction.SetNotification(NotificationType.RainSoon, enabled = false))
