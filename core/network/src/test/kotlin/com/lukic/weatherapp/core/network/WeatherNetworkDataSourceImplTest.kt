@@ -103,6 +103,18 @@ class WeatherNetworkDataSourceImplTest {
     }
 
     @Test
+    fun `uv index includes the hourly readings after now`() = runTest {
+        val json = """{"ok":true,"now":{"time":"2026-06-15T12:00:00Z","uvi":5.4},""" +
+            """"forecast":[{"time":"2026-06-15T13:00:00Z","uvi":6.1},{"time":"2026-06-15T14:00:00Z","uvi":5.8}]}"""
+        val result = dataSource { respondJson(json) }.getUvIndex(coordinates)
+
+        val uv = (result as DataResult.Success).data
+        assertEquals("2026-06-15T12:00:00Z", uv.now.time)
+        assertEquals(listOf(6.1, 5.8), uv.forecast.map { it.uvi })
+        assertEquals("2026-06-15T13:00:00Z", uv.forecast.first().time)
+    }
+
+    @Test
     fun `http status codes map to typed errors`() = runTest {
         val expectations = mapOf(
             HttpStatusCode.Unauthorized to NetworkError.Unauthorized,

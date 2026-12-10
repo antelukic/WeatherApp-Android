@@ -3,6 +3,8 @@ package com.lukic.weatherapp.core.ui.weather
 import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.lukic.weatherapp.core.designsystem.icon.WeatherIcons
 import com.lukic.weatherapp.core.model.units.UnitPreferences
@@ -12,7 +14,6 @@ import com.lukic.weatherapp.core.ui.format
 import com.lukic.weatherapp.core.ui.formatPercent
 import com.lukic.weatherapp.core.ui.labelRes
 import java.text.NumberFormat
-import kotlin.math.roundToInt
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
@@ -28,8 +29,16 @@ internal data class WeatherDetail(
 
 /** Builds the detail tiles; values the provider didn't report are omitted. */
 @Composable
-internal fun weatherDetails(weather: CurrentWeather, units: UnitPreferences): ImmutableList<WeatherDetail> =
-    listOfNotNull(
+internal fun weatherDetails(weather: CurrentWeather, units: UnitPreferences): ImmutableList<WeatherDetail> {
+    val locale = LocalConfiguration.current.locales[0]
+    // One decimal ("0.4", or "0,4" where that's the decimal mark), so low winter values don't all read as 0.
+    val uvFormat = remember(locale) {
+        NumberFormat.getNumberInstance(locale).apply {
+            minimumFractionDigits = 1
+            maximumFractionDigits = 1
+        }
+    }
+    return listOfNotNull(
         WeatherDetail(
             key = "feels_like",
             icon = WeatherIcons.FeelsLike,
@@ -67,8 +76,9 @@ internal fun weatherDetails(weather: CurrentWeather, units: UnitPreferences): Im
                 key = "uv_index",
                 icon = WeatherIcons.UvIndex,
                 label = stringResource(R.string.weather_detail_uv_index),
-                value = NumberFormat.getIntegerInstance().format(uvIndex.value.roundToInt()),
+                value = uvFormat.format(uvIndex.value),
                 supportingText = stringResource(uvIndex.level.labelRes),
             )
         },
     ).toImmutableList()
+}

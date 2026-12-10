@@ -180,7 +180,9 @@ class WeatherRepositoryImplTest {
 private class FakeWeatherNetworkDataSource : WeatherNetworkDataSource {
     var weatherResult: DataResult<NetworkCurrentWeather, NetworkError> = DataResult.Success(networkCurrentWeather())
     var forecastResult: DataResult<NetworkForecast, NetworkError> = DataResult.Success(networkForecast())
-    var uvResult: DataResult<NetworkUvIndex, NetworkError> = DataResult.Success(NetworkUvIndex(NetworkUvReading(5.4)))
+    var uvResult: DataResult<NetworkUvIndex, NetworkError> = DataResult.Success(
+        NetworkUvIndex(NetworkUvReading(uvi = 5.4)),
+    )
     var weatherRequests = 0
     var forecastRequests = 0
 

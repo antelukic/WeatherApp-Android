@@ -4,6 +4,7 @@ import com.lukic.weatherapp.core.data.forecast.forecastFrom
 import com.lukic.weatherapp.core.data.mapper.asExternalModel
 import com.lukic.weatherapp.core.data.mapper.asHourlyForecasts
 import com.lukic.weatherapp.core.data.mapper.utcOffset
+import com.lukic.weatherapp.core.data.mapper.valueAt
 import com.lukic.weatherapp.core.database.dao.CurrentWeatherDao
 import com.lukic.weatherapp.core.database.dao.ForecastDao
 import com.lukic.weatherapp.core.database.entity.asEntity
@@ -103,7 +104,8 @@ internal class WeatherRepositoryImpl @Inject constructor(
         locationKey: String,
         now: Instant,
     ) {
-        val uvi = (uvIndex as? DataResult.Success)?.data?.now?.uvi
+        // The UV index at the moment of the download, like the rest of the current weather.
+        val uvi = (uvIndex as? DataResult.Success)?.data?.valueAt(now)
         currentWeatherDao.upsert(weather.asExternalModel(uvIndex = uvi, fetchedAt = now).asEntity(locationKey))
     }
 
