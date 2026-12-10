@@ -20,11 +20,7 @@ internal object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): WeatherDatabase =
-        Room.databaseBuilder(context, WeatherDatabase::class.java, WeatherDatabase.NAME)
-            // The database is only a cache and the app is still in development: rebuild it on every schema
-            // change instead of migrating. Replace with real migrations before the first release.
-            .fallbackToDestructiveMigration(dropAllTables = true)
-            .build()
+        Room.databaseBuilder(context, WeatherDatabase::class.java, WeatherDatabase.NAME).build()
 
     @Provides
     fun provideCurrentWeatherDao(database: WeatherDatabase): CurrentWeatherDao = database.currentWeatherDao()

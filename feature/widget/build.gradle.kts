@@ -10,6 +10,7 @@ android {
 
 dependencies {
     implementation(projects.core.designsystem)
+    implementation(projects.core.common)
     implementation(projects.core.domain)
     // The card's artwork, condition names and icons shared with the screens.
     implementation(projects.core.ui)
@@ -26,4 +27,5 @@ dependencies {
     androidTestImplementation(libs.androidx.glance.appwidget.testing)
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.work.testing)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
 }

@@ -8,6 +8,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.common)
     implementation(projects.core.domain)
     // Condition names and unit formats shared with the screens; its Compose libraries need the BOM's versions.
     implementation(projects.core.ui)

@@ -2,13 +2,12 @@ package com.lukic.weatherapp.core.notifications
 
 import android.content.Context
 import androidx.annotation.VisibleForTesting
+import com.lukic.weatherapp.core.common.ApplicationScope
 import com.lukic.weatherapp.core.domain.usecase.ObserveNotificationSettingsUseCase
 import com.lukic.weatherapp.core.model.settings.isOn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.withIndex
@@ -19,10 +18,9 @@ internal class NotificationSchedulingImpl @Inject constructor(
     private val observeNotificationSettings: ObserveNotificationSettingsUseCase,
     private val morningSummaryScheduler: MorningSummaryScheduler,
     private val weatherCheckScheduler: WeatherCheckScheduler,
-) : NotificationScheduling {
-
     // Lives as long as the app process, like the settings it follows.
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    @param:ApplicationScope private val scope: CoroutineScope,
+) : NotificationScheduling {
 
     override fun start() {
         scope.launch { NotificationChannels.create(context) }

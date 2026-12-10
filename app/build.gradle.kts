@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.weatherapp.android.application.compose)
     alias(libs.plugins.weatherapp.hilt)
     alias(libs.plugins.aboutlibraries.android)
+    alias(libs.plugins.baselineprofile)
 }
 
 android {
@@ -31,6 +32,12 @@ android {
     }
 }
 
+baselineProfile {
+    // Uses the generated startup profile too: the code run at launch is put first in the dex files, so it's
+    // read in one go instead of scattered page by page.
+    dexLayoutOptimization = true
+}
+
 // Lists the app's open-source libraries and their licenses for the licenses screen, per build variant.
 aboutLibraries {
     collect {
@@ -44,6 +51,8 @@ aboutLibraries {
 }
 
 dependencies {
+    baselineProfile(projects.baselineprofile)
+
     implementation(projects.core.data)
     implementation(projects.core.designsystem)
     implementation(projects.core.notifications)
@@ -62,6 +71,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
+    // Installs the Baseline Profile on devices where the Play Store doesn't (e.g. sideloaded builds).
+    implementation(libs.androidx.profileinstaller)
 
     testImplementation(libs.junit4)
 }

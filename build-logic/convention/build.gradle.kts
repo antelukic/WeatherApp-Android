@@ -46,6 +46,10 @@ gradlePlugin {
             id = libs.plugins.weatherapp.android.room.get().pluginId
             implementationClass = "AndroidRoomConventionPlugin"
         }
+        register("androidTest") {
+            id = libs.plugins.weatherapp.android.test.get().pluginId
+            implementationClass = "AndroidTestConventionPlugin"
+        }
         register("detekt") {
             id = libs.plugins.weatherapp.detekt.get().pluginId
             implementationClass = "DetektConventionPlugin"

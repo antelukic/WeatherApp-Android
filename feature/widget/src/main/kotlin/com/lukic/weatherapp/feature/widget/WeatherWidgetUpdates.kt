@@ -3,11 +3,10 @@ package com.lukic.weatherapp.feature.widget
 import android.content.Context
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.updateAll
+import com.lukic.weatherapp.core.common.ApplicationScope
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 /** Keeps the home screen widgets current while the app runs. */
@@ -20,10 +19,9 @@ internal class WeatherWidgetUpdatesImpl @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val source: WidgetWeatherSource,
     private val scheduler: WidgetRefreshScheduler,
-) : WeatherWidgetUpdates {
-
     // Lives as long as the app process, like the weather it follows.
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    @param:ApplicationScope private val scope: CoroutineScope,
+) : WeatherWidgetUpdates {
 
     override fun start() {
         scope.launch {

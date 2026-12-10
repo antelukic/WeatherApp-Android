@@ -4,25 +4,28 @@ import android.content.Context
 import android.content.res.Resources
 import android.util.Log
 import androidx.annotation.RawRes
+import com.lukic.weatherapp.core.common.Dispatcher
+import com.lukic.weatherapp.core.common.WeatherDispatchers
 import com.lukic.weatherapp.feature.settings.di.LicensesResource
 import com.mikepenz.aboutlibraries.Libs
 import com.mikepenz.aboutlibraries.entity.Library
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
 import javax.inject.Inject
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
 /** Reads the open-source libraries the build generated (see [LicensesResource]). */
 class LicensesLoader @Inject constructor(
     @param:ApplicationContext private val context: Context,
     @param:LicensesResource @param:RawRes private val licensesResource: Int,
+    @param:Dispatcher(WeatherDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) {
     /**
      * The libraries sorted by name; parsing ~130 entries is too slow for the main thread. An unreadable file
      * (only a broken build) reads as no libraries rather than crashing the screen.
      */
-    suspend fun load(): List<OpenSourceLibrary> = withContext(Dispatchers.IO) {
+    suspend fun load(): List<OpenSourceLibrary> = withContext(ioDispatcher) {
         try {
             val json = context.resources.openRawResource(licensesResource).bufferedReader().use { it.readText() }
             parseLibraries(json)

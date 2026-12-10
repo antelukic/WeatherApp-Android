@@ -1,0 +1,9 @@
+{
+  "libraries": [
+    { "uniqueId": "io.ktor:ktor-client-core", "name": "ktor-client-core", "artifactVersion": "3.6.2", "licenses": ["Apache-2.0"] },
+    { "uniqueId": "androidx.activity:activity", "name": "Activity", "artifactVersion": "1.13.0", "licenses": ["Apache-2.0"] }
+  ],
+  "licenses": {
+    "Apache-2.0": { "name": "Apache License 2.0", "content": "Apache text", "hash": "Apache-2.0", "url": "https://spdx.org/licenses/Apache-2.0.html" }
+  }
+}

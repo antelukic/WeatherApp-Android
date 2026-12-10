@@ -34,7 +34,9 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 rootProject.name = "WeatherApp"
 
 include(":app")
+include(":baselineprofile")
 
+include(":core:common")
 include(":core:data")
 include(":core:database")
 include(":core:datastore")
