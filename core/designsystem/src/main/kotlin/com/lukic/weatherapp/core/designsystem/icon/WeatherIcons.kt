@@ -78,4 +78,27 @@ object WeatherIcons {
     @DrawableRes val Offline = R.drawable.ic_cloud_off
 
     @DrawableRes val Settings = R.drawable.ic_settings
+
+    // Settings rows
+    @DrawableRes val SavedPlaces = R.drawable.ic_location_on
+
+    @DrawableRes val Notifications = R.drawable.ic_notifications
+
+    @DrawableRes val Time = R.drawable.ic_schedule
+
+    @DrawableRes val Theme = R.drawable.ic_palette
+
+    @DrawableRes val Temperature = R.drawable.ic_thermostat
+
+    @DrawableRes val Distance = R.drawable.ic_straighten
+
+    @DrawableRes val Info = R.drawable.ic_info
+
+    @DrawableRes val Licenses = R.drawable.ic_license
+
+    /** Ends a row that opens another screen or a dialog. */
+    @DrawableRes val ChevronForward = R.drawable.ic_chevron_right
+
+    /** Ends a row that opens a website. */
+    @DrawableRes val OpenInBrowser = R.drawable.ic_open_in_new
 }

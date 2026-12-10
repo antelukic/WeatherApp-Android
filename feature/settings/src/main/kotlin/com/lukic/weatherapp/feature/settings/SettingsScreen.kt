@@ -4,6 +4,7 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,8 +46,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -176,6 +175,7 @@ internal fun SettingsScreen(
  */
 private class ChoiceSetting<T>(
     @param:StringRes val title: Int,
+    @param:DrawableRes val icon: Int,
     val options: List<T>,
     val selected: T,
     val label: @Composable (T) -> String,
@@ -183,14 +183,17 @@ private class ChoiceSetting<T>(
 )
 
 /** A unit setting: every unit of [T] plus `null` for "Use device settings", which shows the [device] unit. */
+@Suppress("LongParameterList") // What the row shows, and how its options are named and picked.
 private inline fun <reified T : Enum<T>> unitSetting(
     @StringRes title: Int,
+    @DrawableRes icon: Int,
     chosen: T?,
     device: T,
     noinline label: @Composable (T) -> String,
     noinline choose: (T?) -> SettingsAction,
 ) = ChoiceSetting(
     title = title,
+    icon = icon,
     options = listOf(null) + enumEntries<T>(),
     selected = chosen,
     label = { unit -> if (unit != null) label(unit) else stringResource(R.string.settings_unit_device, label(device)) },
@@ -199,6 +202,7 @@ private inline fun <reified T : Enum<T>> unitSetting(
 
 private fun themeSetting(themeMode: ThemeMode) = ChoiceSetting(
     title = R.string.settings_theme,
+    icon = WeatherIcons.Theme,
     options = ThemeMode.entries,
     selected = themeMode,
     label = { it.label() },
@@ -208,6 +212,7 @@ private fun themeSetting(themeMode: ThemeMode) = ChoiceSetting(
 private fun UnitSettings.asSettingList(): List<ChoiceSetting<*>> = listOf(
     unitSetting(
         title = R.string.settings_temperature,
+        icon = WeatherIcons.Temperature,
         chosen = chosen.temperature,
         device = device.temperature,
         label = { it.label() },
@@ -215,6 +220,7 @@ private fun UnitSettings.asSettingList(): List<ChoiceSetting<*>> = listOf(
     ),
     unitSetting(
         title = R.string.settings_wind_speed,
+        icon = WeatherIcons.Wind,
         chosen = chosen.speed,
         device = device.speed,
         label = { it.label() },
@@ -222,6 +228,7 @@ private fun UnitSettings.asSettingList(): List<ChoiceSetting<*>> = listOf(
     ),
     unitSetting(
         title = R.string.settings_distance,
+        icon = WeatherIcons.Distance,
         chosen = chosen.distance,
         device = device.distance,
         label = { it.label() },
@@ -229,6 +236,7 @@ private fun UnitSettings.asSettingList(): List<ChoiceSetting<*>> = listOf(
     ),
     unitSetting(
         title = R.string.settings_pressure,
+        icon = WeatherIcons.Pressure,
         chosen = chosen.pressure,
         device = device.pressure,
         label = { it.label() },
@@ -260,10 +268,19 @@ private fun SettingsContent(
             .padding(contentPadding)
             // Centered and width-limited, so rows stay readable on large screens.
             .wrapContentWidth()
-            .widthIn(max = WeatherTheme.dimensions.maxContentWidth),
+            .widthIn(max = WeatherTheme.dimensions.maxContentWidth)
+            .padding(bottom = WeatherTheme.dimensions.spacing.extraLarge),
     ) {
         SectionHeader(stringResource(R.string.settings_locations))
-        SavedCitiesRow(count = uiState.savedCityCount, max = uiState.maxSavedCities, onClick = onSavedCitiesClick)
+        SettingsCard(
+            rows = listOf {
+                SavedCitiesRow(
+                    count = uiState.savedCityCount,
+                    max = uiState.maxSavedCities,
+                    onClick = onSavedCitiesClick,
+                )
+            },
+        )
         NotificationsSection(
             settings = uiState.notifications,
             access = notificationAccess,
@@ -296,7 +313,9 @@ private fun SettingsContent(
 @Composable
 private fun SettingsSection(@StringRes title: Int, settings: List<ChoiceSetting<*>>, onClick: (Int) -> Unit) {
     SectionHeader(stringResource(title))
-    settings.forEach { setting -> SettingRow(setting = setting, onClick = { onClick(setting.title) }) }
+    SettingsCard(
+        rows = settings.map { setting -> { SettingRow(setting = setting, onClick = { onClick(setting.title) }) } },
+    )
 }
 
 /** Opens the saved cities screen; shows how many are saved out of the limit. */
@@ -306,8 +325,33 @@ private fun SavedCitiesRow(count: Int, max: Int, onClick: () -> Unit) {
         0 -> stringResource(R.string.settings_saved_cities_none)
         else -> pluralStringResource(R.plurals.settings_saved_cities_count, max, count, max)
     }
-    ListItem(onClick = onClick, supportingContent = { Text(summary) }) {
-        Text(stringResource(R.string.settings_saved_cities))
+    SettingsNavigationRow(
+        icon = WeatherIcons.SavedPlaces,
+        title = stringResource(R.string.settings_saved_cities),
+        summary = summary,
+        onClick = onClick,
+    )
+}
+
+/** A row that opens another screen or a dialog, ending in a chevron; [summary] shows its current value, if any. */
+@Composable
+internal fun SettingsNavigationRow(
+    @DrawableRes icon: Int,
+    title: String,
+    onClick: () -> Unit,
+    summary: String? = null,
+    enabled: Boolean = true,
+) {
+    ListItem(
+        onClick = onClick,
+        enabled = enabled,
+        leadingContent = { SettingsRowIcon(icon) },
+        trailingContent = { Icon(painterResource(WeatherIcons.ChevronForward), contentDescription = null) },
+        supportingContent = summary?.let { { Text(it) } },
+        verticalAlignment = Alignment.CenterVertically,
+        colors = settingsRowColors(),
+    ) {
+        Text(title)
     }
 }
 
@@ -315,28 +359,55 @@ private fun SavedCitiesRow(count: Int, max: Int, onClick: () -> Unit) {
 @Composable
 private fun AboutSection(appVersion: String, onLicensesClick: () -> Unit) {
     val uriHandler = LocalUriHandler.current
-    Column {
-        SectionHeader(stringResource(R.string.settings_about))
-        ListItem(supportingContent = { Text(appVersion) }) { Text(stringResource(R.string.settings_version)) }
-        WebsiteRow(
-            title = stringResource(R.string.settings_weather_data),
-            source = stringResource(R.string.settings_weather_data_source),
-            onClick = { uriHandler.openUriIfPossible(OPEN_WEATHER_MAP_URL) },
-        )
-        WebsiteRow(
-            title = stringResource(R.string.settings_uv_index),
-            source = stringResource(R.string.settings_uv_index_source),
-            onClick = { uriHandler.openUriIfPossible(CURRENT_UV_INDEX_URL) },
-        )
-        ListItem(onClick = onLicensesClick) { Text(stringResource(R.string.settings_licenses)) }
-    }
+    SectionHeader(stringResource(R.string.settings_about))
+    SettingsCard(
+        rows = listOf(
+            {
+                ListItem(
+                    leadingContent = { SettingsRowIcon(WeatherIcons.Info) },
+                    supportingContent = { Text(appVersion) },
+                    verticalAlignment = Alignment.CenterVertically,
+                    colors = settingsRowColors(),
+                ) {
+                    Text(stringResource(R.string.settings_version))
+                }
+            },
+            {
+                WebsiteRow(
+                    icon = WeatherIcons.PartlyCloudyDay,
+                    title = stringResource(R.string.settings_weather_data),
+                    source = stringResource(R.string.settings_weather_data_source),
+                    onClick = { uriHandler.openUriIfPossible(OPEN_WEATHER_MAP_URL) },
+                )
+            },
+            {
+                WebsiteRow(
+                    icon = WeatherIcons.UvIndex,
+                    title = stringResource(R.string.settings_uv_index),
+                    source = stringResource(R.string.settings_uv_index_source),
+                    onClick = { uriHandler.openUriIfPossible(CURRENT_UV_INDEX_URL) },
+                )
+            },
+            {
+                SettingsNavigationRow(
+                    icon = WeatherIcons.Licenses,
+                    title = stringResource(R.string.settings_licenses),
+                    onClick = onLicensesClick,
+                )
+            },
+        ),
+    )
 }
 
 /** A credit that opens the [source]'s website; screen readers announce that it does. */
 @Composable
-private fun WebsiteRow(title: String, source: String, onClick: () -> Unit) {
+private fun WebsiteRow(@DrawableRes icon: Int, title: String, source: String, onClick: () -> Unit) {
     ListItem(
+        leadingContent = { SettingsRowIcon(icon) },
+        trailingContent = { Icon(painterResource(WeatherIcons.OpenInBrowser), contentDescription = null) },
         supportingContent = { Text(source) },
+        verticalAlignment = Alignment.CenterVertically,
+        colors = settingsRowColors(),
         modifier = Modifier.clickable(
             onClickLabel = stringResource(R.string.settings_open_website),
             role = Role.Button,
@@ -349,22 +420,11 @@ private fun WebsiteRow(title: String, source: String, onClick: () -> Unit) {
 
 @Composable
 private fun <T> SettingRow(setting: ChoiceSetting<T>, onClick: () -> Unit) {
-    ListItem(onClick = onClick, supportingContent = { Text(setting.label(setting.selected)) }) {
-        Text(stringResource(setting.title))
-    }
-}
-
-@Composable
-internal fun SectionHeader(text: String) {
-    val spacing = WeatherTheme.dimensions.spacing
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier
-            .padding(horizontal = spacing.large)
-            .padding(top = spacing.large, bottom = spacing.small)
-            .semantics { heading() },
+    SettingsNavigationRow(
+        icon = setting.icon,
+        title = stringResource(setting.title),
+        summary = setting.label(setting.selected),
+        onClick = onClick,
     )
 }
 

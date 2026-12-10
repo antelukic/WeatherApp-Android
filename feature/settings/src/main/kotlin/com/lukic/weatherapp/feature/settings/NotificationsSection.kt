@@ -1,9 +1,12 @@
 package com.lukic.weatherapp.feature.settings
 
 import android.text.format.DateFormat
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import com.lukic.weatherapp.core.designsystem.icon.WeatherIcons
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
 import com.lukic.weatherapp.core.model.settings.NotificationSettings
 import com.lukic.weatherapp.core.model.settings.NotificationType
@@ -46,46 +52,64 @@ internal fun NotificationsSection(
     Column {
         SectionHeader(stringResource(R.string.settings_notifications))
         when {
-            !access.locationGranted -> SectionNote(stringResource(R.string.settings_notifications_need_location))
+            !access.locationGranted -> SectionNote(
+                text = stringResource(R.string.settings_notifications_need_location),
+                modifier = Modifier.padding(bottom = WeatherTheme.dimensions.spacing.medium),
+            )
 
             showBlocked -> BlockedNote(
                 text = stringResource(R.string.settings_notifications_blocked),
                 onOpenSettings = { onOpenNotificationSettings(null) },
             )
         }
-        NotificationSwitch(
-            type = NotificationType.MorningSummary,
-            checked = settings.morningSummary,
-            access = access,
-            title = R.string.settings_morning_summary,
-            description = R.string.settings_morning_summary_description,
-            onCheckedChange = onNotificationChange,
-            onOpenSettings = onOpenNotificationSettings,
-        )
-        ListItem(
-            onClick = onTimeClick,
-            enabled = enabled && settings.morningSummary,
-            supportingContent = { Text(formatTime(settings.morningSummaryTime)) },
-        ) {
-            Text(stringResource(R.string.settings_morning_summary_time))
-        }
-        NotificationSwitch(
-            type = NotificationType.RainSoon,
-            checked = settings.rainSoon,
-            access = access,
-            title = R.string.settings_rain_soon,
-            description = R.string.settings_rain_soon_description,
-            onCheckedChange = onNotificationChange,
-            onOpenSettings = onOpenNotificationSettings,
-        )
-        NotificationSwitch(
-            type = NotificationType.SevereWeather,
-            checked = settings.severeWeather,
-            access = access,
-            title = R.string.settings_severe_weather,
-            description = R.string.settings_severe_weather_description,
-            onCheckedChange = onNotificationChange,
-            onOpenSettings = onOpenNotificationSettings,
+        SettingsCard(
+            rows = listOf(
+                {
+                    NotificationSwitch(
+                        type = NotificationType.MorningSummary,
+                        checked = settings.morningSummary,
+                        access = access,
+                        icon = WeatherIcons.Notifications,
+                        title = R.string.settings_morning_summary,
+                        description = R.string.settings_morning_summary_description,
+                        onCheckedChange = onNotificationChange,
+                        onOpenSettings = onOpenNotificationSettings,
+                    )
+                },
+                {
+                    SettingsNavigationRow(
+                        icon = WeatherIcons.Time,
+                        title = stringResource(R.string.settings_morning_summary_time),
+                        summary = formatTime(settings.morningSummaryTime),
+                        onClick = onTimeClick,
+                        enabled = enabled && settings.morningSummary,
+                    )
+                },
+                {
+                    NotificationSwitch(
+                        type = NotificationType.RainSoon,
+                        checked = settings.rainSoon,
+                        access = access,
+                        icon = WeatherIcons.Rain,
+                        title = R.string.settings_rain_soon,
+                        description = R.string.settings_rain_soon_description,
+                        onCheckedChange = onNotificationChange,
+                        onOpenSettings = onOpenNotificationSettings,
+                    )
+                },
+                {
+                    NotificationSwitch(
+                        type = NotificationType.SevereWeather,
+                        checked = settings.severeWeather,
+                        access = access,
+                        icon = WeatherIcons.Thunderstorm,
+                        title = R.string.settings_severe_weather,
+                        description = R.string.settings_severe_weather_description,
+                        onCheckedChange = onNotificationChange,
+                        onOpenSettings = onOpenNotificationSettings,
+                    )
+                },
+            ),
         )
     }
 }
@@ -97,6 +121,7 @@ private fun NotificationSwitch(
     type: NotificationType,
     checked: Boolean,
     access: NotificationAccess,
+    @DrawableRes icon: Int,
     @StringRes title: Int,
     @StringRes description: Int,
     onCheckedChange: (NotificationType, Boolean) -> Unit,
@@ -107,10 +132,12 @@ private fun NotificationSwitch(
         checked = checked,
         onCheckedChange = { onCheckedChange(type, it) },
         enabled = enabled,
+        leadingContent = { SettingsRowIcon(icon) },
         supportingContent = { Text(stringResource(description)) },
         trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
         // The switch sits in the middle of the row, also beside a description of several lines.
         verticalAlignment = Alignment.CenterVertically,
+        colors = settingsRowColors(),
     ) {
         Text(stringResource(title))
     }
@@ -119,17 +146,28 @@ private fun NotificationSwitch(
         BlockedNote(
             text = stringResource(R.string.settings_notification_type_blocked),
             onOpenSettings = { onOpenSettings(type) },
+            // Under the row's text, inside the card.
+            start = SettingsRowTextInset,
         )
     }
 }
 
 @Composable
-private fun BlockedNote(text: String, onOpenSettings: () -> Unit) {
-    Column {
-        SectionNote(text)
+private fun BlockedNote(
+    text: String,
+    onOpenSettings: () -> Unit,
+    start: Dp = WeatherTheme.dimensions.spacing.extraLarge,
+) {
+    val spacing = WeatherTheme.dimensions.spacing
+    Column(modifier = Modifier.padding(bottom = spacing.small)) {
+        SectionNote(text = text, start = start)
         TextButton(
             onClick = onOpenSettings,
-            modifier = Modifier.padding(horizontal = WeatherTheme.dimensions.spacing.small),
+            // The button's text lines up with the note above it.
+            modifier = Modifier.padding(
+                start =
+                    start - ButtonDefaults.TextButtonContentPadding.calculateStartPadding(LayoutDirection.Ltr),
+            ),
         ) {
             Text(stringResource(R.string.settings_notifications_open_settings))
         }
@@ -137,12 +175,17 @@ private fun BlockedNote(text: String, onOpenSettings: () -> Unit) {
 }
 
 @Composable
-private fun SectionNote(text: String) {
+private fun SectionNote(
+    text: String,
+    modifier: Modifier = Modifier,
+    start: Dp = WeatherTheme.dimensions.spacing.extraLarge,
+) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = WeatherTheme.dimensions.spacing.large),
+        // By default in line with the section's heading.
+        modifier = modifier.padding(start = start, end = WeatherTheme.dimensions.spacing.extraLarge),
     )
 }
 
