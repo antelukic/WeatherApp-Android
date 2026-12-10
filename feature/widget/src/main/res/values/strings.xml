@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shown in the home screen's widget list. -->
+    <string name="widget_description">The weather where you are</string>
+    <string name="widget_no_location">Open the app to see the weather here</string>
+    <string name="widget_no_location_access">Allow location access to see the weather here</string>
+    <!-- e.g. "Updated 14:05", when the weather is over an hour old. -->
+    <string name="widget_updated_at">Updated %1$s</string>
+    <!-- Today's highest and lowest temperature, e.g. "H 25° · L 17°". -->
+    <string name="widget_high_low">H %1$s · L %2$s</string>
+</resources>

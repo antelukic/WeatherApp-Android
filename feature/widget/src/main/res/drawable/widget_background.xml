@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The weather card's day gradient, for the widget's messages. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="270"
+        android:endColor="#FF126BE0"
+        android:startColor="#FF1678E8" />
+    <corners android:radius="@dimen/widget_corner_radius" />
+</shape>

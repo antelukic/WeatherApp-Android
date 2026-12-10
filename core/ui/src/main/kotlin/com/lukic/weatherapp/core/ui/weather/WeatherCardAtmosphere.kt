@@ -3,6 +3,7 @@
 
 package com.lukic.weatherapp.core.ui.weather
 
+import android.graphics.Bitmap
 import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
@@ -22,20 +23,28 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
+import androidx.core.graphics.createBitmap
 import com.lukic.weatherapp.core.model.weather.WeatherCondition
 import kotlin.math.PI
 import kotlin.math.cos
@@ -77,22 +86,51 @@ internal fun WeatherCardAtmosphere(condition: WeatherCondition, isDay: Boolean, 
             // Its own layer: each frame redraws only the artwork, not the card's text or the screen around it.
             .graphicsLayer()
             .drawWithCache {
-                val colors = AtmosphereColors.of(isDay)
-                val gradient = Brush.verticalGradient(listOf(colors.top, colors.bottom))
-                val sky = Sky.of(condition, isDay, size, colors)
-                // One shape per cloud, so its transparency doesn't double up where its parts overlap.
-                val clouds = condition.clouds(colors.accent).map { it.path(size) to it.color }
-                val art = ConditionArt.of(condition, colors, size)
-                onDrawBehind {
-                    // The phase is read only while drawing, so the animation never recomposes the card.
-                    val now = phase.floatValue
-                    drawRect(gradient)
-                    sky?.let { drawSky(it, now) }
-                    clouds.fastForEach { (path, color) -> drawPath(path, color) }
-                    drawCondition(condition, colors, now, art)
-                }
+                val atmosphere = Atmosphere(condition, isDay, size)
+                // The phase is read only while drawing, so the animation never recomposes the card.
+                onDrawBehind { with(atmosphere) { draw(phase.floatValue) } }
             },
     )
+}
+
+/**
+ * The hero card's artwork as a still image of [width] by [height] pixels with rounded corners of [cornerRadius]
+ * pixels, for places that can't draw it live, such as home screen widgets. Safe to call off the main thread.
+ */
+fun weatherCardArtwork(
+    condition: WeatherCondition,
+    isDay: Boolean,
+    width: Int,
+    height: Int,
+    cornerRadius: Float,
+): Bitmap {
+    val bitmap = createBitmap(width, height)
+    val size = Size(width.toFloat(), height.toFloat())
+    val atmosphere = Atmosphere(condition, isDay, size)
+    val corners = Path().apply { addRoundRect(RoundRect(size.toRect(), CornerRadius(cornerRadius))) }
+    // The density only matters for dp values, and the artwork has none: it's drawn in fractions of its size.
+    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bitmap.asImageBitmap()), size) {
+        clipPath(corners) { with(atmosphere) { draw(STILL_PHASE) } }
+    }
+    return bitmap
+}
+
+/** Everything the artwork draws, prepared once per size and condition. */
+private class Atmosphere(private val condition: WeatherCondition, isDay: Boolean, size: Size) {
+    private val colors = AtmosphereColors.of(isDay)
+    private val gradient = Brush.verticalGradient(listOf(colors.top, colors.bottom))
+    private val sky = Sky.of(condition, isDay, size, colors)
+
+    // One shape per cloud, so its transparency doesn't double up where its parts overlap.
+    private val clouds = condition.clouds(colors.accent).map { it.path(size) to it.color }
+    private val art = ConditionArt.of(condition, colors, size)
+
+    fun DrawScope.draw(phase: Float) {
+        drawRect(gradient)
+        sky?.let { drawSky(it, phase) }
+        clouds.fastForEach { (path, color) -> drawPath(path, color) }
+        drawCondition(condition, colors, phase, art)
+    }
 }
 
 /**
@@ -449,6 +487,9 @@ private fun DrawScope.drawSnow(phase: Float, count: Int) {
 }
 
 private const val LOOP_MILLIS = 7_200
+
+/** Where in the loop a still image is taken: drops and flakes spread over the card, the sun's rays at rest. */
+private const val STILL_PHASE = 0f
 
 /** Animates once any of the card shows; a card scrolled or paged fully off screen pauses. */
 private const val MIN_VISIBLE_FRACTION = .01f

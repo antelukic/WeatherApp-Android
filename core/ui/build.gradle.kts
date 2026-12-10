@@ -13,6 +13,7 @@ dependencies {
     api(projects.core.designsystem)
     api(projects.core.model)
 
+    implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.collections.immutable)
 
     screenshotTestImplementation(libs.androidx.compose.ui.tooling)
