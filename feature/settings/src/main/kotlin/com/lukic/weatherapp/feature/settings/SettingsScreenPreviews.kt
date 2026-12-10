@@ -15,7 +15,7 @@ private fun SettingsPreview() {
             onBack = {},
             onSavedCitiesClick = {},
             onLicensesClick = {},
-            onMorningSummaryChange = {},
+            onNotificationChange = { _, _ -> },
             onOpenNotificationSettings = {},
             onAction = {},
         )
@@ -33,7 +33,7 @@ private fun SettingsNotificationsBlockedPreview() {
             onBack = {},
             onSavedCitiesClick = {},
             onLicensesClick = {},
-            onMorningSummaryChange = {},
+            onNotificationChange = { _, _ -> },
             onOpenNotificationSettings = {},
             onAction = {},
         )
@@ -51,7 +51,25 @@ private fun SettingsNoLocationPreview() {
             onBack = {},
             onSavedCitiesClick = {},
             onLicensesClick = {},
-            onMorningSummaryChange = {},
+            onNotificationChange = { _, _ -> },
+            onOpenNotificationSettings = {},
+            onAction = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SettingsNotificationTypeBlockedPreview() {
+    WeatherTheme {
+        SettingsScreen(
+            uiState = SettingsPreviewData.rainSoonOn,
+            notificationAccess = SettingsPreviewData.rainSoonBlocked,
+            showNotificationsBlocked = false,
+            onBack = {},
+            onSavedCitiesClick = {},
+            onLicensesClick = {},
+            onNotificationChange = { _, _ -> },
             onOpenNotificationSettings = {},
             onAction = {},
         )

@@ -14,6 +14,10 @@
     <string name="settings_morning_summary">Morning summary</string>
     <string name="settings_morning_summary_description">Today\'s weather where you are</string>
     <string name="settings_morning_summary_time">Time</string>
+    <string name="settings_rain_soon">Rain soon</string>
+    <string name="settings_rain_soon_description">An alert when rain or snow is likely in the next few hours</string>
+    <!-- Under a notification switch whose type the user blocked in the system settings. -->
+    <string name="settings_notification_type_blocked">Blocked in system settings</string>
     <string name="settings_notifications_need_location">Notifications are about the weather where you are. Allow location access on the home screen to turn them on.</string>
     <string name="settings_notifications_blocked">Notifications are blocked for this app.</string>
     <string name="settings_notifications_open_settings">Open settings</string>

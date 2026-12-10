@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
+import com.lukic.weatherapp.core.model.settings.NotificationType
 import com.lukic.weatherapp.core.model.settings.ThemeMode
 import com.lukic.weatherapp.core.model.units.SpeedUnit
 import java.time.LocalTime
@@ -37,8 +38,8 @@ class SettingsScreenTest {
     private var savedCitiesClicks = 0
     private var licensesClicks = 0
 
-    private val morningSummaryChanges = mutableListOf<Boolean>()
-    private var notificationSettingsClicks = 0
+    private val notificationChanges = mutableListOf<Pair<NotificationType, Boolean>>()
+    private val notificationSettingsClicks = mutableListOf<NotificationType?>()
 
     private fun setContent(
         uiState: SettingsUiState = SettingsPreviewData.uiState,
@@ -54,8 +55,8 @@ class SettingsScreenTest {
                     onBack = { backClicks++ },
                     onSavedCitiesClick = { savedCitiesClicks++ },
                     onLicensesClick = { licensesClicks++ },
-                    onMorningSummaryChange = { morningSummaryChanges += it },
-                    onOpenNotificationSettings = { notificationSettingsClicks++ },
+                    onNotificationChange = { type, enabled -> notificationChanges += type to enabled },
+                    onOpenNotificationSettings = { notificationSettingsClicks += it },
                     onAction = { actions += it },
                 )
             }
@@ -161,13 +162,21 @@ class SettingsScreenTest {
         setContent()
 
         composeTestRule.onNodeWithText("Morning summary").performScrollTo().assertIsOn().performClick()
-        assertEquals(listOf(false), morningSummaryChanges)
+        assertEquals(listOf(NotificationType.MorningSummary to false), notificationChanges)
 
         // The time reads "7:00" or "7:00 AM" depending on the device's clock format.
         composeTestRule.onNodeWithText("7:00", substring = true).assertExists()
         composeTestRule.onNodeWithText("Time").performScrollTo().performClick()
         composeTestRule.onNodeWithText("OK").performClick()
         assertEquals(listOf<SettingsAction>(SettingsAction.SetMorningSummaryTime(LocalTime.of(7, 0))), actions)
+    }
+
+    @Test
+    fun rainSoon_isBelowTheMorningSummaryAndSendsChanges() {
+        setContent()
+
+        composeTestRule.onNodeWithText("Rain soon").performScrollTo().assertIsOff().performClick()
+        assertEquals(listOf(NotificationType.RainSoon to true), notificationChanges)
     }
 
     @Test
@@ -186,6 +195,7 @@ class SettingsScreenTest {
         composeTestRule.onNodeWithText("Allow location access", substring = true).performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("Morning summary").assertIsNotEnabled()
         composeTestRule.onNodeWithText("Time").assertIsNotEnabled()
+        composeTestRule.onNodeWithText("Rain soon").assertIsNotEnabled()
     }
 
     @Test
@@ -194,7 +204,33 @@ class SettingsScreenTest {
 
         composeTestRule.onNodeWithText("Notifications are blocked for this app.").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("Open settings").performClick()
-        assertEquals(1, notificationSettingsClicks)
+        assertEquals(listOf<NotificationType?>(null), notificationSettingsClicks)
+    }
+
+    @Test
+    fun blockedType_showsANoteUnderItsSwitchThatOpensItsSystemSettings() {
+        val settings = SettingsPreviewData.uiState
+        setContent(
+            uiState = settings.copy(notifications = settings.notifications.copy(rainSoon = true)),
+            notificationAccess = SettingsPreviewData.notificationAccess.copy(
+                blockedTypes = setOf(NotificationType.RainSoon),
+            ),
+        )
+
+        composeTestRule.onNodeWithText("Blocked in system settings").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Open settings").performClick()
+        assertEquals(listOf<NotificationType?>(NotificationType.RainSoon), notificationSettingsClicks)
+    }
+
+    @Test
+    fun blockedType_hasNoNoteWhileItsSwitchIsOff() {
+        setContent(
+            notificationAccess = SettingsPreviewData.notificationAccess.copy(
+                blockedTypes = setOf(NotificationType.RainSoon),
+            ),
+        )
+
+        composeTestRule.onNodeWithText("Blocked in system settings").assertDoesNotExist()
     }
 
     @Test

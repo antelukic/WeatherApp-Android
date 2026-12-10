@@ -11,6 +11,7 @@ import com.lukic.weatherapp.core.domain.usecase.SetThemeModeUseCase
 import com.lukic.weatherapp.core.domain.usecase.UpdateChosenUnitsUseCase
 import com.lukic.weatherapp.core.domain.usecase.UpdateNotificationSettingsUseCase
 import com.lukic.weatherapp.core.model.settings.NotificationSettings
+import com.lukic.weatherapp.core.model.settings.NotificationType
 import com.lukic.weatherapp.core.model.settings.ThemeMode
 import com.lukic.weatherapp.core.model.units.ChosenUnits
 import com.lukic.weatherapp.core.model.units.DistanceUnit
@@ -117,16 +118,31 @@ class SettingsViewModelTest {
     fun `the morning summary can be turned on, moved and turned off without losing its time`() = runTest {
         val viewModel = viewModel()
 
-        viewModel.onAction(SettingsAction.SetMorningSummary(true))
+        viewModel.onAction(SettingsAction.SetNotification(NotificationType.MorningSummary, enabled = true))
         viewModel.onAction(SettingsAction.SetMorningSummaryTime(LocalTime.of(6, 30)))
         assertEquals(
             NotificationSettings(morningSummary = true, morningSummaryTime = LocalTime.of(6, 30)),
             (viewModel.uiState.first { it != SettingsUiState.Loading } as SettingsUiState.Success).notifications,
         )
 
-        viewModel.onAction(SettingsAction.SetMorningSummary(false))
+        viewModel.onAction(SettingsAction.SetNotification(NotificationType.MorningSummary, enabled = false))
         assertEquals(
             NotificationSettings(morningSummary = false, morningSummaryTime = LocalTime.of(6, 30)),
+            notificationSettingsRepository.notificationSettings.value,
+        )
+    }
+
+    @Test
+    fun `rain soon is turned on and off apart from the morning summary`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onAction(SettingsAction.SetNotification(NotificationType.RainSoon, enabled = true))
+        assertEquals(NotificationSettings(rainSoon = true), notificationSettingsRepository.notificationSettings.value)
+
+        viewModel.onAction(SettingsAction.SetNotification(NotificationType.MorningSummary, enabled = true))
+        viewModel.onAction(SettingsAction.SetNotification(NotificationType.RainSoon, enabled = false))
+        assertEquals(
+            NotificationSettings(morningSummary = true),
             notificationSettingsRepository.notificationSettings.value,
         )
     }

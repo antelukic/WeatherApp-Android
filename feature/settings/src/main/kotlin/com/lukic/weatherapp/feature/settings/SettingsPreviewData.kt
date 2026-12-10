@@ -1,6 +1,7 @@
 package com.lukic.weatherapp.feature.settings
 
 import com.lukic.weatherapp.core.model.settings.NotificationSettings
+import com.lukic.weatherapp.core.model.settings.NotificationType
 import com.lukic.weatherapp.core.model.settings.ThemeMode
 import com.lukic.weatherapp.core.model.units.ChosenUnits
 import com.lukic.weatherapp.core.model.units.PressureUnit
@@ -28,4 +29,8 @@ internal object SettingsPreviewData {
 
     /** The app has no location access, so the notification switches are disabled. */
     val noLocationAccess = NotificationAccess(locationGranted = false, notificationsEnabled = true)
+
+    /** Rain soon is on, but the user blocked it in the system settings. */
+    val rainSoonOn = uiState.copy(notifications = uiState.notifications.copy(rainSoon = true))
+    val rainSoonBlocked = notificationAccess.copy(blockedTypes = setOf(NotificationType.RainSoon))
 }

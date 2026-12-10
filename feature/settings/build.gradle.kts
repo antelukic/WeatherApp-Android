@@ -9,6 +9,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.notifications)
     implementation(libs.aboutlibraries.core)
     implementation(libs.androidx.activity.compose)
 

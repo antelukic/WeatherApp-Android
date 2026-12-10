@@ -47,16 +47,19 @@ class MorningSummarySenderTest {
     private val unitRepository = mockk<UnitPreferencesRepository> {
         every { unitPreferences } returns flowOf(UnitPreferences.Metric.copy(temperature = TemperatureUnit.Fahrenheit))
     }
-    private val notifier = mockk<MorningSummaryNotifier> {
-        every { canNotify() } returns true
-        every { post(any(), any()) } just runs
+    private val notifier = mockk<WeatherNotifier> {
+        every { canNotify(NotificationChannels.MORNING_SUMMARY) } returns true
+        every { postMorningSummary(any(), any()) } just runs
     }
 
     private val sender = MorningSummarySender(
-        hasLocationPermission = HasLocationPermissionUseCase(locationRepository),
-        observeLastKnownLocation = ObserveLastKnownLocationUseCase(locationRepository),
-        refreshWeather = RefreshWeatherUseCase(weatherRepository),
-        observeWeather = ObserveWeatherUseCase(weatherRepository),
+        weatherSource = NotificationWeatherSource(
+            hasLocationPermission = HasLocationPermissionUseCase(locationRepository),
+            observeLastKnownLocation = ObserveLastKnownLocationUseCase(locationRepository),
+            refreshWeather = RefreshWeatherUseCase(weatherRepository),
+            observeWeather = ObserveWeatherUseCase(weatherRepository),
+            notifier = notifier,
+        ),
         observeUnitPreferences = ObserveUnitPreferencesUseCase(unitRepository),
         notifier = notifier,
         clock = Clock.fixed(now, ZoneOffset.UTC),
@@ -75,7 +78,7 @@ class MorningSummarySenderTest {
             high = current.temperature,
             precipitationChance = 0,
         )
-        verify(exactly = 1) { notifier.post(expected, TemperatureUnit.Fahrenheit) }
+        verify(exactly = 1) { notifier.postMorningSummary(expected, TemperatureUnit.Fahrenheit) }
     }
 
     @Test
@@ -84,7 +87,7 @@ class MorningSummarySenderTest {
             DataResult.Failure(NetworkError.NoInternet)
 
         assertEquals(SendResult.Failed, sender.send())
-        verify(exactly = 0) { notifier.post(any(), any()) }
+        verify(exactly = 0) { notifier.postMorningSummary(any(), any()) }
     }
 
     @Test
@@ -93,14 +96,14 @@ class MorningSummarySenderTest {
         assertEquals(SendResult.Skipped, sender.send())
 
         every { locationRepository.hasLocationPermission() } returns true
-        every { notifier.canNotify() } returns false
+        every { notifier.canNotify(NotificationChannels.MORNING_SUMMARY) } returns false
         assertEquals(SendResult.Skipped, sender.send())
 
-        every { notifier.canNotify() } returns true
+        every { notifier.canNotify(NotificationChannels.MORNING_SUMMARY) } returns true
         every { locationRepository.lastKnownLocation } returns MutableStateFlow(null)
         assertEquals(SendResult.Skipped, sender.send())
 
         coVerify(exactly = 0) { weatherRepository.refreshWeather(any(), any()) }
-        verify(exactly = 0) { notifier.post(any(), any()) }
+        verify(exactly = 0) { notifier.postMorningSummary(any(), any()) }
     }
 }

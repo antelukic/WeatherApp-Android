@@ -9,6 +9,10 @@ import com.lukic.weatherapp.core.datastore.LastLocationData
 import com.lukic.weatherapp.core.datastore.LastLocationDataSource
 import com.lukic.weatherapp.core.datastore.LastLocationDataSourceImpl
 import com.lukic.weatherapp.core.datastore.LastLocationSerializer
+import com.lukic.weatherapp.core.datastore.NotificationHistoryData
+import com.lukic.weatherapp.core.datastore.NotificationHistoryDataSource
+import com.lukic.weatherapp.core.datastore.NotificationHistoryDataSourceImpl
+import com.lukic.weatherapp.core.datastore.NotificationHistorySerializer
 import com.lukic.weatherapp.core.datastore.SavedCitiesData
 import com.lukic.weatherapp.core.datastore.SavedCitiesDataSource
 import com.lukic.weatherapp.core.datastore.SavedCitiesDataSourceImpl
@@ -61,6 +65,17 @@ internal object DataStoreModule {
             // LAST_LOCATION_FILE is excluded from Auto Backup and device transfer in :app's backup rules.
             produceFile = { context.dataStoreFile(LAST_LOCATION_FILE) },
         )
+
+    @Provides
+    @Singleton
+    fun provideNotificationHistoryDataStore(@ApplicationContext context: Context): DataStore<NotificationHistoryData> =
+        DataStoreFactory.create(
+            serializer = NotificationHistorySerializer,
+            // A damaged file forgets what was announced; at worst one alert is repeated.
+            corruptionHandler = ReplaceFileCorruptionHandler { NotificationHistorySerializer.defaultValue },
+            // NOTIFICATION_HISTORY_FILE is excluded from Auto Backup and device transfer in :app's backup rules.
+            produceFile = { context.dataStoreFile(NOTIFICATION_HISTORY_FILE) },
+        )
 }
 
 @Module
@@ -74,6 +89,9 @@ internal interface DataStoreBindsModule {
 
     @Binds
     fun bindLastLocationDataSource(impl: LastLocationDataSourceImpl): LastLocationDataSource
+
+    @Binds
+    fun bindNotificationHistoryDataSource(impl: NotificationHistoryDataSourceImpl): NotificationHistoryDataSource
 }
 
 // File names under files/datastore/. Changing one loses what's stored in it.
@@ -84,3 +102,6 @@ private const val USER_PREFERENCES_FILE = "user_preferences.json"
 
 /** Location data, so it stays on the device: `files/datastore/last_location.json`. */
 private const val LAST_LOCATION_FILE = "last_location.json"
+
+/** Follows the device position, so it stays on the device too: `files/datastore/notification_history.json`. */
+private const val NOTIFICATION_HISTORY_FILE = "notification_history.json"

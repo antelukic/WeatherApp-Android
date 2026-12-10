@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lukic.weatherapp.core.designsystem.icon.WeatherIcons
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
+import com.lukic.weatherapp.core.model.settings.NotificationType
 import com.lukic.weatherapp.core.model.settings.ThemeMode
 import com.lukic.weatherapp.core.model.units.DistanceUnit
 import com.lukic.weatherapp.core.model.units.PressureUnit
@@ -76,11 +77,19 @@ internal fun SettingsRoute(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { notificationAccess = context.notificationAccess() }
     // The user just refused notifications; reset once they're allowed.
     var notificationsDenied by rememberSaveable { mutableStateOf(false) }
+    // The switch the user turned on while the permission is asked for; it's turned on once granted.
+    var pendingNotification by rememberSaveable { mutableStateOf<NotificationType?>(null) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         notificationAccess = context.notificationAccess()
-        if (granted) viewModel.onAction(SettingsAction.SetMorningSummary(true)) else notificationsDenied = true
+        val type = pendingNotification
+        pendingNotification = null
+        when {
+            !granted -> notificationsDenied = true
+            type != null -> viewModel.onAction(SettingsAction.SetNotification(type, enabled = true))
+        }
     }
-    val anyNotificationOn = (uiState as? SettingsUiState.Success)?.notifications?.morningSummary == true
+    val anyNotificationOn = (uiState as? SettingsUiState.Success)?.notifications
+        ?.let { it.morningSummary || it.rainSoon } == true
 
     SettingsScreen(
         uiState = uiState,
@@ -91,19 +100,23 @@ internal fun SettingsRoute(
         onBack = onBack,
         onSavedCitiesClick = onSavedCitiesClick,
         onLicensesClick = onLicensesClick,
-        onMorningSummaryChange = { enabled ->
+        onNotificationChange = { type, enabled ->
             when {
                 !enabled || notificationAccess.notificationsEnabled ->
-                    viewModel.onAction(SettingsAction.SetMorningSummary(enabled))
+                    viewModel.onAction(SettingsAction.SetNotification(type, enabled))
 
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
+                    pendingNotification = type
                     permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
 
                 // Before Android 13 there's no permission to ask for: the user blocked them in the system settings.
                 else -> notificationsDenied = true
             }
         },
-        onOpenNotificationSettings = { context.startActivityIfPossible(context.appNotificationSettingsIntent()) },
+        onOpenNotificationSettings = { type ->
+            context.startActivityIfPossible(context.notificationSettingsIntent(type))
+        },
         onAction = viewModel::onAction,
         modifier = modifier,
     )
@@ -118,8 +131,8 @@ internal fun SettingsScreen(
     onBack: () -> Unit,
     onSavedCitiesClick: () -> Unit,
     onLicensesClick: () -> Unit,
-    onMorningSummaryChange: (Boolean) -> Unit,
-    onOpenNotificationSettings: () -> Unit,
+    onNotificationChange: (NotificationType, Boolean) -> Unit,
+    onOpenNotificationSettings: (NotificationType?) -> Unit,
     onAction: (SettingsAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -147,7 +160,7 @@ internal fun SettingsScreen(
                 showNotificationsBlocked = showNotificationsBlocked,
                 onSavedCitiesClick = onSavedCitiesClick,
                 onLicensesClick = onLicensesClick,
-                onMorningSummaryChange = onMorningSummaryChange,
+                onNotificationChange = onNotificationChange,
                 onOpenNotificationSettings = onOpenNotificationSettings,
                 onAction = onAction,
                 contentPadding = innerPadding,
@@ -229,8 +242,8 @@ private fun SettingsContent(
     showNotificationsBlocked: Boolean,
     onSavedCitiesClick: () -> Unit,
     onLicensesClick: () -> Unit,
-    onMorningSummaryChange: (Boolean) -> Unit,
-    onOpenNotificationSettings: () -> Unit,
+    onNotificationChange: (NotificationType, Boolean) -> Unit,
+    onOpenNotificationSettings: (NotificationType?) -> Unit,
     onAction: (SettingsAction) -> Unit,
     contentPadding: PaddingValues,
 ) {
@@ -254,7 +267,7 @@ private fun SettingsContent(
             settings = uiState.notifications,
             access = notificationAccess,
             showBlocked = showNotificationsBlocked,
-            onMorningSummaryChange = onMorningSummaryChange,
+            onNotificationChange = onNotificationChange,
             onTimeClick = { timeDialogOpen = true },
             onOpenNotificationSettings = onOpenNotificationSettings,
         )

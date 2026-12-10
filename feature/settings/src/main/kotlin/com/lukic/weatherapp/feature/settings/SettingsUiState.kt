@@ -2,6 +2,7 @@ package com.lukic.weatherapp.feature.settings
 
 import com.lukic.weatherapp.core.domain.repository.SavedCityRepository.Companion.MAX_SAVED_CITIES
 import com.lukic.weatherapp.core.model.settings.NotificationSettings
+import com.lukic.weatherapp.core.model.settings.NotificationType
 import com.lukic.weatherapp.core.model.settings.ThemeMode
 import com.lukic.weatherapp.core.model.units.DistanceUnit
 import com.lukic.weatherapp.core.model.units.PressureUnit
@@ -40,7 +41,8 @@ sealed interface SettingsAction {
 
     data class ChoosePressureUnit(val unit: PressureUnit?) : SettingsAction
 
-    data class SetMorningSummary(val enabled: Boolean) : SettingsAction
+    /** Turns one type of notification on or off. */
+    data class SetNotification(val type: NotificationType, val enabled: Boolean) : SettingsAction
 
     data class SetMorningSummaryTime(val time: LocalTime) : SettingsAction
 }

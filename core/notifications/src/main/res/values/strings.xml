@@ -8,4 +8,14 @@
     <string name="notification_morning_summary_text">Today %1$s to %2$s, %3$s chance of rain</string>
     <!-- When no rain is expected today: low, high. -->
     <string name="notification_morning_summary_text_dry">Today %1$s to %2$s</string>
+    <string name="notification_channel_rain_soon">Rain soon</string>
+    <string name="notification_channel_rain_soon_description">An alert when rain or snow is likely in the next few hours</string>
+    <!-- Title, e.g. "Rain soon in Zagreb": place. -->
+    <string name="notification_rain_soon_title_rain">Rain soon in %1$s</string>
+    <string name="notification_rain_soon_title_snow">Snow soon in %1$s</string>
+    <string name="notification_rain_soon_title_sleet">Sleet soon in %1$s</string>
+    <!-- Text, e.g. "Rain likely from 15:00, 70% chance": time, chance. -->
+    <string name="notification_rain_soon_text_rain">Rain likely from %1$s, %2$s chance</string>
+    <string name="notification_rain_soon_text_snow">Snow likely from %1$s, %2$s chance</string>
+    <string name="notification_rain_soon_text_sleet">Sleet likely from %1$s, %2$s chance</string>
 </resources>

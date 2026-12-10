@@ -20,7 +20,7 @@ class SettingsScreenshotTest {
                 onBack = {},
                 onSavedCitiesClick = {},
                 onLicensesClick = {},
-                onMorningSummaryChange = {},
+                onNotificationChange = { _, _ -> },
                 onOpenNotificationSettings = {},
                 onAction = {},
             )
@@ -39,7 +39,7 @@ class SettingsScreenshotTest {
                 onBack = {},
                 onSavedCitiesClick = {},
                 onLicensesClick = {},
-                onMorningSummaryChange = {},
+                onNotificationChange = { _, _ -> },
                 onOpenNotificationSettings = {},
                 onAction = {},
             )
@@ -58,7 +58,26 @@ class SettingsScreenshotTest {
                 onBack = {},
                 onSavedCitiesClick = {},
                 onLicensesClick = {},
-                onMorningSummaryChange = {},
+                onNotificationChange = { _, _ -> },
+                onOpenNotificationSettings = {},
+                onAction = {},
+            )
+        }
+    }
+
+    @PreviewTest
+    @PreviewLightDark
+    @Composable
+    private fun NotificationTypeBlocked() {
+        WeatherTheme {
+            SettingsScreen(
+                uiState = SettingsPreviewData.rainSoonOn,
+                notificationAccess = SettingsPreviewData.rainSoonBlocked,
+                showNotificationsBlocked = false,
+                onBack = {},
+                onSavedCitiesClick = {},
+                onLicensesClick = {},
+                onNotificationChange = { _, _ -> },
                 onOpenNotificationSettings = {},
                 onAction = {},
             )

@@ -9,6 +9,7 @@ import com.lukic.weatherapp.core.domain.usecase.ObserveUnitSettingsUseCase
 import com.lukic.weatherapp.core.domain.usecase.SetThemeModeUseCase
 import com.lukic.weatherapp.core.domain.usecase.UpdateChosenUnitsUseCase
 import com.lukic.weatherapp.core.domain.usecase.UpdateNotificationSettingsUseCase
+import com.lukic.weatherapp.core.model.settings.NotificationType
 import com.lukic.weatherapp.feature.settings.di.AppVersionName
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -66,8 +67,12 @@ constructor(
 
                 is SettingsAction.ChoosePressureUnit -> updateChosenUnits { it.copy(pressure = action.unit) }
 
-                is SettingsAction.SetMorningSummary ->
-                    updateNotificationSettings { it.copy(morningSummary = action.enabled) }
+                is SettingsAction.SetNotification -> updateNotificationSettings { settings ->
+                    when (action.type) {
+                        NotificationType.MorningSummary -> settings.copy(morningSummary = action.enabled)
+                        NotificationType.RainSoon -> settings.copy(rainSoon = action.enabled)
+                    }
+                }
 
                 is SettingsAction.SetMorningSummaryTime ->
                     updateNotificationSettings { it.copy(morningSummaryTime = action.time) }

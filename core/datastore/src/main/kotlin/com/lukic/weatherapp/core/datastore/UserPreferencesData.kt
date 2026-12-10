@@ -25,6 +25,7 @@ internal data class UserPreferencesData(
     val morningSummary: Boolean = false,
     /** Minutes after midnight; `null` (or an invalid value) is the default time. */
     val morningSummaryMinuteOfDay: Int? = null,
+    val rainSoon: Boolean = false,
 )
 
 internal fun UserPreferencesData.chosenUnits() = ChosenUnits(
@@ -53,11 +54,13 @@ internal fun UserPreferencesData.notificationSettings() = NotificationSettings(
         ?.takeIf { it in 0 until MINUTES_PER_DAY }
         ?.let { LocalTime.of(it / MINUTES_PER_HOUR, it % MINUTES_PER_HOUR) }
         ?: NotificationSettings.DEFAULT_MORNING_SUMMARY_TIME,
+    rainSoon = rainSoon,
 )
 
 internal fun UserPreferencesData.withNotificationSettings(settings: NotificationSettings) = copy(
     morningSummary = settings.morningSummary,
     morningSummaryMinuteOfDay = settings.morningSummaryTime.let { it.hour * MINUTES_PER_HOUR + it.minute },
+    rainSoon = settings.rainSoon,
 )
 
 private const val MINUTES_PER_HOUR = 60

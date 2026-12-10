@@ -1,6 +1,7 @@
 package com.lukic.weatherapp.feature.settings
 
 import android.text.format.DateFormat
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -22,21 +23,23 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
 import com.lukic.weatherapp.core.model.settings.NotificationSettings
+import com.lukic.weatherapp.core.model.settings.NotificationType
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 /**
  * The notification switches. Without location access they're disabled with a note; while notifications are
- * blocked and the user wants one ([showBlocked]), a note links to the system settings.
+ * blocked and the user wants one ([showBlocked]), a note links to the system settings. A type the user blocked on
+ * its own shows the same kind of note under its switch while that switch is on.
  */
 @Composable
 internal fun NotificationsSection(
     settings: NotificationSettings,
     access: NotificationAccess,
     showBlocked: Boolean,
-    onMorningSummaryChange: (Boolean) -> Unit,
+    onNotificationChange: (NotificationType, Boolean) -> Unit,
     onTimeClick: () -> Unit,
-    onOpenNotificationSettings: () -> Unit,
+    onOpenNotificationSettings: (NotificationType?) -> Unit,
 ) {
     val enabled = access.locationGranted
     Column {
@@ -44,31 +47,79 @@ internal fun NotificationsSection(
         when {
             !access.locationGranted -> SectionNote(stringResource(R.string.settings_notifications_need_location))
 
-            showBlocked -> Column {
-                SectionNote(stringResource(R.string.settings_notifications_blocked))
-                TextButton(
-                    onClick = onOpenNotificationSettings,
-                    modifier = Modifier.padding(horizontal = WeatherTheme.dimensions.spacing.small),
-                ) {
-                    Text(stringResource(R.string.settings_notifications_open_settings))
-                }
-            }
+            showBlocked -> BlockedNote(
+                text = stringResource(R.string.settings_notifications_blocked),
+                onOpenSettings = { onOpenNotificationSettings(null) },
+            )
         }
-        ListItem(
+        NotificationSwitch(
+            type = NotificationType.MorningSummary,
             checked = settings.morningSummary,
-            onCheckedChange = onMorningSummaryChange,
-            enabled = enabled,
-            supportingContent = { Text(stringResource(R.string.settings_morning_summary_description)) },
-            trailingContent = { Switch(checked = settings.morningSummary, onCheckedChange = null, enabled = enabled) },
-        ) {
-            Text(stringResource(R.string.settings_morning_summary))
-        }
+            access = access,
+            title = R.string.settings_morning_summary,
+            description = R.string.settings_morning_summary_description,
+            onCheckedChange = onNotificationChange,
+            onOpenSettings = onOpenNotificationSettings,
+        )
         ListItem(
             onClick = onTimeClick,
             enabled = enabled && settings.morningSummary,
             supportingContent = { Text(formatTime(settings.morningSummaryTime)) },
         ) {
             Text(stringResource(R.string.settings_morning_summary_time))
+        }
+        NotificationSwitch(
+            type = NotificationType.RainSoon,
+            checked = settings.rainSoon,
+            access = access,
+            title = R.string.settings_rain_soon,
+            description = R.string.settings_rain_soon_description,
+            onCheckedChange = onNotificationChange,
+            onOpenSettings = onOpenNotificationSettings,
+        )
+    }
+}
+
+/** One notification type's switch row, followed by a note while the user blocked that type in the system. */
+@Suppress("LongParameterList") // Row content and its two callbacks.
+@Composable
+private fun NotificationSwitch(
+    type: NotificationType,
+    checked: Boolean,
+    access: NotificationAccess,
+    @StringRes title: Int,
+    @StringRes description: Int,
+    onCheckedChange: (NotificationType, Boolean) -> Unit,
+    onOpenSettings: (NotificationType) -> Unit,
+) {
+    val enabled = access.locationGranted
+    ListItem(
+        checked = checked,
+        onCheckedChange = { onCheckedChange(type, it) },
+        enabled = enabled,
+        supportingContent = { Text(stringResource(description)) },
+        trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
+    ) {
+        Text(stringResource(title))
+    }
+    // While all notifications are blocked, the note under the header covers every type.
+    if (enabled && checked && access.isOnlyBlocked(type)) {
+        BlockedNote(
+            text = stringResource(R.string.settings_notification_type_blocked),
+            onOpenSettings = { onOpenSettings(type) },
+        )
+    }
+}
+
+@Composable
+private fun BlockedNote(text: String, onOpenSettings: () -> Unit) {
+    Column {
+        SectionNote(text)
+        TextButton(
+            onClick = onOpenSettings,
+            modifier = Modifier.padding(horizontal = WeatherTheme.dimensions.spacing.small),
+        ) {
+            Text(stringResource(R.string.settings_notifications_open_settings))
         }
     }
 }
