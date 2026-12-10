@@ -1,6 +1,13 @@
 package com.lukic.weatherapp.feature.search
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -10,6 +17,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
 import com.lukic.weatherapp.core.model.result.NetworkError
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -19,6 +27,12 @@ class SearchScreenTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
+
+    /** Every interaction also runs Google's Accessibility Test Framework over the screen. */
+    @Before
+    fun enableAccessibilityChecks() {
+        composeTestRule.enableAccessibilityChecks()
+    }
 
     private val calls = mutableListOf<String>()
 
@@ -77,6 +91,34 @@ class SearchScreenTest {
         setContent(SearchUiState(results = SearchResults.NoMatches), query = "zzqqxx")
 
         composeTestRule.onNodeWithText("No cities found").assertIsDisplayed()
+    }
+
+    @Test
+    fun resultsThatReplaceEachOther_areAnnouncedPolitely() {
+        val uiState = mutableStateOf(SearchUiState(results = SearchResults.Loading))
+        composeTestRule.setContent {
+            WeatherTheme {
+                SearchScreen(
+                    query = "zzqqxx",
+                    uiState = uiState.value,
+                    onQueryChange = {},
+                    onBack = {},
+                    onCityClick = {},
+                    onRecentCityRemove = {},
+                    onRecentCitiesClear = {},
+                    onRetry = {},
+                )
+            }
+        }
+        val inPoliteLiveRegion = hasAnyAncestor(
+            SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite),
+        )
+
+        uiState.value = SearchUiState(results = SearchResults.NoMatches)
+        composeTestRule.onNode(hasText("No cities found") and inPoliteLiveRegion).assertIsDisplayed()
+
+        uiState.value = SearchUiState(results = SearchResults.Failed(NetworkError.NoInternet))
+        composeTestRule.onNode(hasText("You're offline") and inPoliteLiveRegion).assertIsDisplayed()
     }
 
     @Test

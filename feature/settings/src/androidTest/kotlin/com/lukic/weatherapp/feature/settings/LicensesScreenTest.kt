@@ -1,6 +1,7 @@
 package com.lukic.weatherapp.feature.settings
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -11,6 +12,7 @@ import com.lukic.weatherapp.feature.settings.licenses.LicensesPreviewData
 import com.lukic.weatherapp.feature.settings.licenses.LicensesScreen
 import com.lukic.weatherapp.feature.settings.licenses.LicensesUiState
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,6 +22,12 @@ class LicensesScreenTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
+
+    /** Every interaction also runs Google's Accessibility Test Framework over the screen. */
+    @Before
+    fun enableAccessibilityChecks() {
+        composeTestRule.enableAccessibilityChecks()
+    }
 
     private var backClicks = 0
 

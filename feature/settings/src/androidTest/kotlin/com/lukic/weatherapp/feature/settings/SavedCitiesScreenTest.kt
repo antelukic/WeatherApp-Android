@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -22,6 +23,7 @@ import com.lukic.weatherapp.feature.settings.savedcities.SavedCitiesScreen
 import com.lukic.weatherapp.feature.settings.savedcities.SavedCitiesUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,6 +33,12 @@ class SavedCitiesScreenTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
+
+    /** Every interaction also runs Google's Accessibility Test Framework over the screen. */
+    @Before
+    fun enableAccessibilityChecks() {
+        composeTestRule.enableAccessibilityChecks()
+    }
 
     private val actions = mutableListOf<SavedCitiesAction>()
     private var backClicks = 0

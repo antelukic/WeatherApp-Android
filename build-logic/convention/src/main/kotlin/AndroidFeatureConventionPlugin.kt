@@ -30,6 +30,8 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
 
                 add("testImplementation", project(":core:testing"))
                 add("androidTestImplementation", libs.library("androidx-compose-ui-test-junit4"))
+                // Accessibility Test Framework checks (touch targets, contrast, labels) on every screen test.
+                add("androidTestImplementation", libs.library("androidx-compose-ui-test-junit4-accessibility"))
                 add("debugImplementation", libs.library("androidx-compose-ui-test-manifest"))
             }
         }

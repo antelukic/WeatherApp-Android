@@ -41,8 +41,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -140,39 +142,40 @@ internal fun SearchScreen(
             }
         },
     ) { innerPadding ->
-        val contentModifier = Modifier
-            .padding(innerPadding)
-            .consumeWindowInsets(innerPadding)
-            .imePadding()
-        when (val results = uiState.results) {
-            SearchResults.Idle -> RecentCities(
-                cities = uiState.recentCities,
-                onCityClick = onCityClick,
-                onCityRemove = onRecentCityRemove,
-                onClear = onRecentCitiesClear,
-                modifier = contentModifier,
-            )
+        // The results replace one another as the user types. As a polite live region, screen readers read
+        // out what took their place ("No cities found", "You're offline", the cities) without moving focus.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
+                .imePadding()
+                .semantics { liveRegion = LiveRegionMode.Polite },
+        ) {
+            when (val results = uiState.results) {
+                SearchResults.Idle -> RecentCities(
+                    cities = uiState.recentCities,
+                    onCityClick = onCityClick,
+                    onCityRemove = onRecentCityRemove,
+                    onClear = onRecentCitiesClear,
+                )
 
-            SearchResults.Loading -> SearchLoading(contentModifier)
+                SearchResults.Loading -> SearchLoading()
 
-            is SearchResults.Found -> LazyColumn(modifier = contentModifier.fillMaxSize()) {
-                items(results.cities, key = { it.coordinates.cacheKey }) { city ->
-                    CityItem(city = city, onClick = { onCityClick(city) })
+                is SearchResults.Found -> LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    items(results.cities, key = { it.coordinates.cacheKey }) { city ->
+                        CityItem(city = city, onClick = { onCityClick(city) })
+                    }
                 }
+
+                SearchResults.NoMatches -> MessageState(
+                    icon = WeatherIcons.Search,
+                    title = stringResource(R.string.search_no_results_title),
+                    body = stringResource(R.string.search_no_results_body),
+                )
+
+                is SearchResults.Failed -> SearchFailed(error = results.error, onRetry = onRetry)
             }
-
-            SearchResults.NoMatches -> MessageState(
-                icon = WeatherIcons.Search,
-                title = stringResource(R.string.search_no_results_title),
-                body = stringResource(R.string.search_no_results_body),
-                modifier = contentModifier,
-            )
-
-            is SearchResults.Failed -> SearchFailed(
-                error = results.error,
-                onRetry = onRetry,
-                modifier = contentModifier,
-            )
         }
     }
 }

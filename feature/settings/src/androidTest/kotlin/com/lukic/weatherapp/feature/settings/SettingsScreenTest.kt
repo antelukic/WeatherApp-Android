@@ -11,6 +11,8 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.accessibility.disableAccessibilityChecks
+import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -23,6 +25,7 @@ import com.lukic.weatherapp.core.model.settings.ThemeMode
 import com.lukic.weatherapp.core.model.units.SpeedUnit
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,6 +35,12 @@ class SettingsScreenTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
+
+    /** Every interaction also runs Google's Accessibility Test Framework over the screen. */
+    @Before
+    fun enableAccessibilityChecks() {
+        composeTestRule.enableAccessibilityChecks()
+    }
 
     private val actions = mutableListOf<SettingsAction>()
     private var backClicks = 0
@@ -167,6 +176,9 @@ class SettingsScreenTest {
         // The time reads "7:00" or "7:00 AM" depending on the device's clock format.
         composeTestRule.onNodeWithText("7:00", substring = true).assertExists()
         composeTestRule.onNodeWithText("Time").performScrollTo().performClick()
+        // Material's time picker draws the AM half of its AM/PM switch 42dp tall, short of the 48dp touch target
+        // guideline; the app can't size it, so the dialog is left out of the checks.
+        composeTestRule.disableAccessibilityChecks()
         composeTestRule.onNodeWithText("OK").performClick()
         assertEquals(listOf<SettingsAction>(SettingsAction.SetMorningSummaryTime(LocalTime.of(7, 0))), actions)
     }
