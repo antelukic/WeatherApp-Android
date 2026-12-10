@@ -75,7 +75,7 @@ class HomeScreenScreenshotTest {
             HomeScreen(
                 uiState = uiState,
                 savedCities = savedCities,
-                savedCityPage = { _, _ -> },
+                savedCityPage = { _, _, _ -> },
                 onRequestPermission = {},
                 onOpenAppSettings = {},
                 onOpenLocationSettings = {},

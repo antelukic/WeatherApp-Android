@@ -2,6 +2,8 @@
 <resources>
     <string name="home_search">Search for a city</string>
     <string name="home_settings">Settings</string>
+    <!-- Screen reader text for the arrow after the place name on the current location's page. -->
+    <string name="home_current_location">Your current location</string>
     <!-- Screen reader text for the page dots, e.g. "Location 2 of 4". -->
     <string name="home_page_indicator">Location %1$d of %2$d</string>
 

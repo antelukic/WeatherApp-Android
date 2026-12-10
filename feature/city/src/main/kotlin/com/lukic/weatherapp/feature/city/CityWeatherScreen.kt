@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -57,14 +58,20 @@ internal fun CityWeatherRoute(
 }
 
 /**
- * [city]'s weather as a page of another screen (e.g. home's saved city pages): no top bar, the save button
- * sits in the header. [contentPadding] is the space the host screen's own bars take.
+ * [city]'s weather as a page of another screen (e.g. home's saved city pages): no top bar and no place name
+ * (the host shows it), the save button sits in the header. [contentPadding] is the space the host screen's own
+ * bars take; [headerScroll] lets the host's collapsing bar follow the weather's scrolling.
  *
  * The page's ViewModel lives in [LocalViewModelStoreOwner]; a host showing several pages should give each
  * city its own owner and clear it once the city is gone (see `rememberViewModelStoreOwner`).
  */
 @Composable
-fun CityWeatherPage(city: City, contentPadding: PaddingValues, modifier: Modifier = Modifier) {
+fun CityWeatherPage(
+    city: City,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    headerScroll: NestedScrollConnection? = null,
+) {
     // Keyed by city too, so pages that share an owner still get a ViewModel each.
     val viewModel = cityWeatherViewModel(city, key = "city_weather_${city.coordinates.cacheKey}")
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -80,6 +87,8 @@ fun CityWeatherPage(city: City, contentPadding: PaddingValues, modifier: Modifie
             onRefreshErrorDismiss = { viewModel.onAction(CityWeatherAction.DismissRefreshError) },
             snackbarHostState = snackbarHostState,
             contentPadding = contentPadding,
+            showLocationName = false,
+            nestedScrollConnection = headerScroll,
             headerAction = saveState?.let { state ->
                 {
                     SaveCityButton(state = state, onClick = { viewModel.onAction(CityWeatherAction.ToggleSaved) })
@@ -148,6 +157,8 @@ private fun CityWeatherContent(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     headerAction: (@Composable () -> Unit)? = null,
+    showLocationName: Boolean = true,
+    nestedScrollConnection: NestedScrollConnection? = null,
 ) {
     val refreshError = (uiState as? CityWeatherUiState.Success)?.refreshError
     val refreshErrorText = refreshError?.let { refreshFailedMessage(it) }
@@ -179,6 +190,8 @@ private fun CityWeatherContent(
             locationName = city.name,
             isCurrentLocation = false,
             headerAction = headerAction,
+            showLocationName = showLocationName,
+            nestedScrollConnection = nestedScrollConnection,
         )
     }
 }

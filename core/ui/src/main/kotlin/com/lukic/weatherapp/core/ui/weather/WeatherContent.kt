@@ -15,6 +15,8 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
@@ -27,7 +29,9 @@ import com.lukic.weatherapp.core.ui.R
  * A location's weather as a pull-to-refresh list: header, current conditions, forecast (when one is
  * available) and detail tiles. Shared by every screen that shows weather. [locationName] overrides the
  * provider's place name; [isCurrentLocation] marks the device's own location in the header; [headerAction]
- * (e.g. a save button) sits at the end of the header.
+ * (e.g. a save button) sits at the end of the header. Hosts that show the place's name themselves turn off
+ * [showLocationName]. [nestedScrollConnection] sees the list's scrolling before pull-to-refresh does, so a
+ * collapsing bar above expands before a refresh starts.
  */
 @OptIn(ExperimentalMaterial3Api::class) // PullToRefreshBox
 @Composable
@@ -42,6 +46,8 @@ fun WeatherContent(
     locationName: String = weather.locationName,
     isCurrentLocation: Boolean = true,
     headerAction: (@Composable () -> Unit)? = null,
+    showLocationName: Boolean = true,
+    nestedScrollConnection: NestedScrollConnection? = null,
 ) {
     val details = weatherDetails(weather, units)
     val dimensions = WeatherTheme.dimensions
@@ -54,6 +60,7 @@ fun WeatherContent(
             columns = GridCells.Adaptive(minSize = DETAIL_TILE_MIN_WIDTH.dp),
             // Keep line lengths and the hero card readable on large screens.
             modifier = Modifier
+                .then(if (nestedScrollConnection != null) Modifier.nestedScroll(nestedScrollConnection) else Modifier)
                 .fillMaxHeight()
                 .widthIn(max = dimensions.maxContentWidth)
                 .align(Alignment.TopCenter),
@@ -71,6 +78,7 @@ fun WeatherContent(
                     weather = weather,
                     locationName = locationName,
                     isCurrentLocation = isCurrentLocation,
+                    showName = showLocationName,
                     action = headerAction,
                 )
             }

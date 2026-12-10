@@ -1,11 +1,13 @@
 package com.lukic.weatherapp.feature.home
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -21,6 +23,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
 import com.lukic.weatherapp.core.model.location.City
@@ -46,7 +49,7 @@ class HomeScreenTest {
                 HomeScreen(
                     uiState = uiState,
                     savedCities = savedCities,
-                    savedCityPage = { city, _ -> Text("Saved page: ${city.name}") },
+                    savedCityPage = { city, padding, _ -> Text("Saved page: ${city.name}", Modifier.padding(padding)) },
                     onRequestPermission = { calls += "requestPermission" },
                     onOpenAppSettings = { calls += "openAppSettings" },
                     onOpenLocationSettings = { calls += "openLocationSettings" },
@@ -65,7 +68,7 @@ class HomeScreenTest {
         setContent(HomePreviewData.success, savedCities = HomePreviewData.savedCities)
         composeTestRule.onNodeWithContentDescription("Location 1 of 3").assertIsDisplayed()
 
-        composeTestRule.onNodeWithText("Split, Croatia").performTouchInput { swipeLeft() }
+        swipeToNextPage()
 
         composeTestRule.onNodeWithText("Saved page: Vienna").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Location 2 of 3").assertIsDisplayed()
@@ -79,7 +82,7 @@ class HomeScreenTest {
                 HomeScreen(
                     uiState = HomePreviewData.success,
                     savedCities = savedCities,
-                    savedCityPage = { city, _ -> Text("Saved page: ${city.name}") },
+                    savedCityPage = { city, padding, _ -> Text("Saved page: ${city.name}", Modifier.padding(padding)) },
                     onRequestPermission = {},
                     onOpenAppSettings = {},
                     onOpenLocationSettings = {},
@@ -91,7 +94,7 @@ class HomeScreenTest {
                 )
             }
         }
-        composeTestRule.onNodeWithText("Split, Croatia").performTouchInput { swipeLeft() }
+        swipeToNextPage()
         composeTestRule.onNodeWithText("Saved page: Vienna").performTouchInput { swipeLeft() }
         composeTestRule.onNodeWithText("Saved page: Zagreb").assertIsDisplayed()
 
@@ -115,7 +118,7 @@ class HomeScreenTest {
                 HomeScreen(
                     uiState = HomePreviewData.success,
                     savedCities = savedCities.value,
-                    savedCityPage = { city, _ -> Text("Saved page: ${city.name}") },
+                    savedCityPage = { city, padding, _ -> Text("Saved page: ${city.name}", Modifier.padding(padding)) },
                     onRequestPermission = {},
                     onOpenAppSettings = {},
                     onOpenLocationSettings = {},
@@ -127,7 +130,7 @@ class HomeScreenTest {
                 )
             }
         }
-        composeTestRule.onNodeWithText("Split, Croatia").performTouchInput { swipeLeft() }
+        swipeToNextPage()
         composeTestRule.onNodeWithText("Saved page: Vienna").assertIsDisplayed()
 
         restored = true
@@ -137,6 +140,44 @@ class HomeScreenTest {
 
         composeTestRule.onNodeWithText("Saved page: Vienna").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Location 2 of 3").assertIsDisplayed()
+    }
+
+    @Test
+    fun header_showsThePlaceOfTheShownPage() {
+        setContent(HomePreviewData.success, savedCities = HomePreviewData.savedCities)
+        composeTestRule.onNodeWithText("Split, Croatia").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Your current location").assertIsDisplayed()
+
+        swipeToNextPage()
+
+        composeTestRule.onNodeWithText("Vienna, Austria").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Your current location").assertDoesNotExist()
+    }
+
+    @Test
+    fun header_beforeTheWeatherIsKnown_showsAGenericTitle() {
+        setContent(HomeUiState.Loading)
+
+        composeTestRule.onNodeWithText("Current location").assertIsDisplayed()
+    }
+
+    @Test
+    fun collapsedHeader_offersSearchAndSettingsButtons() {
+        setContent(HomePreviewData.success)
+        // Expanded, search is the bar (its text), not a button.
+        composeTestRule.onNodeWithContentDescription("Search for a city").assertDoesNotExist()
+
+        composeTestRule.onNodeWithContentDescription("21°C, Partly cloudy").performTouchInput { swipeUp() }
+        composeTestRule.onNodeWithContentDescription("Search for a city").performClick()
+        composeTestRule.onNodeWithContentDescription("Settings").performClick()
+
+        assertEquals(listOf("search", "settings"), calls)
+        composeTestRule.onNodeWithText("Search for a city").assertDoesNotExist()
+    }
+
+    /** Swipes the pager from the current location's page (its weather card) to the next one. */
+    private fun swipeToNextPage() {
+        composeTestRule.onNodeWithContentDescription("21°C, Partly cloudy").performTouchInput { swipeLeft() }
     }
 
     @Test

@@ -21,7 +21,7 @@ import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
 /**
  * Looks like a collapsed Material 3 search bar and opens search when tapped. For screens where the search
  * itself happens on a separate screen. [trailingContent] (e.g. an icon button) sits at the end of the bar and
- * handles its own clicks.
+ * handles its own clicks. A disabled bar ignores taps (e.g. while hidden by a collapsing header).
  */
 @OptIn(ExperimentalMaterial3Api::class) // SearchBarDefaults
 @Composable
@@ -29,11 +29,13 @@ fun SearchBarButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
     val dimensions = WeatherTheme.dimensions
     Surface(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
             .height(SearchBarDefaults.InputFieldHeight),

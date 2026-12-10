@@ -12,18 +12,15 @@ import android.util.Log
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -33,10 +30,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -49,16 +45,14 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import com.lukic.weatherapp.core.designsystem.component.MessageState
 import com.lukic.weatherapp.core.designsystem.component.MessageStateButton
-import com.lukic.weatherapp.core.designsystem.component.PagerIndicator
-import com.lukic.weatherapp.core.designsystem.component.SearchBarButton
 import com.lukic.weatherapp.core.designsystem.icon.WeatherIcons
-import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
 import com.lukic.weatherapp.core.model.location.City
 import com.lukic.weatherapp.core.model.result.LocationError
 import com.lukic.weatherapp.core.ui.R as CoreUiR
 import com.lukic.weatherapp.core.ui.weather.WeatherContent
 import com.lukic.weatherapp.core.ui.weather.WeatherLoadFailed
 import com.lukic.weatherapp.core.ui.weather.WeatherLoading
+import com.lukic.weatherapp.core.ui.weather.placeLabel
 import com.lukic.weatherapp.core.ui.weather.refreshFailedMessage
 import com.lukic.weatherapp.feature.city.CityWeatherPage
 
@@ -97,10 +91,10 @@ internal fun HomeRoute(
     HomeScreen(
         uiState = uiState,
         savedCities = savedCities,
-        savedCityPage = { city, contentPadding ->
+        savedCityPage = { city, contentPadding, headerScroll ->
             val owner = rememberViewModelStoreOwner(key = city.coordinates.cacheKey, provider = savedCityViewModels)
             CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
-                CityWeatherPage(city = city, contentPadding = contentPadding)
+                CityWeatherPage(city = city, contentPadding = contentPadding, headerScroll = headerScroll)
             }
         },
         onRequestPermission = { permissionLauncher.launch(LOCATION_PERMISSION) },
@@ -117,13 +111,19 @@ internal fun HomeRoute(
 
 /**
  * The current location's weather, followed by one page per saved city ([savedCityPage]); swiped horizontally.
- * Until [savedCities] are read (`null`), only the current location is shown.
+ * Until [savedCities] are read (`null`), only the current location is shown. A page's weather list collapses the
+ * header as it scrolls up through the `headerScroll` connection it is given.
  */
+@OptIn(ExperimentalMaterial3Api::class) // TopAppBarDefaults
 @Composable
 internal fun HomeScreen(
     uiState: HomeUiState,
     savedCities: List<City>?,
-    savedCityPage: @Composable (city: City, contentPadding: PaddingValues) -> Unit,
+    savedCityPage: @Composable (
+        city: City,
+        contentPadding: PaddingValues,
+        headerScroll: NestedScrollConnection,
+    ) -> Unit,
     onRequestPermission: () -> Unit,
     onOpenAppSettings: () -> Unit,
     onOpenLocationSettings: () -> Unit,
@@ -147,41 +147,27 @@ internal fun HomeScreen(
         }
     }
 
+    // Settles fully expanded or collapsed after every scroll and fling.
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val currentPage = pagerState?.currentPage ?: 0
     Scaffold(
         modifier = modifier,
         // Search is available in every state, also before location access is granted.
         topBar = {
-            Column(
-                modifier = Modifier
-                    .statusBarsPadding()
-                    .padding(horizontal = WeatherTheme.dimensions.spacing.large)
-                    // The gap below keeps the page dots clear of content scrolled up to the top bar's edge.
-                    .padding(vertical = WeatherTheme.dimensions.spacing.small),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(WeatherTheme.dimensions.spacing.medium),
-            ) {
-                SearchBarButton(
-                    text = stringResource(R.string.home_search),
-                    onClick = onSearchClick,
-                    trailingContent = {
-                        IconButton(onClick = onSettingsClick) {
-                            Icon(
-                                painter = painterResource(WeatherIcons.Settings),
-                                contentDescription = stringResource(R.string.home_settings),
-                            )
-                        }
-                    },
-                )
-                val pageCount = pagerState?.pageCount ?: 0
-                if (pagerState != null && pageCount > 1) {
-                    val currentPage = pagerState.currentPage
-                    PagerIndicator(
-                        pageCount = pageCount,
-                        currentPage = currentPage,
-                        contentDescription = stringResource(R.string.home_page_indicator, currentPage + 1, pageCount),
-                    )
-                }
-            }
+            val city = savedCities?.getOrNull(currentPage - 1)
+            HomeHeader(
+                title = if (city != null) {
+                    placeLabel(city.name, city.countryCode)
+                } else {
+                    currentLocationTitle(uiState)
+                },
+                isCurrentLocation = city == null,
+                pageCount = pagerState?.pageCount ?: 1,
+                currentPage = currentPage,
+                scrollBehavior = scrollBehavior,
+                onSearchClick = onSearchClick,
+                onSettingsClick = onSettingsClick,
+            )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
@@ -189,6 +175,7 @@ internal fun HomeScreen(
             CurrentLocationPage(
                 uiState = uiState,
                 contentPadding = innerPadding,
+                headerScroll = scrollBehavior.nestedScrollConnection,
                 onRequestPermission = onRequestPermission,
                 onOpenAppSettings = onOpenAppSettings,
                 onOpenLocationSettings = onOpenLocationSettings,
@@ -214,7 +201,9 @@ internal fun HomeScreen(
                 if (page == 0) {
                     currentLocationPage()
                 } else {
-                    savedCities.getOrNull(page - 1)?.let { city -> savedCityPage(city, innerPadding) }
+                    savedCities.getOrNull(page - 1)?.let { city ->
+                        savedCityPage(city, innerPadding, scrollBehavior.nestedScrollConnection)
+                    }
                 }
             }
         }
@@ -249,6 +238,7 @@ private fun rememberSavedCityViewModels(savedCities: List<City>?): ViewModelStor
 private fun CurrentLocationPage(
     uiState: HomeUiState,
     contentPadding: PaddingValues,
+    headerScroll: NestedScrollConnection,
     onRequestPermission: () -> Unit,
     onOpenAppSettings: () -> Unit,
     onOpenLocationSettings: () -> Unit,
@@ -288,7 +278,21 @@ private fun CurrentLocationPage(
             onRefresh = onRefresh,
             contentPadding = contentPadding,
             modifier = modifier,
+            // The header shows the place's name.
+            showLocationName = false,
+            nestedScrollConnection = headerScroll,
         )
+    }
+}
+
+/** The current location's name once its weather is known, a generic label before. */
+@Composable
+private fun currentLocationTitle(uiState: HomeUiState): String {
+    val weather = (uiState as? HomeUiState.Success)?.weather
+    return if (weather != null) {
+        placeLabel(weather.locationName, weather.countryCode)
+    } else {
+        stringResource(CoreUiR.string.weather_place_unknown)
     }
 }
 

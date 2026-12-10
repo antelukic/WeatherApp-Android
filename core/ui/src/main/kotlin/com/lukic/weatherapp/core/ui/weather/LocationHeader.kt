@@ -18,7 +18,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
 import com.lukic.weatherapp.core.designsystem.icon.WeatherIcons
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
 import com.lukic.weatherapp.core.model.weather.CurrentWeather
@@ -29,8 +29,9 @@ import java.util.TimeZone
 
 /**
  * Place name and the local time of the last update. [locationName] replaces the provider's name (e.g. the
- * name the user searched for); the arrow marks the device's own location; [action] (e.g. a save button)
- * sits at the end of the header.
+ * name the user searched for); the arrow after it marks the device's own location; [action] (e.g. a save
+ * button) sits at the end of the header. Without [showName], only the update time is shown (the screen
+ * shows the name elsewhere).
  */
 @Composable
 internal fun LocationHeader(
@@ -38,6 +39,7 @@ internal fun LocationHeader(
     modifier: Modifier = Modifier,
     locationName: String = weather.locationName,
     isCurrentLocation: Boolean = true,
+    showName: Boolean = true,
     action: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current
@@ -55,32 +57,33 @@ internal fun LocationHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
-            ) {
-                if (isCurrentLocation) {
-                    Icon(
-                        painter = painterResource(WeatherIcons.Location),
-                        contentDescription = null,
-                        modifier = Modifier.size(dimensions.iconSize.medium),
-                        tint = MaterialTheme.colorScheme.primary,
+            if (showName) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
+                ) {
+                    Text(
+                        text = place,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .semantics { heading() },
                     )
+                    if (isCurrentLocation) {
+                        Icon(
+                            painter = painterResource(WeatherIcons.Location),
+                            contentDescription = null,
+                            modifier = Modifier.size(dimensions.iconSize.medium),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                 }
-                Text(
-                    text = place,
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.semantics { heading() },
-                )
             }
             Text(
                 text = stringResource(R.string.weather_updated_at, updatedAt),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                // Aligns with the place name: after the arrow and its gap, when there is one.
-                modifier = Modifier.padding(
-                    start = if (isCurrentLocation) dimensions.iconSize.medium + dimensions.spacing.small else 0.dp,
-                ),
             )
         }
         action?.invoke()
@@ -92,7 +95,7 @@ internal fun LocationHeader(
  * (e.g. at sea) and may omit the country; with neither, a generic label keeps the heading meaningful.
  */
 @Composable
-private fun placeLabel(locationName: String, countryCode: String?): String {
+fun placeLabel(locationName: String, countryCode: String?): String {
     val name = locationName.takeIf(String::isNotBlank)
     val country = countryCode?.let(::countryDisplayName)
     return when {

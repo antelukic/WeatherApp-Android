@@ -25,8 +25,8 @@ internal fun WeatherDetailTile(detail: WeatherDetail, modifier: Modifier = Modif
         modifier = modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) {},
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(
             modifier = Modifier.padding(dimensions.spacing.large),

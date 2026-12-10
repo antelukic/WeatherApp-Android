@@ -13,7 +13,7 @@ private fun HomeScreenPreview(uiState: HomeUiState, savedCities: List<City> = em
         HomeScreen(
             uiState = uiState,
             savedCities = savedCities,
-            savedCityPage = { _, _ -> },
+            savedCityPage = { _, _, _ -> },
             onRequestPermission = {},
             onOpenAppSettings = {},
             onOpenLocationSettings = {},

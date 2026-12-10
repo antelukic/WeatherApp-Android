@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
 
 /** Heading above a section of the home screen. */
@@ -15,7 +16,8 @@ internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     val dimensions = WeatherTheme.dimensions
     Text(
         text = text,
-        style = MaterialTheme.typography.titleMedium,
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Bold,
         modifier = modifier
             .padding(top = dimensions.spacing.medium, start = dimensions.spacing.extraSmall)
             .semantics { heading() },
