@@ -2,4 +2,13 @@
 <resources>
 
     <style name="Theme.WeatherApp" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Shown while the app starts: the app icon on the app's background, the same on every Android version. -->
+    <style name="Theme.WeatherApp.Starting" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <!-- The launcher icon's artwork in its circle, sized the same on Android 8-11 and 12+. -->
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
+        <item name="postSplashScreenTheme">@style/Theme.WeatherApp</item>
+    </style>
 </resources>

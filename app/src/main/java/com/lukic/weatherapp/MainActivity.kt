@@ -14,6 +14,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.core.content.getSystemService
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -30,11 +31,15 @@ class MainActivity : ComponentActivity() {
     private val viewModel: MainActivityViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        // Stays until the chosen theme is read (a quick local read), so the app doesn't open in the phone's theme
+        // and then switch.
+        splashScreen.setKeepOnScreenCondition { viewModel.themeMode.value == null }
         handThemeToSystem()
         setContent {
             val themeMode by viewModel.themeMode.collectAsState()
-            // Until the stored theme is read, follow the phone (on Android 12+ it already has the app's theme).
+            // The splash screen covers the app until the stored theme is read; follow the phone until then.
             val darkTheme = (themeMode ?: ThemeMode.System).isDark(systemIsDark = isSystemInDarkTheme())
             SideEffect(darkTheme) {
                 // Edge to edge, with status and navigation bar icons following the app's theme, also when it
