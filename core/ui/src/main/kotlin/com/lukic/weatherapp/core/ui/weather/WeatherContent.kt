@@ -66,7 +66,7 @@ fun WeatherContent(
             horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.medium),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacing.medium),
         ) {
-            item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
+            item(key = "header", contentType = ContentType.HEADER, span = { GridItemSpan(maxLineSpan) }) {
                 LocationHeader(
                     weather = weather,
                     locationName = locationName,
@@ -74,15 +74,15 @@ fun WeatherContent(
                     action = headerAction,
                 )
             }
-            item(key = "current", span = { GridItemSpan(maxLineSpan) }) {
+            item(key = "current", contentType = ContentType.CURRENT, span = { GridItemSpan(maxLineSpan) }) {
                 CurrentConditionsCard(weather = weather, units = units)
             }
             forecast?.let { forecast ->
                 if (forecast.hourly.isNotEmpty()) {
-                    item(key = "hourly_title", span = { GridItemSpan(maxLineSpan) }) {
+                    item(key = "hourly_title", contentType = ContentType.TITLE, span = { GridItemSpan(maxLineSpan) }) {
                         SectionTitle(text = stringResource(R.string.weather_forecast_hourly_title))
                     }
-                    item(key = "hourly", span = { GridItemSpan(maxLineSpan) }) {
+                    item(key = "hourly", contentType = ContentType.HOURLY, span = { GridItemSpan(maxLineSpan) }) {
                         HourlyForecastCard(
                             hourly = forecast.hourly,
                             utcOffset = forecast.utcOffset,
@@ -91,23 +91,26 @@ fun WeatherContent(
                     }
                 }
                 if (forecast.daily.isNotEmpty()) {
-                    item(key = "daily_title", span = { GridItemSpan(maxLineSpan) }) {
+                    item(key = "daily_title", contentType = ContentType.TITLE, span = { GridItemSpan(maxLineSpan) }) {
                         SectionTitle(text = stringResource(R.string.weather_forecast_daily_title))
                     }
-                    item(key = "daily", span = { GridItemSpan(maxLineSpan) }) {
+                    item(key = "daily", contentType = ContentType.DAILY, span = { GridItemSpan(maxLineSpan) }) {
                         DailyForecastCard(daily = forecast.daily, units = units)
                     }
                 }
             }
-            item(key = "details_title", span = { GridItemSpan(maxLineSpan) }) {
+            item(key = "details_title", contentType = ContentType.TITLE, span = { GridItemSpan(maxLineSpan) }) {
                 SectionTitle(text = stringResource(R.string.weather_details_title))
             }
-            items(details, key = WeatherDetail::key) { detail ->
+            items(details, key = WeatherDetail::key, contentType = { ContentType.DETAIL }) { detail ->
                 WeatherDetailTile(detail = detail)
             }
         }
     }
 }
+
+/** Item kinds of the weather list, so scrolling reuses an item's composition for another of the same kind. */
+private enum class ContentType { HEADER, CURRENT, TITLE, HOURLY, DAILY, DETAIL }
 
 /** Narrowest a detail tile may get before the grid drops a column. */
 private const val DETAIL_TILE_MIN_WIDTH = 160

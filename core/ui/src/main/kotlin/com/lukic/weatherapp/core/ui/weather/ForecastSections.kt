@@ -61,7 +61,7 @@ internal fun HourlyForecastCard(
             // Centered when every hour fits (large screens); scrolls otherwise.
             horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.medium, Alignment.CenterHorizontally),
         ) {
-            items(hourly, key = { it.time.epochSecond }) { hour ->
+            items(hourly, key = { it.time.epochSecond }, contentType = { HOURLY_CONTENT_TYPE }) { hour ->
                 HourlyForecastItem(hour = hour, time = hourFormatter.format(hour.time), units = units)
             }
         }
@@ -222,3 +222,6 @@ private fun currentLocale(): Locale = LocalConfiguration.current.locales[0]
 
 /** Width of one hour in the hourly strip; fits the widest content, such as "12 AM" or a 100% rain chance. */
 private const val HOURLY_ITEM_WIDTH = 64
+
+/** The one item kind of the hourly row. */
+private const val HOURLY_CONTENT_TYPE = "hour"

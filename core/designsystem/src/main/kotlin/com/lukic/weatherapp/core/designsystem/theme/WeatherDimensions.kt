@@ -15,8 +15,6 @@ data class WeatherDimensions(
     val iconSize: IconSize = IconSize(),
     /** Expressive shape behind the icon of a full-screen message state. */
     val messageBadgeSize: Dp = 120.dp,
-    /** Expressive shape behind the condition icon of the current conditions card. */
-    val conditionBadgeSize: Dp = 112.dp,
     /** Widest a full-screen message may get, to keep lines readable on large screens. */
     val maxMessageWidth: Dp = 480.dp,
     /** Widest the main content may get on large screens. */
