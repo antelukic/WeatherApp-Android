@@ -1,5 +1,9 @@
 package com.lukic.weatherapp.feature.settings
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,10 +34,12 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -42,6 +48,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lukic.weatherapp.core.designsystem.icon.WeatherIcons
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
@@ -62,11 +70,40 @@ internal fun SettingsRoute(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var notificationAccess by remember { mutableStateOf(context.notificationAccess()) }
+    // Re-check on every resume: the user may have changed a permission in the system settings.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { notificationAccess = context.notificationAccess() }
+    // The user just refused notifications; reset once they're allowed.
+    var notificationsDenied by rememberSaveable { mutableStateOf(false) }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        notificationAccess = context.notificationAccess()
+        if (granted) viewModel.onAction(SettingsAction.SetMorningSummary(true)) else notificationsDenied = true
+    }
+    val anyNotificationOn = (uiState as? SettingsUiState.Success)?.notifications?.morningSummary == true
+
     SettingsScreen(
         uiState = uiState,
+        notificationAccess = notificationAccess,
+        // Shown once the user wants a notification that the system blocks, until it's allowed.
+        showNotificationsBlocked =
+            !notificationAccess.notificationsEnabled && (notificationsDenied || anyNotificationOn),
         onBack = onBack,
         onSavedCitiesClick = onSavedCitiesClick,
         onLicensesClick = onLicensesClick,
+        onMorningSummaryChange = { enabled ->
+            when {
+                !enabled || notificationAccess.notificationsEnabled ->
+                    viewModel.onAction(SettingsAction.SetMorningSummary(enabled))
+
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
+                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+
+                // Before Android 13 there's no permission to ask for: the user blocked them in the system settings.
+                else -> notificationsDenied = true
+            }
+        },
+        onOpenNotificationSettings = { context.startActivityIfPossible(context.appNotificationSettingsIntent()) },
         onAction = viewModel::onAction,
         modifier = modifier,
     )
@@ -76,9 +113,13 @@ internal fun SettingsRoute(
 @Composable
 internal fun SettingsScreen(
     uiState: SettingsUiState,
+    notificationAccess: NotificationAccess,
+    showNotificationsBlocked: Boolean,
     onBack: () -> Unit,
     onSavedCitiesClick: () -> Unit,
     onLicensesClick: () -> Unit,
+    onMorningSummaryChange: (Boolean) -> Unit,
+    onOpenNotificationSettings: () -> Unit,
     onAction: (SettingsAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -102,8 +143,12 @@ internal fun SettingsScreen(
         if (uiState is SettingsUiState.Success) {
             SettingsContent(
                 uiState = uiState,
+                notificationAccess = notificationAccess,
+                showNotificationsBlocked = showNotificationsBlocked,
                 onSavedCitiesClick = onSavedCitiesClick,
                 onLicensesClick = onLicensesClick,
+                onMorningSummaryChange = onMorningSummaryChange,
+                onOpenNotificationSettings = onOpenNotificationSettings,
                 onAction = onAction,
                 contentPadding = innerPadding,
             )
@@ -180,8 +225,12 @@ private fun UnitSettings.asSettingList(): List<ChoiceSetting<*>> = listOf(
 @Composable
 private fun SettingsContent(
     uiState: SettingsUiState.Success,
+    notificationAccess: NotificationAccess,
+    showNotificationsBlocked: Boolean,
     onSavedCitiesClick: () -> Unit,
     onLicensesClick: () -> Unit,
+    onMorningSummaryChange: (Boolean) -> Unit,
+    onOpenNotificationSettings: () -> Unit,
     onAction: (SettingsAction) -> Unit,
     contentPadding: PaddingValues,
 ) {
@@ -189,6 +238,7 @@ private fun SettingsContent(
     val units = uiState.units.asSettingList()
     // The title of the setting whose dialog is open; a string resource id survives configuration changes.
     var openDialog by rememberSaveable { mutableStateOf<Int?>(null) }
+    var timeDialogOpen by rememberSaveable { mutableStateOf(false) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -200,6 +250,14 @@ private fun SettingsContent(
     ) {
         SectionHeader(stringResource(R.string.settings_locations))
         SavedCitiesRow(count = uiState.savedCityCount, max = uiState.maxSavedCities, onClick = onSavedCitiesClick)
+        NotificationsSection(
+            settings = uiState.notifications,
+            access = notificationAccess,
+            showBlocked = showNotificationsBlocked,
+            onMorningSummaryChange = onMorningSummaryChange,
+            onTimeClick = { timeDialogOpen = true },
+            onOpenNotificationSettings = onOpenNotificationSettings,
+        )
         SettingsSection(title = R.string.settings_appearance, settings = appearance, onClick = { openDialog = it })
         SettingsSection(title = R.string.settings_units, settings = units, onClick = { openDialog = it })
         AboutSection(appVersion = uiState.appVersion, onLicensesClick = onLicensesClick)
@@ -207,6 +265,16 @@ private fun SettingsContent(
 
     (appearance + units).firstOrNull { it.title == openDialog }?.let { setting ->
         ChoiceDialog(setting = setting, onAction = onAction, onDismiss = { openDialog = null })
+    }
+    if (timeDialogOpen) {
+        MorningSummaryTimeDialog(
+            time = uiState.notifications.morningSummaryTime,
+            onConfirm = { time ->
+                onAction(SettingsAction.SetMorningSummaryTime(time))
+                timeDialogOpen = false
+            },
+            onDismiss = { timeDialogOpen = false },
+        )
     }
 }
 
@@ -273,7 +341,7 @@ private fun <T> SettingRow(setting: ChoiceSetting<T>, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SectionHeader(text: String) {
+internal fun SectionHeader(text: String) {
     val spacing = WeatherTheme.dimensions.spacing
     Text(
         text = text,

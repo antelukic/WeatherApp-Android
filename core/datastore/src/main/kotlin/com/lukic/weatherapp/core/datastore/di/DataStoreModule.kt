@@ -5,6 +5,10 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStoreFile
+import com.lukic.weatherapp.core.datastore.LastLocationData
+import com.lukic.weatherapp.core.datastore.LastLocationDataSource
+import com.lukic.weatherapp.core.datastore.LastLocationDataSourceImpl
+import com.lukic.weatherapp.core.datastore.LastLocationSerializer
 import com.lukic.weatherapp.core.datastore.SavedCitiesData
 import com.lukic.weatherapp.core.datastore.SavedCitiesDataSource
 import com.lukic.weatherapp.core.datastore.SavedCitiesDataSourceImpl
@@ -33,7 +37,7 @@ internal object DataStoreModule {
             // A damaged file loses the saved cities rather than crashing the app on every start.
             corruptionHandler = ReplaceFileCorruptionHandler { SavedCitiesSerializer.defaultValue },
             // Under files/datastore/, which Auto Backup and device transfer include (only weather.db is excluded).
-            produceFile = { context.dataStoreFile("saved_cities.json") },
+            produceFile = { context.dataStoreFile(SAVED_CITIES_FILE) },
         )
 
     @Provides
@@ -44,7 +48,18 @@ internal object DataStoreModule {
             // A damaged file resets the settings to the device's rather than crashing the app on every start.
             corruptionHandler = ReplaceFileCorruptionHandler { UserPreferencesSerializer.defaultValue },
             // Under files/datastore/, which Auto Backup and device transfer include.
-            produceFile = { context.dataStoreFile("user_preferences.json") },
+            produceFile = { context.dataStoreFile(USER_PREFERENCES_FILE) },
+        )
+
+    @Provides
+    @Singleton
+    fun provideLastLocationDataStore(@ApplicationContext context: Context): DataStore<LastLocationData> =
+        DataStoreFactory.create(
+            serializer = LastLocationSerializer,
+            // A damaged file forgets the position; it's saved again the next time the app gets one.
+            corruptionHandler = ReplaceFileCorruptionHandler { LastLocationSerializer.defaultValue },
+            // LAST_LOCATION_FILE is excluded from Auto Backup and device transfer in :app's backup rules.
+            produceFile = { context.dataStoreFile(LAST_LOCATION_FILE) },
         )
 }
 
@@ -56,4 +71,16 @@ internal interface DataStoreBindsModule {
 
     @Binds
     fun bindUserPreferencesDataSource(impl: UserPreferencesDataSourceImpl): UserPreferencesDataSource
+
+    @Binds
+    fun bindLastLocationDataSource(impl: LastLocationDataSourceImpl): LastLocationDataSource
 }
+
+// File names under files/datastore/. Changing one loses what's stored in it.
+
+private const val SAVED_CITIES_FILE = "saved_cities.json"
+
+private const val USER_PREFERENCES_FILE = "user_preferences.json"
+
+/** Location data, so it stays on the device: `files/datastore/last_location.json`. */
+private const val LAST_LOCATION_FILE = "last_location.json"

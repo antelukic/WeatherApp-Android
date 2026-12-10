@@ -53,13 +53,14 @@ where the local database is the single source of truth.
 | `:feature:home` | Weather for the device location, with saved cities as swipeable pages |
 | `:feature:search` | City search with recent cities |
 | `:feature:city` | A city's weather, and saving it |
-| `:feature:settings` | Settings: saved cities, theme, units, about and open-source licenses |
+| `:feature:settings` | Settings: saved cities, notifications, theme, units, about and open-source licenses |
 | `:core:designsystem` | Theme (Material 3 Expressive, brand colors, Roboto Flex), icons, shared components |
 | `:core:ui` | Compose helpers shared by features: unit formatting, condition icons and labels |
 | `:core:domain` | Repository interfaces and use cases (pure Kotlin) |
 | `:core:model` | Domain models, units and typed results (pure Kotlin) |
 | `:core:data` | Repository implementations: offline-first weather, device location, chosen and locale-based units |
 | `:core:network` | Ktor client for OpenWeatherMap and currentuvindex.com |
+| `:core:notifications` | Weather notifications: channels, WorkManager workers and their scheduling |
 | `:core:database` | Room cache of downloaded weather |
 | `:core:datastore` | Saved cities and settings, stored as JSON and included in backups |
 | `:core:testing` | Helpers shared by the unit tests |

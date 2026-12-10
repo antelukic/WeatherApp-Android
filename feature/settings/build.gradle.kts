@@ -10,6 +10,7 @@ android {
 
 dependencies {
     implementation(libs.aboutlibraries.core)
+    implementation(libs.androidx.activity.compose)
 
     screenshotTestImplementation(libs.androidx.compose.ui.tooling)
     screenshotTestImplementation(libs.screenshot.validation.api)

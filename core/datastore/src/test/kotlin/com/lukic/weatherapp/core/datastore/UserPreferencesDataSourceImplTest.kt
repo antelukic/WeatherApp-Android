@@ -2,6 +2,7 @@ package com.lukic.weatherapp.core.datastore
 
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import com.lukic.weatherapp.core.model.settings.NotificationSettings
 import com.lukic.weatherapp.core.model.settings.ThemeMode
 import com.lukic.weatherapp.core.model.units.ChosenUnits
 import com.lukic.weatherapp.core.model.units.DistanceUnit
@@ -9,6 +10,7 @@ import com.lukic.weatherapp.core.model.units.PressureUnit
 import com.lukic.weatherapp.core.model.units.SpeedUnit
 import com.lukic.weatherapp.core.model.units.TemperatureUnit
 import java.io.File
+import java.time.LocalTime
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -125,5 +127,36 @@ class UserPreferencesDataSourceImplTest {
         val file = folder.newFile("newer_theme.json").apply { writeText("""{"themeMode":"amoled"}""") }
 
         assertEquals(ThemeMode.System, dataSource(file).themeMode.first())
+    }
+
+    @Test
+    fun `notifications are off at 7 00 until changed, and changes read back as stored`() = runTest {
+        val dataSource = dataSource()
+        assertEquals(NotificationSettings(), dataSource.notificationSettings.first())
+
+        val changed = NotificationSettings(morningSummary = true, morningSummaryTime = LocalTime.of(23, 59))
+        dataSource.updateNotificationSettings { changed }
+
+        assertEquals(changed, dataSource.notificationSettings.first())
+    }
+
+    @Test
+    fun `a stored time out of range reads as the default time`() = runTest {
+        val file = folder.newFile("bad_time.json").apply {
+            writeText("""{"morningSummary":true,"morningSummaryMinuteOfDay":1440}""")
+        }
+
+        assertEquals(NotificationSettings(morningSummary = true), dataSource(file).notificationSettings.first())
+    }
+
+    @Test
+    fun `notification settings are stored apart from the theme`() = runTest {
+        val dataSource = dataSource()
+
+        dataSource.updateNotificationSettings { it.copy(morningSummary = true) }
+        dataSource.setThemeMode(ThemeMode.Light)
+
+        assertEquals(NotificationSettings(morningSummary = true), dataSource.notificationSettings.first())
+        assertEquals(ThemeMode.Light, dataSource.themeMode.first())
     }
 }

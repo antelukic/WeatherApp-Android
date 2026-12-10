@@ -1,5 +1,6 @@
 package com.lukic.weatherapp.core.datastore
 
+import com.lukic.weatherapp.core.model.settings.NotificationSettings
 import com.lukic.weatherapp.core.model.settings.ThemeMode
 import com.lukic.weatherapp.core.model.units.ChosenUnits
 import kotlinx.coroutines.flow.Flow
@@ -15,4 +16,10 @@ interface UserPreferencesDataSource {
     val themeMode: Flow<ThemeMode>
 
     suspend fun setThemeMode(mode: ThemeMode)
+
+    /** Which weather notifications the user wants; all off until turned on. */
+    val notificationSettings: Flow<NotificationSettings>
+
+    /** Replaces the notification settings with [transform] of the stored ones, in one atomic update. */
+    suspend fun updateNotificationSettings(transform: (NotificationSettings) -> NotificationSettings)
 }

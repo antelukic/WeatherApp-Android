@@ -5,6 +5,10 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -16,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
 import com.lukic.weatherapp.core.model.settings.ThemeMode
 import com.lukic.weatherapp.core.model.units.SpeedUnit
+import java.time.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -32,14 +37,25 @@ class SettingsScreenTest {
     private var savedCitiesClicks = 0
     private var licensesClicks = 0
 
-    private fun setContent(uiState: SettingsUiState = SettingsPreviewData.uiState) {
+    private val morningSummaryChanges = mutableListOf<Boolean>()
+    private var notificationSettingsClicks = 0
+
+    private fun setContent(
+        uiState: SettingsUiState = SettingsPreviewData.uiState,
+        notificationAccess: NotificationAccess = SettingsPreviewData.notificationAccess,
+        showNotificationsBlocked: Boolean = false,
+    ) {
         composeTestRule.setContent {
             WeatherTheme {
                 SettingsScreen(
                     uiState = uiState,
+                    notificationAccess = notificationAccess,
+                    showNotificationsBlocked = showNotificationsBlocked,
                     onBack = { backClicks++ },
                     onSavedCitiesClick = { savedCitiesClicks++ },
                     onLicensesClick = { licensesClicks++ },
+                    onMorningSummaryChange = { morningSummaryChanges += it },
+                    onOpenNotificationSettings = { notificationSettingsClicks++ },
                     onAction = { actions += it },
                 )
             }
@@ -138,6 +154,54 @@ class SettingsScreenTest {
         composeTestRule.onNodeWithText("OpenWeatherMap").performScrollTo()
         composeTestRule.onNode(hasText("Weather data") and hasClickLabel("Open website")).assertExists()
         composeTestRule.onNode(hasText("UV index") and hasClickLabel("Open website")).assertExists()
+    }
+
+    @Test
+    fun morningSummary_showsItsStateAndTimeAndSendsChanges() {
+        setContent()
+
+        composeTestRule.onNodeWithText("Morning summary").performScrollTo().assertIsOn().performClick()
+        assertEquals(listOf(false), morningSummaryChanges)
+
+        // The time reads "7:00" or "7:00 AM" depending on the device's clock format.
+        composeTestRule.onNodeWithText("7:00", substring = true).assertExists()
+        composeTestRule.onNodeWithText("Time").performScrollTo().performClick()
+        composeTestRule.onNodeWithText("OK").performClick()
+        assertEquals(listOf<SettingsAction>(SettingsAction.SetMorningSummaryTime(LocalTime.of(7, 0))), actions)
+    }
+
+    @Test
+    fun morningSummaryTime_isDisabledWhileTheSummaryIsOff() {
+        val settings = SettingsPreviewData.uiState
+        setContent(uiState = settings.copy(notifications = settings.notifications.copy(morningSummary = false)))
+
+        composeTestRule.onNodeWithText("Morning summary").performScrollTo().assertIsOff().assertIsEnabled()
+        composeTestRule.onNodeWithText("Time").performScrollTo().assertIsNotEnabled()
+    }
+
+    @Test
+    fun withoutLocationAccess_notificationsAreDisabledWithANote() {
+        setContent(notificationAccess = SettingsPreviewData.noLocationAccess)
+
+        composeTestRule.onNodeWithText("Allow location access", substring = true).performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Morning summary").assertIsNotEnabled()
+        composeTestRule.onNodeWithText("Time").assertIsNotEnabled()
+    }
+
+    @Test
+    fun blockedNotifications_showANoteThatOpensTheSystemSettings() {
+        setContent(showNotificationsBlocked = true)
+
+        composeTestRule.onNodeWithText("Notifications are blocked for this app.").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Open settings").performClick()
+        assertEquals(1, notificationSettingsClicks)
+    }
+
+    @Test
+    fun blockedNote_isHiddenUntilNeeded() {
+        setContent()
+
+        composeTestRule.onNodeWithText("Notifications are blocked for this app.").assertDoesNotExist()
     }
 
     @Test

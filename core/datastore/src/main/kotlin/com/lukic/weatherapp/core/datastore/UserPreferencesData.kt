@@ -1,11 +1,13 @@
 package com.lukic.weatherapp.core.datastore
 
+import com.lukic.weatherapp.core.model.settings.NotificationSettings
 import com.lukic.weatherapp.core.model.settings.ThemeMode
 import com.lukic.weatherapp.core.model.units.ChosenUnits
 import com.lukic.weatherapp.core.model.units.DistanceUnit
 import com.lukic.weatherapp.core.model.units.PressureUnit
 import com.lukic.weatherapp.core.model.units.SpeedUnit
 import com.lukic.weatherapp.core.model.units.TemperatureUnit
+import java.time.LocalTime
 import kotlinx.serialization.Serializable
 
 /**
@@ -20,6 +22,9 @@ internal data class UserPreferencesData(
     val distanceUnit: String? = null,
     val pressureUnit: String? = null,
     val themeMode: String? = null,
+    val morningSummary: Boolean = false,
+    /** Minutes after midnight; `null` (or an invalid value) is the default time. */
+    val morningSummaryMinuteOfDay: Int? = null,
 )
 
 internal fun UserPreferencesData.chosenUnits() = ChosenUnits(
@@ -41,6 +46,22 @@ internal fun UserPreferencesData.chosenThemeMode() =
     ThemeMode.entries.firstOrNull { it.id == themeMode } ?: ThemeMode.System
 
 internal fun UserPreferencesData.withThemeMode(mode: ThemeMode) = copy(themeMode = mode.id)
+
+internal fun UserPreferencesData.notificationSettings() = NotificationSettings(
+    morningSummary = morningSummary,
+    morningSummaryTime = morningSummaryMinuteOfDay
+        ?.takeIf { it in 0 until MINUTES_PER_DAY }
+        ?.let { LocalTime.of(it / MINUTES_PER_HOUR, it % MINUTES_PER_HOUR) }
+        ?: NotificationSettings.DEFAULT_MORNING_SUMMARY_TIME,
+)
+
+internal fun UserPreferencesData.withNotificationSettings(settings: NotificationSettings) = copy(
+    morningSummary = settings.morningSummary,
+    morningSummaryMinuteOfDay = settings.morningSummaryTime.let { it.hour * MINUTES_PER_HOUR + it.minute },
+)
+
+private const val MINUTES_PER_HOUR = 60
+private const val MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR
 
 private val ThemeMode.id
     get() = when (this) {

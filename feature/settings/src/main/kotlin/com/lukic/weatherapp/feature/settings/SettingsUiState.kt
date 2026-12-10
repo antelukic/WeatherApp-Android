@@ -1,12 +1,14 @@
 package com.lukic.weatherapp.feature.settings
 
 import com.lukic.weatherapp.core.domain.repository.SavedCityRepository.Companion.MAX_SAVED_CITIES
+import com.lukic.weatherapp.core.model.settings.NotificationSettings
 import com.lukic.weatherapp.core.model.settings.ThemeMode
 import com.lukic.weatherapp.core.model.units.DistanceUnit
 import com.lukic.weatherapp.core.model.units.PressureUnit
 import com.lukic.weatherapp.core.model.units.SpeedUnit
 import com.lukic.weatherapp.core.model.units.TemperatureUnit
 import com.lukic.weatherapp.core.model.units.UnitSettings
+import java.time.LocalTime
 
 sealed interface SettingsUiState {
     /** The stored settings aren't read yet. */
@@ -17,6 +19,7 @@ sealed interface SettingsUiState {
         val savedCityCount: Int,
         val themeMode: ThemeMode,
         val units: UnitSettings,
+        val notifications: NotificationSettings,
         val appVersion: String,
         val maxSavedCities: Int = MAX_SAVED_CITIES,
     ) : SettingsUiState
@@ -36,4 +39,8 @@ sealed interface SettingsAction {
     data class ChooseDistanceUnit(val unit: DistanceUnit?) : SettingsAction
 
     data class ChoosePressureUnit(val unit: PressureUnit?) : SettingsAction
+
+    data class SetMorningSummary(val enabled: Boolean) : SettingsAction
+
+    data class SetMorningSummaryTime(val time: LocalTime) : SettingsAction
 }

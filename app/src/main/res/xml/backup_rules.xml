@@ -7,4 +7,6 @@
     <exclude domain="database" path="weather.db" />
     <exclude domain="database" path="weather.db-shm" />
     <exclude domain="database" path="weather.db-wal" />
+    <!-- The device position (last_location.json in :core:datastore) is location data and stays on the device. -->
+    <exclude domain="file" path="datastore/last_location.json" />
 </full-backup-content>

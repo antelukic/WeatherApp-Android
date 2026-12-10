@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_morning_summary">Morning summary</string>
+    <string name="notification_channel_morning_summary_description">Today\'s weather where you are, once a day</string>
+    <!-- e.g. "Zagreb · 12° Partly cloudy": place, temperature, condition. -->
+    <string name="notification_morning_summary_title">%1$s · %2$s %3$s</string>
+    <!-- e.g. "Today 9° to 18°, 40% chance of rain": low, high, chance. -->
+    <string name="notification_morning_summary_text">Today %1$s to %2$s, %3$s chance of rain</string>
+    <!-- When no rain is expected today: low, high. -->
+    <string name="notification_morning_summary_text_dry">Today %1$s to %2$s</string>
+</resources>

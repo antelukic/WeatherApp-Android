@@ -17,6 +17,7 @@ import com.lukic.weatherapp.core.ui.weather.WeatherPreviewData
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 
 internal class FakeLocationRepository : LocationRepository {
@@ -27,6 +28,11 @@ internal class FakeLocationRepository : LocationRepository {
         calls++
         return result
     }
+
+    // Not used by the home screen, which asks for the permission itself.
+    override val lastKnownLocation: Flow<Coordinates?> = emptyFlow()
+
+    override fun hasLocationPermission(): Boolean = true
 }
 
 /**

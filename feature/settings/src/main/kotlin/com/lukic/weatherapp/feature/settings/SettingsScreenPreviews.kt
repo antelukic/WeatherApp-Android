@@ -10,9 +10,49 @@ private fun SettingsPreview() {
     WeatherTheme {
         SettingsScreen(
             uiState = SettingsPreviewData.uiState,
+            notificationAccess = SettingsPreviewData.notificationAccess,
+            showNotificationsBlocked = false,
             onBack = {},
             onSavedCitiesClick = {},
             onLicensesClick = {},
+            onMorningSummaryChange = {},
+            onOpenNotificationSettings = {},
+            onAction = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SettingsNotificationsBlockedPreview() {
+    WeatherTheme {
+        SettingsScreen(
+            uiState = SettingsPreviewData.uiState,
+            notificationAccess = SettingsPreviewData.notificationAccess.copy(notificationsEnabled = false),
+            showNotificationsBlocked = true,
+            onBack = {},
+            onSavedCitiesClick = {},
+            onLicensesClick = {},
+            onMorningSummaryChange = {},
+            onOpenNotificationSettings = {},
+            onAction = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SettingsNoLocationPreview() {
+    WeatherTheme {
+        SettingsScreen(
+            uiState = SettingsPreviewData.uiState,
+            notificationAccess = SettingsPreviewData.noLocationAccess,
+            showNotificationsBlocked = false,
+            onBack = {},
+            onSavedCitiesClick = {},
+            onLicensesClick = {},
+            onMorningSummaryChange = {},
+            onOpenNotificationSettings = {},
             onAction = {},
         )
     }

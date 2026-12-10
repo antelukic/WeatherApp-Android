@@ -3,6 +3,7 @@ package com.lukic.weatherapp.core.data
 import com.lukic.weatherapp.core.data.repository.UnitPreferencesRepositoryImpl
 import com.lukic.weatherapp.core.data.units.DeviceUnitPreferencesSource
 import com.lukic.weatherapp.core.datastore.UserPreferencesDataSource
+import com.lukic.weatherapp.core.model.settings.NotificationSettings
 import com.lukic.weatherapp.core.model.settings.ThemeMode
 import com.lukic.weatherapp.core.model.units.ChosenUnits
 import com.lukic.weatherapp.core.model.units.PressureUnit
@@ -70,4 +71,8 @@ private class FakeUserPreferencesDataSource : UserPreferencesDataSource {
     override val themeMode: Flow<ThemeMode> = MutableStateFlow(ThemeMode.System)
 
     override suspend fun setThemeMode(mode: ThemeMode) = Unit
+
+    override val notificationSettings: Flow<NotificationSettings> = MutableStateFlow(NotificationSettings())
+
+    override suspend fun updateNotificationSettings(transform: (NotificationSettings) -> NotificationSettings) = Unit
 }

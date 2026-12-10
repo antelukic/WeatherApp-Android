@@ -1,12 +1,16 @@
 package com.lukic.weatherapp.feature.settings
 
+import com.lukic.weatherapp.core.domain.repository.NotificationSettingsRepository
 import com.lukic.weatherapp.core.domain.repository.ThemeRepository
 import com.lukic.weatherapp.core.domain.repository.UnitPreferencesRepository
+import com.lukic.weatherapp.core.domain.usecase.ObserveNotificationSettingsUseCase
 import com.lukic.weatherapp.core.domain.usecase.ObserveSavedCitiesUseCase
 import com.lukic.weatherapp.core.domain.usecase.ObserveThemeModeUseCase
 import com.lukic.weatherapp.core.domain.usecase.ObserveUnitSettingsUseCase
 import com.lukic.weatherapp.core.domain.usecase.SetThemeModeUseCase
 import com.lukic.weatherapp.core.domain.usecase.UpdateChosenUnitsUseCase
+import com.lukic.weatherapp.core.domain.usecase.UpdateNotificationSettingsUseCase
+import com.lukic.weatherapp.core.model.settings.NotificationSettings
 import com.lukic.weatherapp.core.model.settings.ThemeMode
 import com.lukic.weatherapp.core.model.units.ChosenUnits
 import com.lukic.weatherapp.core.model.units.DistanceUnit
@@ -18,6 +22,7 @@ import com.lukic.weatherapp.core.model.units.UnitSettings
 import com.lukic.weatherapp.core.testing.FakeSavedCityRepository
 import com.lukic.weatherapp.core.testing.MainDispatcherRule
 import com.lukic.weatherapp.feature.settings.savedcities.SavedCitiesPreviewData
+import java.time.LocalTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -36,14 +41,17 @@ class SettingsViewModelTest {
     private val repository = FakeUnitPreferencesRepository()
     private val themeRepository = FakeThemeRepository()
     private val savedCityRepository = FakeSavedCityRepository()
+    private val notificationSettingsRepository = FakeNotificationSettingsRepository()
 
     // Created inside each test, after MainDispatcherRule installed the test Main dispatcher.
     private fun viewModel() = SettingsViewModel(
         observeSavedCities = ObserveSavedCitiesUseCase(savedCityRepository),
         observeThemeMode = ObserveThemeModeUseCase(themeRepository),
         observeUnitSettings = ObserveUnitSettingsUseCase(repository),
+        observeNotificationSettings = ObserveNotificationSettingsUseCase(notificationSettingsRepository),
         setThemeMode = SetThemeModeUseCase(themeRepository),
         updateChosenUnits = UpdateChosenUnitsUseCase(repository),
+        updateNotificationSettings = UpdateNotificationSettingsUseCase(notificationSettingsRepository),
         appVersion = "1.0",
     )
 
@@ -56,6 +64,7 @@ class SettingsViewModelTest {
                 savedCityCount = 2,
                 themeMode = ThemeMode.System,
                 units = UnitSettings(chosen = ChosenUnits(), device = UnitPreferences.Metric),
+                notifications = NotificationSettings(),
                 appVersion = "1.0",
             ),
             viewModel.uiState.first { it != SettingsUiState.Loading },
@@ -103,6 +112,24 @@ class SettingsViewModelTest {
 
         assertEquals(ChosenUnits(pressure = PressureUnit.Hectopascals), repository.chosen.value)
     }
+
+    @Test
+    fun `the morning summary can be turned on, moved and turned off without losing its time`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onAction(SettingsAction.SetMorningSummary(true))
+        viewModel.onAction(SettingsAction.SetMorningSummaryTime(LocalTime.of(6, 30)))
+        assertEquals(
+            NotificationSettings(morningSummary = true, morningSummaryTime = LocalTime.of(6, 30)),
+            (viewModel.uiState.first { it != SettingsUiState.Loading } as SettingsUiState.Success).notifications,
+        )
+
+        viewModel.onAction(SettingsAction.SetMorningSummary(false))
+        assertEquals(
+            NotificationSettings(morningSummary = false, morningSummaryTime = LocalTime.of(6, 30)),
+            notificationSettingsRepository.notificationSettings.value,
+        )
+    }
 }
 
 /** Keeps the chosen units in memory, like the stored settings. */
@@ -122,4 +149,11 @@ private class FakeThemeRepository : ThemeRepository {
     override suspend fun setThemeMode(mode: ThemeMode) {
         themeMode.value = mode
     }
+}
+
+private class FakeNotificationSettingsRepository : NotificationSettingsRepository {
+    override val notificationSettings = MutableStateFlow(NotificationSettings())
+
+    override suspend fun updateNotificationSettings(transform: (NotificationSettings) -> NotificationSettings) =
+        notificationSettings.update(transform)
 }

@@ -42,6 +42,7 @@ include(":core:designsystem")
 include(":core:domain")
 include(":core:model")
 include(":core:network")
+include(":core:notifications")
 include(":core:testing")
 include(":core:ui")
 

@@ -2,11 +2,13 @@ package com.lukic.weatherapp.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lukic.weatherapp.core.domain.usecase.ObserveNotificationSettingsUseCase
 import com.lukic.weatherapp.core.domain.usecase.ObserveSavedCitiesUseCase
 import com.lukic.weatherapp.core.domain.usecase.ObserveThemeModeUseCase
 import com.lukic.weatherapp.core.domain.usecase.ObserveUnitSettingsUseCase
 import com.lukic.weatherapp.core.domain.usecase.SetThemeModeUseCase
 import com.lukic.weatherapp.core.domain.usecase.UpdateChosenUnitsUseCase
+import com.lukic.weatherapp.core.domain.usecase.UpdateNotificationSettingsUseCase
 import com.lukic.weatherapp.feature.settings.di.AppVersionName
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -17,25 +19,32 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 @HiltViewModel
-class SettingsViewModel @Inject constructor(
+class SettingsViewModel
+@Suppress("LongParameterList")
+@Inject
+constructor(
     observeSavedCities: ObserveSavedCitiesUseCase,
     observeThemeMode: ObserveThemeModeUseCase,
     observeUnitSettings: ObserveUnitSettingsUseCase,
+    observeNotificationSettings: ObserveNotificationSettingsUseCase,
     private val setThemeMode: SetThemeModeUseCase,
     private val updateChosenUnits: UpdateChosenUnitsUseCase,
+    private val updateNotificationSettings: UpdateNotificationSettingsUseCase,
     @param:AppVersionName private val appVersion: String,
 ) : ViewModel() {
 
     val uiState: StateFlow<SettingsUiState> =
-        combine<_, _, _, SettingsUiState>(
+        combine<_, _, _, _, SettingsUiState>(
             observeSavedCities(),
             observeThemeMode(),
             observeUnitSettings(),
-        ) { savedCities, themeMode, units ->
+            observeNotificationSettings(),
+        ) { savedCities, themeMode, units, notifications ->
             SettingsUiState.Success(
                 savedCityCount = savedCities.size,
                 themeMode = themeMode,
                 units = units,
+                notifications = notifications,
                 appVersion = appVersion,
             )
         }.stateIn(
@@ -48,10 +57,20 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             when (action) {
                 is SettingsAction.ChooseThemeMode -> setThemeMode(action.mode)
+
                 is SettingsAction.ChooseTemperatureUnit -> updateChosenUnits { it.copy(temperature = action.unit) }
+
                 is SettingsAction.ChooseSpeedUnit -> updateChosenUnits { it.copy(speed = action.unit) }
+
                 is SettingsAction.ChooseDistanceUnit -> updateChosenUnits { it.copy(distance = action.unit) }
+
                 is SettingsAction.ChoosePressureUnit -> updateChosenUnits { it.copy(pressure = action.unit) }
+
+                is SettingsAction.SetMorningSummary ->
+                    updateNotificationSettings { it.copy(morningSummary = action.enabled) }
+
+                is SettingsAction.SetMorningSummaryTime ->
+                    updateNotificationSettings { it.copy(morningSummaryTime = action.time) }
             }
         }
     }

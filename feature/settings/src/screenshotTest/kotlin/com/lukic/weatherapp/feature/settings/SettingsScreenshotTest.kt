@@ -15,9 +15,51 @@ class SettingsScreenshotTest {
         WeatherTheme {
             SettingsScreen(
                 uiState = SettingsPreviewData.uiState,
+                notificationAccess = SettingsPreviewData.notificationAccess,
+                showNotificationsBlocked = false,
                 onBack = {},
                 onSavedCitiesClick = {},
                 onLicensesClick = {},
+                onMorningSummaryChange = {},
+                onOpenNotificationSettings = {},
+                onAction = {},
+            )
+        }
+    }
+
+    @PreviewTest
+    @PreviewLightDark
+    @Composable
+    private fun NotificationsBlocked() {
+        WeatherTheme {
+            SettingsScreen(
+                uiState = SettingsPreviewData.uiState,
+                notificationAccess = SettingsPreviewData.notificationAccess.copy(notificationsEnabled = false),
+                showNotificationsBlocked = true,
+                onBack = {},
+                onSavedCitiesClick = {},
+                onLicensesClick = {},
+                onMorningSummaryChange = {},
+                onOpenNotificationSettings = {},
+                onAction = {},
+            )
+        }
+    }
+
+    @PreviewTest
+    @PreviewLightDark
+    @Composable
+    private fun NoLocationAccess() {
+        WeatherTheme {
+            SettingsScreen(
+                uiState = SettingsPreviewData.uiState,
+                notificationAccess = SettingsPreviewData.noLocationAccess,
+                showNotificationsBlocked = false,
+                onBack = {},
+                onSavedCitiesClick = {},
+                onLicensesClick = {},
+                onMorningSummaryChange = {},
+                onOpenNotificationSettings = {},
                 onAction = {},
             )
         }

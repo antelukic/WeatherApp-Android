@@ -10,6 +10,14 @@
         <item quantity="other">%1$d of %2$d cities</item>
     </plurals>
     <string name="settings_saved_cities_none">No saved cities</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_morning_summary">Morning summary</string>
+    <string name="settings_morning_summary_description">Today\'s weather where you are</string>
+    <string name="settings_morning_summary_time">Time</string>
+    <string name="settings_notifications_need_location">Notifications are about the weather where you are. Allow location access on the home screen to turn them on.</string>
+    <string name="settings_notifications_blocked">Notifications are blocked for this app.</string>
+    <string name="settings_notifications_open_settings">Open settings</string>
+    <string name="settings_ok">OK</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_theme_system">System default</string>

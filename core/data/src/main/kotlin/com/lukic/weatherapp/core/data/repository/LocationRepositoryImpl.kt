@@ -16,6 +16,7 @@ import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 import com.lukic.weatherapp.core.data.location.isWithinMaxAge
+import com.lukic.weatherapp.core.datastore.LastLocationDataSource
 import com.lukic.weatherapp.core.domain.repository.LocationRepository
 import com.lukic.weatherapp.core.model.location.Coordinates
 import com.lukic.weatherapp.core.model.result.DataResult
@@ -24,17 +25,25 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Duration
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.tasks.await
 
 internal class LocationRepositoryImpl @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val fusedLocationClient: FusedLocationProviderClient,
+    private val lastLocationDataSource: LastLocationDataSource,
 ) : LocationRepository {
 
-    override suspend fun getCurrentLocation(): DataResult<Coordinates, LocationError> = when {
-        !hasLocationPermission() -> DataResult.Failure(LocationError.PermissionDenied)
-        !isLocationEnabled() -> DataResult.Failure(LocationError.ServicesDisabled)
-        else -> requestLocation()
+    override val lastKnownLocation: Flow<Coordinates?> = lastLocationDataSource.lastLocation
+
+    override suspend fun getCurrentLocation(): DataResult<Coordinates, LocationError> {
+        val result = when {
+            !hasLocationPermission() -> DataResult.Failure(LocationError.PermissionDenied)
+            !isLocationEnabled() -> DataResult.Failure(LocationError.ServicesDisabled)
+            else -> requestLocation()
+        }
+        if (result is DataResult.Success) lastLocationDataSource.setLastLocation(result.data)
+        return result
     }
 
     // The permission is verified by hasLocationPermission() before this is called; SecurityException
@@ -63,7 +72,7 @@ internal class LocationRepositoryImpl @Inject constructor(
     }
 
     // Only approximate location is declared in the manifest, so it's the only permission that can be granted.
-    private fun hasLocationPermission(): Boolean =
+    override fun hasLocationPermission(): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED
 
