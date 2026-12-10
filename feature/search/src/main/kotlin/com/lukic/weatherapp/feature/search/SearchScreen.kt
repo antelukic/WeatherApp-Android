@@ -53,6 +53,7 @@ import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
 import com.lukic.weatherapp.core.model.location.City
 import com.lukic.weatherapp.core.model.result.NetworkError
 import com.lukic.weatherapp.core.ui.regionText
+import com.lukic.weatherapp.core.ui.transition.sharedPlaceName
 
 @Composable
 internal fun SearchRoute(
@@ -249,7 +250,8 @@ private fun CityItem(
         supportingContent = region?.let { { Text(it) } },
         colors = ListItemDefaults.colors(containerColor = SearchBarDefaults.colors().containerColor),
     ) {
-        Text(city.name)
+        // Flies into the heading of the city screen this row opens.
+        Text(text = city.name, modifier = Modifier.sharedPlaceName(city.coordinates))
     }
 }
 

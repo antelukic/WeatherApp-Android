@@ -31,12 +31,13 @@ import java.util.TimeZone
  * Place name and the local time of the last update. [locationName] replaces the provider's name (e.g. the
  * name the user searched for); the arrow after it marks the device's own location; [action] (e.g. a save
  * button) sits at the end of the header. Without [showName], only the update time is shown (the screen
- * shows the name elsewhere).
+ * shows the name elsewhere). [nameModifier] goes on the name, e.g. to share it with another screen.
  */
 @Composable
 internal fun LocationHeader(
     weather: CurrentWeather,
     modifier: Modifier = Modifier,
+    nameModifier: Modifier = Modifier,
     locationName: String = weather.locationName,
     isCurrentLocation: Boolean = true,
     showName: Boolean = true,
@@ -62,14 +63,7 @@ internal fun LocationHeader(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
                 ) {
-                    Text(
-                        text = place,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .semantics { heading() },
-                    )
+                    PlaceName(place = place, modifier = nameModifier.weight(1f, fill = false))
                     if (isCurrentLocation) {
                         Icon(
                             painter = painterResource(WeatherIcons.Location),
@@ -88,6 +82,17 @@ internal fun LocationHeader(
         }
         action?.invoke()
     }
+}
+
+/** A place's name as the heading of its weather, e.g. "Split, Croatia" (see [placeLabel]). */
+@Composable
+fun PlaceName(place: String, modifier: Modifier = Modifier) {
+    Text(
+        text = place,
+        style = MaterialTheme.typography.headlineSmall,
+        fontWeight = FontWeight.Bold,
+        modifier = modifier.semantics { heading() },
+    )
 }
 
 /**

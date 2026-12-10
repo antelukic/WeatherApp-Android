@@ -16,8 +16,9 @@ ij_kotlin_allow_trailing_comma_on_call_site = true
 ij_kotlin_imports_layout = *
 # Composables are PascalCase by convention.
 ktlint_function_naming_ignore_when_annotated_with = Composable
-# Design tokens provided by WeatherTheme (compose rules).
-compose_allowed_composition_locals = LocalWeatherDimensions
+# Design tokens provided by WeatherTheme, and the navigation's shared transition scopes, which every shared element
+# needs from wherever it sits in a screen (compose rules).
+compose_allowed_composition_locals = LocalWeatherDimensions,LocalNavAnimatedVisibilityScope,LocalSharedTransitionScope
 
 [*.{xml,yml,yaml,toml,json}]
 indent_size = 2

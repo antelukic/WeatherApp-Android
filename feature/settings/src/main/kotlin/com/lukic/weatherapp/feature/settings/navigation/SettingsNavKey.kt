@@ -1,5 +1,6 @@
 package com.lukic.weatherapp.feature.settings.navigation
 
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.lukic.weatherapp.feature.settings.SettingsRoute
@@ -16,6 +17,11 @@ fun EntryProviderScope<NavKey>.settingsEntry(
     onLicensesClick: () -> Unit,
 ) {
     entry<SettingsNavKey> {
-        SettingsRoute(onBack = onBack, onSavedCitiesClick = onSavedCitiesClick, onLicensesClick = onLicensesClick)
+        // Ignored while a screen slides, so a double tap opens or closes it once.
+        SettingsRoute(
+            onBack = dropUnlessResumed(block = onBack),
+            onSavedCitiesClick = dropUnlessResumed(block = onSavedCitiesClick),
+            onLicensesClick = dropUnlessResumed(block = onLicensesClick),
+        )
     }
 }

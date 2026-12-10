@@ -1,5 +1,6 @@
 package com.lukic.weatherapp.feature.city.navigation
 
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.lukic.weatherapp.core.model.location.City
@@ -34,5 +35,5 @@ fun City.toNavKey() = CityNavKey(
 
 /** The full-screen weather of one city. */
 fun EntryProviderScope<NavKey>.cityEntry(onBack: () -> Unit) {
-    entry<CityNavKey> { key -> CityWeatherRoute(city = key.toCity(), onBack = onBack) }
+    entry<CityNavKey> { key -> CityWeatherRoute(city = key.toCity(), onBack = dropUnlessResumed(block = onBack)) }
 }

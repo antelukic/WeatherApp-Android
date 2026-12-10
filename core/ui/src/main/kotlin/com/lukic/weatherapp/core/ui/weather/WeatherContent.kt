@@ -1,11 +1,16 @@
 package com.lukic.weatherapp.core.ui.weather
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -30,7 +35,8 @@ import com.lukic.weatherapp.core.ui.R
  * available) and detail tiles. Shared by every screen that shows weather. [locationName] overrides the
  * provider's place name; [isCurrentLocation] marks the device's own location in the header; [headerAction]
  * (e.g. a save button) sits at the end of the header. Hosts that show the place's name themselves turn off
- * [showLocationName]. [nestedScrollConnection] sees the list's scrolling before pull-to-refresh does, so a
+ * [showLocationName]; [locationNameModifier] goes on the shown name.
+ * [nestedScrollConnection] sees the list's scrolling before pull-to-refresh does, so a
  * collapsing bar above expands before a refresh starts.
  */
 @OptIn(ExperimentalMaterial3Api::class) // PullToRefreshBox
@@ -43,6 +49,7 @@ fun WeatherContent(
     onRefresh: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
+    locationNameModifier: Modifier = Modifier,
     locationName: String = weather.locationName,
     isCurrentLocation: Boolean = true,
     headerAction: (@Composable () -> Unit)? = null,
@@ -79,6 +86,7 @@ fun WeatherContent(
                     locationName = locationName,
                     isCurrentLocation = isCurrentLocation,
                     showName = showLocationName,
+                    nameModifier = locationNameModifier,
                     action = headerAction,
                 )
             }
@@ -122,3 +130,36 @@ private enum class ContentType { HEADER, CURRENT, TITLE, HOURLY, DAILY, DETAIL }
 
 /** Narrowest a detail tile may get before the grid drops a column. */
 private const val DETAIL_TILE_MIN_WIDTH = 160
+
+/**
+ * [place]'s name exactly where [WeatherContent] shows it, for a screen whose weather isn't there yet (loading, or
+ * failed); [content] (e.g. [WeatherLoading]) fills the space below. So the name stays put once the weather comes in.
+ * [nameModifier] goes on the name, e.g. to share it with another screen.
+ */
+@Composable
+fun WeatherPlaceHeading(
+    place: String,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    nameModifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val dimensions = WeatherTheme.dimensions
+    Column(modifier = modifier.fillMaxSize().padding(contentPadding)) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .wrapContentWidth()
+                .widthIn(max = dimensions.maxContentWidth)
+                .fillMaxWidth()
+                // The list's padding plus the header's own.
+                .padding(
+                    horizontal = dimensions.spacing.large + dimensions.spacing.extraSmall,
+                    vertical = dimensions.spacing.small + dimensions.spacing.small,
+                ),
+        ) {
+            PlaceName(place = place, modifier = nameModifier)
+        }
+        content()
+    }
+}

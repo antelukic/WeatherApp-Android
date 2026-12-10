@@ -29,9 +29,12 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import com.lukic.weatherapp.core.designsystem.icon.WeatherIcons
 import com.lukic.weatherapp.core.model.location.City
 import com.lukic.weatherapp.core.model.location.SavedCityStatus
+import com.lukic.weatherapp.core.ui.transition.sharedPlaceName
 import com.lukic.weatherapp.core.ui.weather.WeatherContent
 import com.lukic.weatherapp.core.ui.weather.WeatherLoadFailed
 import com.lukic.weatherapp.core.ui.weather.WeatherLoading
+import com.lukic.weatherapp.core.ui.weather.WeatherPlaceHeading
+import com.lukic.weatherapp.core.ui.weather.placeLabel
 import com.lukic.weatherapp.core.ui.weather.refreshFailedMessage
 
 /** The full-screen weather of [city], opened from search. */
@@ -170,14 +173,35 @@ private fun CityWeatherContent(
         }
     }
 
+    // Flies in from the search result that opened this screen, and back when leaving it.
+    val nameModifier = Modifier.sharedPlaceName(city.coordinates)
     when (uiState) {
-        CityWeatherUiState.Loading -> WeatherLoading(modifier.padding(contentPadding))
+        // The name is shown from the start, so it has a place to land while the weather is loading.
+        CityWeatherUiState.Loading -> if (showLocationName) {
+            WeatherPlaceHeading(
+                place = placeLabel(city.name, city.countryCode),
+                contentPadding = contentPadding,
+                modifier = modifier,
+                nameModifier = nameModifier,
+            ) {
+                WeatherLoading(Modifier.weight(1f))
+            }
+        } else {
+            WeatherLoading(modifier.padding(contentPadding))
+        }
 
-        is CityWeatherUiState.LoadFailed -> WeatherLoadFailed(
-            error = uiState.error,
-            onRetry = onRefresh,
-            modifier = modifier.padding(contentPadding),
-        )
+        is CityWeatherUiState.LoadFailed -> if (showLocationName) {
+            WeatherPlaceHeading(
+                place = placeLabel(city.name, city.countryCode),
+                contentPadding = contentPadding,
+                modifier = modifier,
+                nameModifier = nameModifier,
+            ) {
+                WeatherLoadFailed(error = uiState.error, onRetry = onRefresh, modifier = Modifier.weight(1f))
+            }
+        } else {
+            WeatherLoadFailed(error = uiState.error, onRetry = onRefresh, modifier = modifier.padding(contentPadding))
+        }
 
         is CityWeatherUiState.Success -> WeatherContent(
             weather = uiState.weather,
@@ -191,6 +215,7 @@ private fun CityWeatherContent(
             isCurrentLocation = false,
             headerAction = headerAction,
             showLocationName = showLocationName,
+            locationNameModifier = nameModifier,
             nestedScrollConnection = nestedScrollConnection,
         )
     }
