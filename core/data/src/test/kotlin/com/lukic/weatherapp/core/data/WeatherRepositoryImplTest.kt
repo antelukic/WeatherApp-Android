@@ -10,6 +10,7 @@ import com.lukic.weatherapp.core.model.location.Coordinates
 import com.lukic.weatherapp.core.model.result.DataResult
 import com.lukic.weatherapp.core.model.result.NetworkError
 import com.lukic.weatherapp.core.network.datasource.WeatherNetworkDataSource
+import com.lukic.weatherapp.core.network.model.NetworkCity
 import com.lukic.weatherapp.core.network.model.NetworkCurrentWeather
 import com.lukic.weatherapp.core.network.model.NetworkForecast
 import com.lukic.weatherapp.core.network.model.NetworkUvIndex
@@ -18,10 +19,12 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
+import java.util.Locale
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.runTest
@@ -39,6 +42,14 @@ class WeatherRepositoryImplTest {
     private val forecastDao = FakeForecastDao()
     private var clock = Clock.fixed(now, ZoneOffset.UTC)
 
+    private val zagreb = NetworkCity(
+        name = "City of Zagreb",
+        localNames = mapOf("hr" to "Grad Zagreb"),
+        latitude = 45.81,
+        longitude = 15.98,
+        country = "HR",
+    )
+
     private fun repository() = WeatherRepositoryImpl(network, currentWeatherDao, forecastDao, clock)
 
     @Test
@@ -55,6 +66,37 @@ class WeatherRepositoryImplTest {
             assertEquals("Split", weather.locationName)
             assertEquals(5.4, weather.uvIndex?.value)
             assertEquals(now, weather.fetchedAt)
+        }
+    }
+
+    @Test
+    fun `the place is named from reverse geocoding, in the phone's language when the provider has it`() = runTest {
+        network.placeResult = DataResult.Success(listOf(zagreb))
+        val repository = repository()
+
+        withDefaultLocale(Locale.ENGLISH) { repository.refreshWeather(coordinates, force = true) }
+        assertEquals("City of Zagreb", repository.observeCurrentWeather(coordinates).first()?.locationName)
+
+        withDefaultLocale(Locale.forLanguageTag("hr-HR")) { repository.refreshWeather(coordinates, force = true) }
+        assertEquals("Grad Zagreb", repository.observeCurrentWeather(coordinates).first()?.locationName)
+    }
+
+    @Test
+    fun `without a place from reverse geocoding, the weather response's name is kept`() = runTest {
+        network.placeResult = DataResult.Failure(NetworkError.Timeout)
+
+        repository().refreshWeather(coordinates, force = true)
+
+        assertEquals("Split", repository().observeCurrentWeather(coordinates).first()?.locationName)
+    }
+
+    private suspend fun withDefaultLocale(locale: Locale, block: suspend () -> Unit) {
+        val previous = Locale.getDefault()
+        Locale.setDefault(locale)
+        try {
+            block()
+        } finally {
+            Locale.setDefault(previous)
         }
     }
 
@@ -183,6 +225,9 @@ private class FakeWeatherNetworkDataSource : WeatherNetworkDataSource {
     var uvResult: DataResult<NetworkUvIndex, NetworkError> = DataResult.Success(
         NetworkUvIndex(NetworkUvReading(uvi = 5.4)),
     )
+
+    /** No place by default, so the weather response's name is used. */
+    var placeResult: DataResult<List<NetworkCity>, NetworkError> = DataResult.Success(emptyList())
     var weatherRequests = 0
     var forecastRequests = 0
 
@@ -201,6 +246,8 @@ private class FakeWeatherNetworkDataSource : WeatherNetworkDataSource {
     }
 
     override suspend fun getUvIndex(coordinates: Coordinates): DataResult<NetworkUvIndex, NetworkError> = uvResult
+
+    override suspend fun getPlace(coordinates: Coordinates): DataResult<List<NetworkCity>, NetworkError> = placeResult
 }
 
 private class FakeCurrentWeatherDao : CurrentWeatherDao {

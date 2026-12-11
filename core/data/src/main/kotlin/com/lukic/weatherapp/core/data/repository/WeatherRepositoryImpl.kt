@@ -3,6 +3,8 @@ package com.lukic.weatherapp.core.data.repository
 import com.lukic.weatherapp.core.data.forecast.forecastFrom
 import com.lukic.weatherapp.core.data.mapper.asExternalModel
 import com.lukic.weatherapp.core.data.mapper.asHourlyForecasts
+import com.lukic.weatherapp.core.data.mapper.deviceLanguage
+import com.lukic.weatherapp.core.data.mapper.localName
 import com.lukic.weatherapp.core.data.mapper.utcOffset
 import com.lukic.weatherapp.core.data.mapper.valueAt
 import com.lukic.weatherapp.core.database.dao.CurrentWeatherDao
@@ -17,6 +19,7 @@ import com.lukic.weatherapp.core.model.result.NetworkError
 import com.lukic.weatherapp.core.model.weather.CurrentWeather
 import com.lukic.weatherapp.core.model.weather.Forecast
 import com.lukic.weatherapp.core.network.datasource.WeatherNetworkDataSource
+import com.lukic.weatherapp.core.network.model.NetworkCity
 import com.lukic.weatherapp.core.network.model.NetworkCurrentWeather
 import com.lukic.weatherapp.core.network.model.NetworkForecast
 import com.lukic.weatherapp.core.network.model.NetworkUvIndex
@@ -76,19 +79,21 @@ internal class WeatherRepositoryImpl @Inject constructor(
 
     private suspend fun download(coordinates: Coordinates, locationKey: String): EmptyResult<NetworkError> =
         coroutineScope {
-            // UV (a separate, non-essential source) and the forecast are fetched in parallel.
+            // UV (a separate, non-essential source), the place's name and the forecast are fetched in parallel.
             val uvIndex = async { networkDataSource.getUvIndex(coordinates) }
+            val place = async { networkDataSource.getPlace(coordinates) }
             val forecast = async { networkDataSource.getForecast(coordinates) }
             when (val weather = networkDataSource.getCurrentWeather(coordinates)) {
                 is DataResult.Failure -> {
                     uvIndex.cancel()
+                    place.cancel()
                     forecast.cancel()
                     weather
                 }
 
                 is DataResult.Success -> {
                     val now = clock.instant()
-                    saveCurrentWeather(weather.data, uvIndex.await(), locationKey, now)
+                    saveCurrentWeather(weather.data, uvIndex.await(), place.await(), locationKey, now)
                     // A failed forecast keeps the previously cached one; the error is still reported.
                     val forecastResult = forecast.await()
                     if (forecastResult is DataResult.Success) saveForecast(forecastResult.data, locationKey, now)
@@ -101,12 +106,17 @@ internal class WeatherRepositoryImpl @Inject constructor(
     private suspend fun saveCurrentWeather(
         weather: NetworkCurrentWeather,
         uvIndex: DataResult<NetworkUvIndex, NetworkError>,
+        place: DataResult<List<NetworkCity>, NetworkError>,
         locationKey: String,
         now: Instant,
     ) {
         // The UV index at the moment of the download, like the rest of the current weather.
         val uvi = (uvIndex as? DataResult.Success)?.data?.valueAt(now)
-        currentWeatherDao.upsert(weather.asExternalModel(uvIndex = uvi, fetchedAt = now).asEntity(locationKey))
+        // Without a place (failed lookup, or none there) the weather response's own name is used.
+        val placeName = (place as? DataResult.Success)?.data?.firstOrNull()?.localName(deviceLanguage())
+        currentWeatherDao.upsert(
+            weather.asExternalModel(uvIndex = uvi, fetchedAt = now, placeName = placeName).asEntity(locationKey),
+        )
     }
 
     private suspend fun saveForecast(forecast: NetworkForecast, locationKey: String, now: Instant) {

@@ -5,6 +5,7 @@ import com.lukic.weatherapp.core.model.result.DataResult
 import com.lukic.weatherapp.core.model.result.NetworkError
 import com.lukic.weatherapp.core.network.di.OpenWeatherApiKey
 import com.lukic.weatherapp.core.network.ktor.safeGet
+import com.lukic.weatherapp.core.network.model.NetworkCity
 import com.lukic.weatherapp.core.network.model.NetworkCurrentWeather
 import com.lukic.weatherapp.core.network.model.NetworkForecast
 import com.lukic.weatherapp.core.network.model.NetworkUvIndex
@@ -30,6 +31,14 @@ internal class WeatherNetworkDataSourceImpl @Inject constructor(
             parameter("longitude", coordinates.longitude)
         }
 
+    // OpenWeatherMap's reverse geocoding: proper place names, where the weather response names the nearest of its
+    // stations or neighbourhoods.
+    override suspend fun getPlace(coordinates: Coordinates): DataResult<List<NetworkCity>, NetworkError> =
+        httpClient.safeGet(REVERSE_GEOCODING_URL) {
+            openWeatherQuery(coordinates)
+            parameter("limit", 1)
+        }
+
     private fun HttpRequestBuilder.openWeatherQuery(coordinates: Coordinates) {
         parameter("lat", coordinates.latitude)
         parameter("lon", coordinates.longitude)
@@ -39,6 +48,7 @@ internal class WeatherNetworkDataSourceImpl @Inject constructor(
     internal companion object {
         const val CURRENT_WEATHER_URL = "https://api.openweathermap.org/data/2.5/weather"
         const val FORECAST_URL = "https://api.openweathermap.org/data/2.5/forecast"
+        const val REVERSE_GEOCODING_URL = "https://api.openweathermap.org/geo/1.0/reverse"
         const val UV_INDEX_URL = "https://currentuvindex.com/api/v1/uvi"
     }
 }

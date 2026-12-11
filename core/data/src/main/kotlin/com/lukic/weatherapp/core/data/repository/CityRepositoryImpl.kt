@@ -1,6 +1,7 @@
 package com.lukic.weatherapp.core.data.repository
 
 import com.lukic.weatherapp.core.data.mapper.asExternalModel
+import com.lukic.weatherapp.core.data.mapper.deviceLanguage
 import com.lukic.weatherapp.core.database.dao.RecentCityDao
 import com.lukic.weatherapp.core.database.entity.asEntity
 import com.lukic.weatherapp.core.database.entity.asExternalModel
@@ -10,7 +11,6 @@ import com.lukic.weatherapp.core.model.result.DataResult
 import com.lukic.weatherapp.core.model.result.NetworkError
 import com.lukic.weatherapp.core.network.datasource.CityNetworkDataSource
 import java.time.Clock
-import java.util.Locale
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -24,8 +24,7 @@ internal class CityRepositoryImpl @Inject constructor(
     override suspend fun searchCities(query: String): DataResult<List<City>, NetworkError> =
         when (val result = networkDataSource.searchCities(query)) {
             is DataResult.Success -> {
-                // The language tag has the modern ISO 639 code ("he"), unlike Locale.language ("iw" on Android).
-                val language = Locale.getDefault().toLanguageTag().substringBefore('-')
+                val language = deviceLanguage()
                 val cities = result.data
                     .map { it.asExternalModel(language) }
                     // The provider can return the same place twice (e.g. a city and its municipality). Entries

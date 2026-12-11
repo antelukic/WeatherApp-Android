@@ -12,10 +12,15 @@ import com.lukic.weatherapp.core.network.model.NetworkCurrentWeather
 import java.time.Instant
 import java.time.ZoneOffset
 
-internal fun NetworkCurrentWeather.asExternalModel(uvIndex: Double?, fetchedAt: Instant): CurrentWeather {
+/** [placeName] replaces the provider's name for the place, which is often a nearby station or neighbourhood. */
+internal fun NetworkCurrentWeather.asExternalModel(
+    uvIndex: Double?,
+    fetchedAt: Instant,
+    placeName: String? = null,
+): CurrentWeather {
     val condition = conditions.firstOrNull()
     return CurrentWeather(
-        locationName = name,
+        locationName = placeName?.takeIf(String::isNotBlank) ?: name,
         countryCode = sys.country?.takeIf(String::isNotBlank),
         coordinates = Coordinates(latitude = coordinates.latitude, longitude = coordinates.longitude),
         condition = condition?.id?.let(::openWeatherCondition) ?: WeatherCondition.Unknown,

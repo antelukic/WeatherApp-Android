@@ -150,6 +150,34 @@ class WeatherNetworkDataSourceImplTest {
         assertTrue((result as DataResult.Failure).error is NetworkError.Unknown)
     }
 
+    @Test
+    fun `the place is requested by reverse geocoding with coordinates and api key and parsed`() = runTest {
+        val json = """
+            [{"name": "City of Zagreb", "local_names": {"hr": "Grad Zagreb", "en": "City of Zagreb"},
+              "lat": 45.8130, "lon": 15.9774, "country": "HR"}]
+        """.trimIndent()
+
+        val result = dataSource { respondJson(json) }.getPlace(coordinates)
+
+        val request = requests.single()
+        assertEquals("api.openweathermap.org", request.url.host)
+        assertEquals("/geo/1.0/reverse", request.url.encodedPath)
+        assertEquals("43.51", request.url.parameters["lat"])
+        assertEquals("16.44", request.url.parameters["lon"])
+        assertEquals("1", request.url.parameters["limit"])
+        assertEquals("test-key", request.url.parameters["appid"])
+
+        val place = (result as DataResult.Success).data.single()
+        assertEquals("City of Zagreb", place.name)
+        assertEquals("Grad Zagreb", place.localNames["hr"])
+        assertEquals("HR", place.country)
+    }
+
+    @Test
+    fun `no place at the coordinates is an empty list`() = runTest {
+        assertEquals(DataResult.Success(emptyList<Any>()), dataSource { respondJson("[]") }.getPlace(coordinates))
+    }
+
     private fun MockRequestHandleScope.respondJson(body: String) = respond(
         content = body,
         status = HttpStatusCode.OK,
