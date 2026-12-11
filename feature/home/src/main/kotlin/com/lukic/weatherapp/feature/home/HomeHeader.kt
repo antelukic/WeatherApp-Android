@@ -54,7 +54,8 @@ import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
 import kotlin.math.roundToInt
 
 /**
- * Home's top bar: the shown place's name, a search bar below it (with settings at its end) and the page dots.
+ * Home's top bar: the shown place's name, a search bar below it (with settings at its end) and the page dots, whose
+ * highlighted dot follows [pagePosition] (the page shown, with the fraction of a swipe in progress).
  * Scrolling the weather up collapses the search bar into search and settings buttons next to the name; the bar
  * always settles fully expanded or fully collapsed ([scrollBehavior] snaps it).
  */
@@ -65,6 +66,7 @@ internal fun HomeHeader(
     isCurrentLocation: Boolean,
     pageCount: Int,
     currentPage: Int,
+    pagePosition: () -> Float,
     scrollBehavior: TopAppBarScrollBehavior,
     onSearchClick: () -> Unit,
     onSettingsClick: () -> Unit,
@@ -89,6 +91,7 @@ internal fun HomeHeader(
                 isCurrentLocation = isCurrentLocation,
                 pageCount = pageCount,
                 currentPage = currentPage,
+                pagePosition = pagePosition,
                 state = state,
                 collapsed = collapsed,
                 onSearchClick = onSearchClick,
@@ -109,6 +112,7 @@ private fun HeaderContent(
     isCurrentLocation: Boolean,
     pageCount: Int,
     currentPage: Int,
+    pagePosition: () -> Float,
     state: TopAppBarState,
     collapsed: Boolean,
     onSearchClick: () -> Unit,
@@ -165,7 +169,7 @@ private fun HeaderContent(
         if (pageCount > 1) {
             PagerIndicator(
                 pageCount = pageCount,
-                currentPage = currentPage,
+                position = pagePosition,
                 contentDescription = stringResource(R.string.home_page_indicator, currentPage + 1, pageCount),
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)

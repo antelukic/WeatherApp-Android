@@ -164,6 +164,7 @@ internal fun HomeScreen(
                 isCurrentLocation = city == null,
                 pageCount = pagerState?.pageCount ?: 1,
                 currentPage = currentPage,
+                pagePosition = { pagerState?.let { it.currentPage + it.currentPageOffsetFraction } ?: 0f },
                 scrollBehavior = scrollBehavior,
                 onSearchClick = onSearchClick,
                 onSettingsClick = onSettingsClick,

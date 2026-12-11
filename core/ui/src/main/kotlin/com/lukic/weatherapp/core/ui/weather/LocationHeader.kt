@@ -43,13 +43,6 @@ internal fun LocationHeader(
     showName: Boolean = true,
     action: (@Composable () -> Unit)? = null,
 ) {
-    val context = LocalContext.current
-    val updatedAt = remember(weather.fetchedAt, weather.utcOffset) {
-        // Respects the user's 12/24-hour setting; rendered in the location's own time zone.
-        DateFormat.getTimeFormat(context)
-            .apply { timeZone = TimeZone.getTimeZone(weather.utcOffset) }
-            .format(Date.from(weather.fetchedAt))
-    }
     val place = placeLabel(locationName, weather.countryCode)
     val dimensions = WeatherTheme.dimensions
 
@@ -75,13 +68,27 @@ internal fun LocationHeader(
                 }
             }
             Text(
-                text = stringResource(R.string.weather_updated_at, updatedAt),
+                text = updatedAtLabel(weather),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         action?.invoke()
     }
+}
+
+/**
+ * "Updated 14:05": when [weather] was fetched, in the place's own time zone and the user's 12/24-hour setting.
+ */
+@Composable
+fun updatedAtLabel(weather: CurrentWeather): String {
+    val context = LocalContext.current
+    val time = remember(context, weather.fetchedAt, weather.utcOffset) {
+        DateFormat.getTimeFormat(context)
+            .apply { timeZone = TimeZone.getTimeZone(weather.utcOffset) }
+            .format(Date.from(weather.fetchedAt))
+    }
+    return stringResource(R.string.weather_updated_at, time)
 }
 
 /** A place's name as the heading of its weather, e.g. "Split, Croatia" (see [placeLabel]). */

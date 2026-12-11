@@ -7,7 +7,10 @@ import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.lukic.weatherapp.core.designsystem.theme.WeatherTheme
 import com.lukic.weatherapp.core.model.location.SavedCityStatus
@@ -33,6 +36,14 @@ class CityWeatherScreenTest {
     }
 
     private val calls = mutableListOf<String>()
+
+    private val successState = CityWeatherUiState.Success(
+        weather = WeatherPreviewData.weather.copy(countryCode = "AT"),
+        forecast = WeatherPreviewData.forecast,
+        units = UnitPreferences.Metric,
+        isRefreshing = false,
+        refreshError = null,
+    )
 
     private fun setContent(uiState: CityWeatherUiState, saveState: SavedCityStatus = SavedCityStatus()) {
         composeTestRule.setContent {
@@ -75,20 +86,26 @@ class CityWeatherScreenTest {
 
     @Test
     fun success_showsTheSearchedNameAndGoesBack() {
-        setContent(
-            CityWeatherUiState.Success(
-                weather = WeatherPreviewData.weather.copy(countryCode = "AT"),
-                forecast = WeatherPreviewData.forecast,
-                units = UnitPreferences.Metric,
-                isRefreshing = false,
-                refreshError = null,
-            ),
-        )
+        setContent(successState)
 
         composeTestRule.onNodeWithText("Vienna, Austria").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Back").performClick()
 
         assertEquals(listOf("back"), calls)
+    }
+
+    @Test
+    fun scrollingTheWeather_collapsesTheBarToBackNameAndSave() {
+        setContent(successState)
+        composeTestRule.onNodeWithText("Updated", substring = true).assertIsDisplayed()
+
+        composeTestRule.onRoot().performTouchInput { swipeUp() }
+
+        // Folded away and hidden from screen readers; the rest of the bar stays.
+        composeTestRule.onNodeWithText("Updated", substring = true).assertDoesNotExist()
+        composeTestRule.onNodeWithText("Vienna, Austria").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Back").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Save city").assertIsDisplayed()
     }
 
     @Test

@@ -36,7 +36,7 @@ class CityScreenshotTest {
         }
     }
 
-    /** The name is shown while loading, exactly where it stays once the weather is in. */
+    /** The name is in the top bar from the start, while the weather loads. */
     @PreviewTest
     @Preview(showBackground = true)
     @Composable
