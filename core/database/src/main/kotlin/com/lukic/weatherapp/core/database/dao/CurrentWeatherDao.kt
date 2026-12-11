@@ -14,6 +14,10 @@ interface CurrentWeatherDao {
     @Query("SELECT fetchedAtEpochMillis FROM current_weather WHERE locationKey = :locationKey")
     suspend fun getFetchedAt(locationKey: String): Long?
 
+    /** The language the location's place name was fetched in. */
+    @Query("SELECT language FROM current_weather WHERE locationKey = :locationKey")
+    suspend fun getLanguage(locationKey: String): String?
+
     @Upsert
     suspend fun upsert(entity: CurrentWeatherEntity)
 

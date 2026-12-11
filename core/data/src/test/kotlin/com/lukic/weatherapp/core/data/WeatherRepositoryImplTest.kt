@@ -90,6 +90,21 @@ class WeatherRepositoryImplTest {
         assertEquals("Split", repository().observeCurrentWeather(coordinates).first()?.locationName)
     }
 
+    @Test
+    fun `a fresh cache is downloaded again when the app's language changed`() = runTest {
+        network.placeResult = DataResult.Success(listOf(zagreb))
+        val repository = repository()
+        withDefaultLocale(Locale.ENGLISH) { repository.refreshWeather(coordinates, force = false) }
+        clock = Clock.offset(clock, Duration.ofMinutes(5))
+
+        withDefaultLocale(Locale.ENGLISH) { repository.refreshWeather(coordinates, force = false) }
+        assertEquals(1, network.weatherRequests)
+
+        withDefaultLocale(Locale.forLanguageTag("hr-HR")) { repository.refreshWeather(coordinates, force = false) }
+        assertEquals(2, network.weatherRequests)
+        assertEquals("Grad Zagreb", repository.observeCurrentWeather(coordinates).first()?.locationName)
+    }
+
     private suspend fun withDefaultLocale(locale: Locale, block: suspend () -> Unit) {
         val previous = Locale.getDefault()
         Locale.setDefault(locale)
@@ -256,6 +271,8 @@ private class FakeCurrentWeatherDao : CurrentWeatherDao {
     override fun observe(locationKey: String): Flow<CurrentWeatherEntity?> = stored.map { it[locationKey] }
 
     override suspend fun getFetchedAt(locationKey: String): Long? = stored.value[locationKey]?.fetchedAtEpochMillis
+
+    override suspend fun getLanguage(locationKey: String): String? = stored.value[locationKey]?.language
 
     override suspend fun upsert(entity: CurrentWeatherEntity) {
         stored.update { it + (entity.locationKey to entity) }

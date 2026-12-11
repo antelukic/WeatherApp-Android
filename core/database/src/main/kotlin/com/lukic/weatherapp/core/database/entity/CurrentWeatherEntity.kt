@@ -1,5 +1,6 @@
 package com.lukic.weatherapp.core.database.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.lukic.weatherapp.core.model.location.Coordinates
@@ -33,6 +34,12 @@ data class CurrentWeatherEntity(
     val observedAtEpochSeconds: Long,
     val utcOffsetSeconds: Int,
     val fetchedAtEpochMillis: Long,
+    /**
+     * The language [locationName] was fetched in. Weather saved before it was recorded has an empty one, so a
+     * different app language makes the cache stale and the name follows the new language.
+     */
+    @ColumnInfo(defaultValue = "")
+    val language: String,
 )
 
 fun CurrentWeatherEntity.asExternalModel() = CurrentWeather(
@@ -53,8 +60,11 @@ fun CurrentWeatherEntity.asExternalModel() = CurrentWeather(
     fetchedAt = Instant.ofEpochMilli(fetchedAtEpochMillis),
 )
 
-/** Stores [this] under [locationKey], the key of the coordinates that were requested. */
-fun CurrentWeather.asEntity(locationKey: String) = CurrentWeatherEntity(
+/**
+ * Stores [this] under [locationKey], the key of the coordinates that were requested; [language] is the one its
+ * place name is in.
+ */
+fun CurrentWeather.asEntity(locationKey: String, language: String) = CurrentWeatherEntity(
     locationKey = locationKey,
     locationName = locationName,
     countryCode = countryCode,
@@ -72,4 +82,5 @@ fun CurrentWeather.asEntity(locationKey: String) = CurrentWeatherEntity(
     observedAtEpochSeconds = observedAt.epochSecond,
     utcOffsetSeconds = utcOffset.totalSeconds,
     fetchedAtEpochMillis = fetchedAt.toEpochMilli(),
+    language = language,
 )

@@ -1,5 +1,6 @@
 package com.lukic.weatherapp.core.database
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.lukic.weatherapp.core.database.dao.CurrentWeatherDao
@@ -16,8 +17,12 @@ import com.lukic.weatherapp.core.database.entity.RecentCityEntity
  */
 @Database(
     entities = [CurrentWeatherEntity::class, ForecastEntryEntity::class, RecentCityEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true,
+    autoMigrations = [
+        // 2: current_weather.language.
+        AutoMigration(from = 1, to = 2),
+    ],
 )
 internal abstract class WeatherDatabase : RoomDatabase() {
     abstract fun currentWeatherDao(): CurrentWeatherDao

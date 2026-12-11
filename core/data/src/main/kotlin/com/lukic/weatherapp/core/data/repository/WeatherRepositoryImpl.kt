@@ -72,51 +72,59 @@ internal class WeatherRepositoryImpl @Inject constructor(
 
     override suspend fun refreshWeather(coordinates: Coordinates, force: Boolean): EmptyResult<NetworkError> {
         val locationKey = coordinates.cacheKey
+        // Read once, so the freshness check and the saved place name agree even if the language changes meanwhile.
+        val language = deviceLanguage()
         return refreshMutex.withLock {
-            if (!force && isFresh(locationKey)) DataResult.Success(Unit) else download(coordinates, locationKey)
+            if (!force && isFresh(locationKey, language)) {
+                DataResult.Success(Unit)
+            } else {
+                download(coordinates, locationKey, language)
+            }
         }
     }
 
-    private suspend fun download(coordinates: Coordinates, locationKey: String): EmptyResult<NetworkError> =
-        coroutineScope {
-            // UV (a separate, non-essential source), the place's name and the forecast are fetched in parallel.
-            val uvIndex = async { networkDataSource.getUvIndex(coordinates) }
-            val place = async { networkDataSource.getPlace(coordinates) }
-            val forecast = async { networkDataSource.getForecast(coordinates) }
-            when (val weather = networkDataSource.getCurrentWeather(coordinates)) {
-                is DataResult.Failure -> {
-                    uvIndex.cancel()
-                    place.cancel()
-                    forecast.cancel()
-                    weather
-                }
+    private suspend fun download(
+        coordinates: Coordinates,
+        locationKey: String,
+        language: String,
+    ): EmptyResult<NetworkError> = coroutineScope {
+        // UV (a separate, non-essential source), the place's name and the forecast are fetched in parallel.
+        val uvIndex = async { networkDataSource.getUvIndex(coordinates) }
+        val place = async { networkDataSource.getPlace(coordinates) }
+        val forecast = async { networkDataSource.getForecast(coordinates) }
+        when (val weather = networkDataSource.getCurrentWeather(coordinates)) {
+            is DataResult.Failure -> {
+                uvIndex.cancel()
+                place.cancel()
+                forecast.cancel()
+                weather
+            }
 
-                is DataResult.Success -> {
-                    val now = clock.instant()
-                    saveCurrentWeather(weather.data, uvIndex.await(), place.await(), locationKey, now)
-                    // A failed forecast keeps the previously cached one; the error is still reported.
-                    val forecastResult = forecast.await()
-                    if (forecastResult is DataResult.Success) saveForecast(forecastResult.data, locationKey, now)
-                    deleteStaleLocations(now)
-                    forecastResult as? DataResult.Failure ?: DataResult.Success(Unit)
-                }
+            is DataResult.Success -> {
+                val now = clock.instant()
+                val current = weather.data.withExtras(uvIndex.await(), place.await(), now, language)
+                currentWeatherDao.upsert(current.asEntity(locationKey, language))
+                // A failed forecast keeps the previously cached one; the error is still reported.
+                val forecastResult = forecast.await()
+                if (forecastResult is DataResult.Success) saveForecast(forecastResult.data, locationKey, now)
+                deleteStaleLocations(now)
+                forecastResult as? DataResult.Failure ?: DataResult.Success(Unit)
             }
         }
+    }
 
-    private suspend fun saveCurrentWeather(
-        weather: NetworkCurrentWeather,
+    /** The current weather with the UV index and the place's name in [language], from their own sources. */
+    private fun NetworkCurrentWeather.withExtras(
         uvIndex: DataResult<NetworkUvIndex, NetworkError>,
         place: DataResult<List<NetworkCity>, NetworkError>,
-        locationKey: String,
         now: Instant,
-    ) {
+        language: String,
+    ): CurrentWeather {
         // The UV index at the moment of the download, like the rest of the current weather.
         val uvi = (uvIndex as? DataResult.Success)?.data?.valueAt(now)
         // Without a place (failed lookup, or none there) the weather response's own name is used.
-        val placeName = (place as? DataResult.Success)?.data?.firstOrNull()?.localName(deviceLanguage())
-        currentWeatherDao.upsert(
-            weather.asExternalModel(uvIndex = uvi, fetchedAt = now, placeName = placeName).asEntity(locationKey),
-        )
+        val placeName = (place as? DataResult.Success)?.data?.firstOrNull()?.localName(language)
+        return asExternalModel(uvIndex = uvi, fetchedAt = now, placeName = placeName)
     }
 
     private suspend fun saveForecast(forecast: NetworkForecast, locationKey: String, now: Instant) {
@@ -134,10 +142,14 @@ internal class WeatherRepositoryImpl @Inject constructor(
         forecastDao.deleteFetchedBefore(cutoff)
     }
 
-    /** Fresh only when both the current weather and the forecast were fetched within [CACHE_TTL]. */
-    private suspend fun isFresh(locationKey: String): Boolean {
+    /**
+     * Fresh only when both the current weather and the forecast were fetched within [CACHE_TTL], and the place
+     * name is in the app's current [language] (after a language change the name follows on the next refresh).
+     */
+    private suspend fun isFresh(locationKey: String, language: String): Boolean {
         val fetchedAt = listOf(currentWeatherDao.getFetchedAt(locationKey), forecastDao.getFetchedAt(locationKey))
-        return fetchedAt.all { it != null && clock.millis() - it < CACHE_TTL.toMillis() }
+        return fetchedAt.all { it != null && clock.millis() - it < CACHE_TTL.toMillis() } &&
+            currentWeatherDao.getLanguage(locationKey) == language
     }
 
     internal companion object {

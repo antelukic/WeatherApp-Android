@@ -56,6 +56,15 @@ class CurrentWeatherDaoTest {
     }
 
     @Test
+    fun languageIsNullForUnknownLocationsAndStoredOtherwise() = runTest {
+        assertNull(dao.getLanguage(KEY))
+
+        dao.upsert(entity())
+
+        assertEquals("hr", dao.getLanguage(KEY))
+    }
+
+    @Test
     fun fetchedAtIsNullForUnknownLocationsAndStoredOtherwise() = runTest {
         assertNull(dao.getFetchedAt(KEY))
 
@@ -105,6 +114,7 @@ class CurrentWeatherDaoTest {
             observedAtEpochSeconds = 1_781_517_600,
             utcOffsetSeconds = 7200,
             fetchedAtEpochMillis = fetchedAt,
+            language = "hr",
         )
 
     private companion object {
