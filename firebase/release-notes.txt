@@ -1,1 +1,6 @@
-First testing build: current location weather, the 24-hour and 4-day forecast, city search, saved places, settings, severe weather alerts and the home screen widget.
+What's new:
+- The app is now in Croatian, German, Spanish, Italian and French, following the phone's language (or the app's own language setting on Android 13+).
+- Your current location is named by its city (e.g. "Zagreb") instead of a nearby district, and the name follows the language.
+- On a searched city, the name and the time of the last update are in the top bar, which collapses as you scroll.
+- The page dots on home slide along as you swipe between places.
+- Notification categories in system settings use the app's language.
