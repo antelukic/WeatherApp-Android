@@ -23,7 +23,8 @@ internal class NotificationSchedulingImpl @Inject constructor(
 ) : NotificationScheduling {
 
     override fun start() {
-        scope.launch { NotificationChannels.create(context) }
+        // Created at start, and again in the new language after a language change, as the app keeps running.
+        scope.launch { context.appLocales().collect { NotificationChannels.create(context) } }
         scope.launch { followMorningSummary() }
         WeatherCheck.entries.forEach { check -> scope.launch { followCheck(check) } }
     }
