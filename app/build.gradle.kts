@@ -1,13 +1,49 @@
+import com.google.firebase.appdistribution.gradle.firebaseAppDistribution
+import java.io.StringReader
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.weatherapp.android.application)
     alias(libs.plugins.weatherapp.android.application.compose)
     alias(libs.plugins.weatherapp.hilt)
     alias(libs.plugins.aboutlibraries.android)
     alias(libs.plugins.baselineprofile)
+    alias(libs.plugins.firebase.appdistribution)
 }
+
+// The release signing key, from keystore.properties in the project root (kept out of git):
+// storeFile, storePassword, keyAlias and keyPassword. Without it, release builds are left unsigned.
+// The app's ID in Firebase (FIREBASE_APP_ID in local.properties), for uploading testing builds.
+val firebaseAppId: String? = providers
+    .fileContents(isolated.rootProject.projectDirectory.file("local.properties"))
+    .asText
+    .map { text -> Properties().apply { load(StringReader(text)) }.getProperty("FIREBASE_APP_ID").orEmpty() }
+    .orNull
+    ?.takeIf { it.isNotBlank() }
+
+val releaseSigning: Properties? = providers
+    .fileContents(isolated.rootProject.projectDirectory.file("keystore.properties"))
+    .asText
+    .map { text -> Properties().apply { load(StringReader(text)) } }
+    .orNull
 
 android {
     namespace = "com.lukic.weatherapp"
+
+    signingConfigs {
+        if (releaseSigning != null) {
+            create("release") {
+                fun property(name: String) =
+                    requireNotNull(releaseSigning.getProperty(name)?.takeIf { it.isNotBlank() }) {
+                        "$name is missing from keystore.properties."
+                    }
+                storeFile = rootProject.file(property("storeFile"))
+                storePassword = property("storePassword")
+                keyAlias = property("keyAlias")
+                keyPassword = property("keyPassword")
+            }
+        }
+    }
 
     defaultConfig {
         applicationId = "com.lukic.weatherapp"
@@ -22,6 +58,14 @@ android {
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
+            // Sends the signed APK to the testers group: ./gradlew distributeRelease
+            firebaseAppDistribution {
+                artifactType = "APK"
+                firebaseAppId?.let { appId = it }
+                groups = "testers"
+                releaseNotesFile = rootProject.file("firebase/release-notes.txt").path
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -29,6 +73,22 @@ android {
                 "proguard-rules.pro",
             )
         }
+    }
+}
+
+// Builds the signed release APK and sends it to the testers group in Firebase App Distribution, with the notes in
+// firebase/release-notes.txt. Raise versionCode first, or testers can't install it over the previous build.
+tasks.register("distributeRelease") {
+    group = "distribution"
+    description = "Builds the signed release APK and uploads it to Firebase App Distribution."
+    dependsOn("assembleRelease", "appDistributionUploadRelease")
+}
+
+tasks.matching { it.name == "appDistributionUploadRelease" }.configureEach {
+    mustRunAfter("assembleRelease")
+    val isSigned = releaseSigning != null
+    doFirst {
+        check(isSigned) { "The release APK isn't signed: add keystore.properties (see app/build.gradle.kts)." }
     }
 }
 

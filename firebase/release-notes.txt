@@ -1,0 +1,1 @@
+First testing build: current location weather, the 24-hour and 4-day forecast, city search, saved places, settings, severe weather alerts and the home screen widget.
