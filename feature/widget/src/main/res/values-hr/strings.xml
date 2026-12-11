@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Vrijeme tamo gdje jesi</string>
+    <string name="widget_no_location">Otvori aplikaciju za prikaz vremena ovdje</string>
+    <string name="widget_no_location_access">Dopusti pristup lokaciji za prikaz vremena ovdje</string>
+    <string name="widget_updated_at">Ažurirano %1$s</string>
+    <string name="widget_high_low">Maks. %1$s · Min. %2$s</string>
+</resources>

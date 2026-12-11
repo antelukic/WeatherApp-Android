@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Das Wetter an deinem Standort</string>
+    <string name="widget_no_location">Öffne die App, um hier das Wetter zu sehen</string>
+    <string name="widget_no_location_access">Erlaube den Standortzugriff, um hier das Wetter zu sehen</string>
+    <string name="widget_updated_at">Aktualisiert %1$s</string>
+    <string name="widget_high_low">H %1$s · T %2$s</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_search">Stadt suchen</string>
+    <string name="home_settings">Einstellungen</string>
+    <string name="home_current_location">Dein aktueller Standort</string>
+    <string name="home_page_indicator">Ort %1$d von %2$d</string>
+    <string name="home_permission_title">Sieh dir das Wetter an deinem Standort an</string>
+    <string name="home_permission_body">Erlaube den Zugriff auf deinen ungefähren Standort, um dort das Wetter anzuzeigen. Dein Standort wird nur zum Abrufen des Wetters verwendet.</string>
+    <string name="home_permission_action">Standortzugriff erlauben</string>
+    <string name="home_permission_denied_body">Der Standortzugriff ist für diese App deaktiviert. Aktiviere ihn in den App-Einstellungen, um dein lokales Wetter zu sehen.</string>
+    <string name="home_permission_settings_action">Einstellungen öffnen</string>
+    <string name="home_location_disabled_title">Standort ist deaktiviert</string>
+    <string name="home_location_disabled_body">Aktiviere die Standortdienste, damit wir das Wetter in deiner Nähe finden können.</string>
+    <string name="home_location_disabled_action">Standort aktivieren</string>
+    <string name="home_location_unavailable_title">Standort nicht gefunden</string>
+    <string name="home_location_unavailable_body">Dein Gerät konnte gerade nicht bestimmen, wo du bist. Bitte versuche es gleich noch einmal.</string>
+    <string name="home_message_location_failed">Dein Standort konnte nicht aktualisiert werden. Der letzte bekannte Ort wird angezeigt.</string>
+</resources>

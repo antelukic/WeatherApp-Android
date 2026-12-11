@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_placeholder">Stadt suchen</string>
+    <string name="search_back">Zurück</string>
+    <string name="search_clear">Suche löschen</string>
+    <string name="search_loading">Suche läuft</string>
+    <string name="search_hint">Finde das Wetter überall, indem du nach einer Stadt suchst.</string>
+    <string name="search_recent_title">Zuletzt gesucht</string>
+    <string name="search_recent_clear_all">Alle löschen</string>
+    <string name="search_recent_remove">%1$s entfernen</string>
+    <string name="search_no_results_title">Keine Städte gefunden</string>
+    <string name="search_no_results_body">Prüfe die Schreibweise oder versuche es mit einer größeren Stadt in der Nähe.</string>
+    <string name="search_error_offline_title">Du bist offline</string>
+    <string name="search_error_offline_body">Verbinde dich mit dem Internet, um nach Städten zu suchen.</string>
+    <string name="search_error_generic_title">Suche nicht verfügbar</string>
+    <string name="search_error_generic_body">Die Suche ist gerade nicht möglich. Bitte versuche es erneut.</string>
+    <string name="search_retry">Erneut versuchen</string>
+</resources>

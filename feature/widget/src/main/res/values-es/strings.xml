@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">El tiempo donde estás</string>
+    <string name="widget_no_location">Abre la aplicación para ver el tiempo aquí</string>
+    <string name="widget_no_location_access">Permite el acceso a la ubicación para ver el tiempo aquí</string>
+    <string name="widget_updated_at">Actualizado %1$s</string>
+    <string name="widget_high_low">Máx. %1$s · Mín. %2$s</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_search">Traži grad</string>
+    <string name="home_settings">Postavke</string>
+    <string name="home_current_location">Tvoja trenutna lokacija</string>
+    <string name="home_page_indicator">Lokacija %1$d od %2$d</string>
+    <string name="home_permission_title">Pogledaj vrijeme tamo gdje jesi</string>
+    <string name="home_permission_body">Dopusti pristup približnoj lokaciji za prikaz vremena tamo gdje jesi. Lokacija se koristi samo za dohvaćanje vremena.</string>
+    <string name="home_permission_action">Dopusti pristup lokaciji</string>
+    <string name="home_permission_denied_body">Pristup lokaciji isključen je za ovu aplikaciju. Uključi ga u postavkama aplikacije za prikaz lokalnog vremena.</string>
+    <string name="home_permission_settings_action">Otvori postavke</string>
+    <string name="home_location_disabled_title">Lokacija je isključena</string>
+    <string name="home_location_disabled_body">Uključi usluge lokacije kako bismo pronašli vrijeme u tvojoj blizini.</string>
+    <string name="home_location_disabled_action">Uključi lokaciju</string>
+    <string name="home_location_unavailable_title">Lokacija nije pronađena</string>
+    <string name="home_location_unavailable_body">Uređaj trenutno ne može odrediti gdje se nalaziš. Pokušaj ponovno za trenutak.</string>
+    <string name="home_message_location_failed">Ažuriranje lokacije nije uspjelo. Prikazuje se zadnje poznato mjesto.</string>
+</resources>

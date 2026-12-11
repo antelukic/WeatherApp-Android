@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="condition_clear">Vedro</string>
+    <string name="condition_partly_cloudy">Djelomično oblačno</string>
+    <string name="condition_cloudy">Oblačno</string>
+    <string name="condition_drizzle">Rosulja</string>
+    <string name="condition_rain">Kiša</string>
+    <string name="condition_thunderstorm">Grmljavina</string>
+    <string name="condition_snow">Snijeg</string>
+    <string name="condition_sleet">Susnježica</string>
+    <string name="condition_fog">Magla</string>
+    <string name="condition_haze">Sumaglica</string>
+    <string name="condition_squall">Olujni udari</string>
+    <string name="condition_tornado">Tornado</string>
+    <string name="condition_unknown">Nepoznato</string>
+    <string name="uv_level_low">Nizak</string>
+    <string name="uv_level_moderate">Umjeren</string>
+    <string name="uv_level_high">Visok</string>
+    <string name="uv_level_very_high">Vrlo visok</string>
+    <string name="uv_level_extreme">Ekstreman</string>
+    <string name="unit_percent">%1$d%%</string>
+    <string name="weather_updated_at">Ažurirano %1$s</string>
+    <string name="weather_place_unknown">Trenutna lokacija</string>
+    <string name="weather_details_title">Detalji</string>
+    <string name="weather_forecast_hourly_title">Sljedeća 24 sata</string>
+    <string name="weather_forecast_daily_title">Sljedeći dani</string>
+    <string name="weather_forecast_rain_chance">Kiša %1$s</string>
+    <string name="weather_forecast_precipitation_description">Vjerojatnost oborina %1$s</string>
+    <string name="weather_forecast_high_low_description">Najviša %1$s, najniža %2$s</string>
+    <string name="weather_detail_feels_like">Osjećaj</string>
+    <string name="weather_detail_humidity">Vlažnost</string>
+    <string name="weather_detail_wind">Vjetar</string>
+    <string name="weather_detail_pressure">Tlak</string>
+    <string name="weather_detail_visibility">Vidljivost</string>
+    <string name="weather_detail_uv_index">UV indeks</string>
+    <string name="weather_loading">Učitavanje vremena</string>
+    <string name="weather_error_offline_title">Nema internetske veze</string>
+    <string name="weather_error_offline_body">Poveži se s internetom za prikaz vremena.</string>
+    <string name="weather_error_generic_title">Vrijeme nije dostupno</string>
+    <string name="weather_error_generic_body">Trenutno ne možemo učitati vrijeme. Pokušaj ponovno.</string>
+    <string name="weather_retry">Pokušaj ponovno</string>
+    <string name="weather_message_offline">Nema internetske veze. Prikazuje se zadnje spremljeno vrijeme.</string>
+    <string name="weather_message_refresh_failed">Osvježavanje vremena nije uspjelo.</string>
+</resources>

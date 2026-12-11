@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_placeholder">Rechercher une ville</string>
+    <string name="search_back">Retour</string>
+    <string name="search_clear">Effacer la recherche</string>
+    <string name="search_loading">Recherche en cours</string>
+    <string name="search_hint">Trouvez la météo partout en recherchant une ville.</string>
+    <string name="search_recent_title">Récentes</string>
+    <string name="search_recent_clear_all">Tout effacer</string>
+    <string name="search_recent_remove">Supprimer %1$s</string>
+    <string name="search_no_results_title">Aucune ville trouvée</string>
+    <string name="search_no_results_body">Vérifiez l\'orthographe ou essayez une ville plus grande à proximité.</string>
+    <string name="search_error_offline_title">Vous êtes hors connexion</string>
+    <string name="search_error_offline_body">Connectez-vous à Internet pour rechercher des villes.</string>
+    <string name="search_error_generic_title">Recherche indisponible</string>
+    <string name="search_error_generic_body">Impossible d\'effectuer la recherche pour le moment. Veuillez réessayer.</string>
+    <string name="search_retry">Réessayer</string>
+</resources>

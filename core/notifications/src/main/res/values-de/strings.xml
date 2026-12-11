@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_morning_summary">Morgenübersicht</string>
+    <string name="notification_channel_morning_summary_description">Das heutige Wetter an deinem Standort, einmal täglich</string>
+    <string name="notification_morning_summary_text">Heute %1$s bis %2$s, %3$s Regenwahrscheinlichkeit</string>
+    <string name="notification_morning_summary_text_dry">Heute %1$s bis %2$s</string>
+    <string name="notification_channel_rain_soon">Bald Regen</string>
+    <string name="notification_channel_rain_soon_description">Ein Hinweis, wenn in den nächsten Stunden Regen oder Schnee wahrscheinlich ist</string>
+    <string name="notification_rain_soon_title_rain">Bald Regen in %1$s</string>
+    <string name="notification_rain_soon_title_snow">Bald Schnee in %1$s</string>
+    <string name="notification_rain_soon_title_sleet">Bald Schneeregen in %1$s</string>
+    <string name="notification_rain_soon_text_rain">Regen wahrscheinlich ab %1$s, %2$s Wahrscheinlichkeit</string>
+    <string name="notification_rain_soon_text_snow">Schnee wahrscheinlich ab %1$s, %2$s Wahrscheinlichkeit</string>
+    <string name="notification_rain_soon_text_sleet">Schneeregen wahrscheinlich ab %1$s, %2$s Wahrscheinlichkeit</string>
+    <string name="notification_channel_severe_weather">Unwetter</string>
+    <string name="notification_channel_severe_weather_description">Gewitter, Starkregen oder starker Schneefall und Sturm in den nächsten 12 Stunden</string>
+    <string name="notification_severe_title_thunderstorm">Gewitter in %1$s</string>
+    <string name="notification_severe_title_heavy_rain">Starkregen in %1$s</string>
+    <string name="notification_severe_title_heavy_snow">Starker Schneefall in %1$s</string>
+    <string name="notification_severe_title_strong_wind">Starker Wind in %1$s</string>
+    <string name="notification_severe_text_chance">Ab %1$s, %2$s Wahrscheinlichkeit</string>
+    <string name="notification_severe_text_gusts">Ab %1$s, Böen bis %2$s</string>
+    <string name="notification_severe_title_several">Unwetter in %1$s</string>
+    <string name="notification_severe_line_thunderstorm">Gewitter ab %1$s, %2$s Wahrscheinlichkeit</string>
+    <string name="notification_severe_line_heavy_rain">Starkregen ab %1$s, %2$s Wahrscheinlichkeit</string>
+    <string name="notification_severe_line_heavy_snow">Starker Schneefall ab %1$s, %2$s Wahrscheinlichkeit</string>
+    <string name="notification_severe_line_strong_wind">Starker Wind ab %1$s, Böen bis %2$s</string>
+</resources>

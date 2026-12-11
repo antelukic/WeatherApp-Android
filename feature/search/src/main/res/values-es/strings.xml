@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_placeholder">Buscar una ciudad</string>
+    <string name="search_back">Atrás</string>
+    <string name="search_clear">Borrar búsqueda</string>
+    <string name="search_loading">Buscando</string>
+    <string name="search_hint">Consulta el tiempo en cualquier lugar buscando una ciudad.</string>
+    <string name="search_recent_title">Recientes</string>
+    <string name="search_recent_clear_all">Borrar todo</string>
+    <string name="search_recent_remove">Quitar %1$s</string>
+    <string name="search_no_results_title">No se han encontrado ciudades</string>
+    <string name="search_no_results_body">Revisa la ortografía o prueba con una ciudad más grande cercana.</string>
+    <string name="search_error_offline_title">No tienes conexión</string>
+    <string name="search_error_offline_body">Conéctate a internet para buscar ciudades.</string>
+    <string name="search_error_generic_title">La búsqueda no está disponible</string>
+    <string name="search_error_generic_body">No hemos podido buscar. Inténtalo de nuevo.</string>
+    <string name="search_retry">Reintentar</string>
+</resources>

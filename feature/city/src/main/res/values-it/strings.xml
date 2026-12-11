@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="city_back">Indietro</string>
+    <string name="city_save">Salva città</string>
+    <string name="city_unsave">Rimuovi dalle città salvate</string>
+    <plurals name="city_save_limit_reached">
+        <item quantity="one">Puoi salvare fino a %1$d città. Rimuovila per aggiungerne un\'altra.</item>
+        <item quantity="many">Puoi salvare fino a %1$d città. Rimuovine una per aggiungerne un\'altra.</item>
+        <item quantity="other">Puoi salvare fino a %1$d città. Rimuovine una per aggiungerne un\'altra.</item>
+    </plurals>
+</resources>

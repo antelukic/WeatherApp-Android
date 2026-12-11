@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_search">Rechercher une ville</string>
+    <string name="home_settings">Paramètres</string>
+    <string name="home_current_location">Votre position actuelle</string>
+    <string name="home_page_indicator">Lieu %1$d sur %2$d</string>
+    <string name="home_permission_title">Consultez la météo là où vous êtes</string>
+    <string name="home_permission_body">Autorisez l\'accès à votre position approximative pour afficher la météo là où vous êtes. Votre position sert uniquement à obtenir la météo.</string>
+    <string name="home_permission_action">Autoriser l\'accès à la position</string>
+    <string name="home_permission_denied_body">L\'accès à la position est désactivé pour cette application. Activez-le dans les paramètres de l\'application pour voir la météo locale.</string>
+    <string name="home_permission_settings_action">Ouvrir les paramètres</string>
+    <string name="home_location_disabled_title">La localisation est désactivée</string>
+    <string name="home_location_disabled_body">Activez les services de localisation pour que nous puissions trouver la météo près de vous.</string>
+    <string name="home_location_disabled_action">Activer la localisation</string>
+    <string name="home_location_unavailable_title">Position introuvable</string>
+    <string name="home_location_unavailable_body">Votre appareil n\'a pas pu déterminer où vous êtes. Veuillez réessayer dans un instant.</string>
+    <string name="home_message_location_failed">Impossible de mettre à jour votre position. Le dernier lieu connu est affiché.</string>
+</resources>

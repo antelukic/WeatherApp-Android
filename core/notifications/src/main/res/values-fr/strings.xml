@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_morning_summary">Résumé du matin</string>
+    <string name="notification_channel_morning_summary_description">La météo du jour là où vous êtes, une fois par jour</string>
+    <string name="notification_morning_summary_text">Aujourd\'hui de %1$s à %2$s, %3$s de risque de pluie</string>
+    <string name="notification_morning_summary_text_dry">Aujourd\'hui de %1$s à %2$s</string>
+    <string name="notification_channel_rain_soon">Pluie imminente</string>
+    <string name="notification_channel_rain_soon_description">Une alerte quand de la pluie ou de la neige est probable dans les prochaines heures</string>
+    <string name="notification_rain_soon_title_rain">Pluie imminente à %1$s</string>
+    <string name="notification_rain_soon_title_snow">Neige imminente à %1$s</string>
+    <string name="notification_rain_soon_title_sleet">Neige fondue imminente à %1$s</string>
+    <string name="notification_rain_soon_text_rain">Pluie probable à partir de %1$s, probabilité de %2$s</string>
+    <string name="notification_rain_soon_text_snow">Neige probable à partir de %1$s, probabilité de %2$s</string>
+    <string name="notification_rain_soon_text_sleet">Neige fondue probable à partir de %1$s, probabilité de %2$s</string>
+    <string name="notification_channel_severe_weather">Intempéries</string>
+    <string name="notification_channel_severe_weather_description">Orages, fortes pluies ou chutes de neige et vent fort dans les 12 prochaines heures</string>
+    <string name="notification_severe_title_thunderstorm">Orage à %1$s</string>
+    <string name="notification_severe_title_heavy_rain">Fortes pluies à %1$s</string>
+    <string name="notification_severe_title_heavy_snow">Fortes chutes de neige à %1$s</string>
+    <string name="notification_severe_title_strong_wind">Vent fort à %1$s</string>
+    <string name="notification_severe_text_chance">À partir de %1$s, probabilité de %2$s</string>
+    <string name="notification_severe_text_gusts">À partir de %1$s, rafales jusqu\'à %2$s</string>
+    <string name="notification_severe_title_several">Intempéries à %1$s</string>
+    <string name="notification_severe_line_thunderstorm">Orage à partir de %1$s, probabilité de %2$s</string>
+    <string name="notification_severe_line_heavy_rain">Fortes pluies à partir de %1$s, probabilité de %2$s</string>
+    <string name="notification_severe_line_heavy_snow">Fortes chutes de neige à partir de %1$s, probabilité de %2$s</string>
+    <string name="notification_severe_line_strong_wind">Vent fort à partir de %1$s, rafales jusqu\'à %2$s</string>
+</resources>

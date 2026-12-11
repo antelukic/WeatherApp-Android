@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="city_back">Natrag</string>
+    <string name="city_save">Spremi grad</string>
+    <string name="city_unsave">Ukloni iz spremljenih gradova</string>
+    <plurals name="city_save_limit_reached">
+        <item quantity="one">Možeš spremiti najviše %1$d grad. Ukloni ga za dodavanje drugog.</item>
+        <item quantity="few">Možeš spremiti najviše %1$d grada. Ukloni jedan za dodavanje drugog.</item>
+        <item quantity="other">Možeš spremiti najviše %1$d gradova. Ukloni jedan za dodavanje drugog.</item>
+    </plurals>
+</resources>

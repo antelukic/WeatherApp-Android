@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">La météo là où vous êtes</string>
+    <string name="widget_no_location">Ouvrez l\'application pour voir la météo ici</string>
+    <string name="widget_no_location_access">Autorisez l\'accès à la position pour voir la météo ici</string>
+    <string name="widget_updated_at">Mis à jour à %1$s</string>
+    <string name="widget_high_low">Max %1$s · Min %2$s</string>
+</resources>

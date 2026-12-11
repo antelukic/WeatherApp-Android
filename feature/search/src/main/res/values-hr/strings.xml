@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_placeholder">Traži grad</string>
+    <string name="search_back">Natrag</string>
+    <string name="search_clear">Obriši pretragu</string>
+    <string name="search_loading">Pretraživanje</string>
+    <string name="search_hint">Pronađi vrijeme bilo gdje tako da potražiš grad.</string>
+    <string name="search_recent_title">Nedavno</string>
+    <string name="search_recent_clear_all">Obriši sve</string>
+    <string name="search_recent_remove">Ukloni %1$s</string>
+    <string name="search_no_results_title">Nema pronađenih gradova</string>
+    <string name="search_no_results_body">Provjeri pravopis ili pokušaj s većim gradom u blizini.</string>
+    <string name="search_error_offline_title">Nema internetske veze</string>
+    <string name="search_error_offline_body">Poveži se s internetom za pretraživanje gradova.</string>
+    <string name="search_error_generic_title">Pretraživanje nije dostupno</string>
+    <string name="search_error_generic_body">Trenutno ne možemo pretraživati. Pokušaj ponovno.</string>
+    <string name="search_retry">Pokušaj ponovno</string>
+</resources>

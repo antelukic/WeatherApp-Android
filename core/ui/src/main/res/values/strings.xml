@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- A city's region, e.g. "Virginia, United States". -->
-    <string name="city_region">%1$s, %2$s</string>
+    <string name="city_region" translatable="false">%1$s, %2$s</string>
 
     <!-- Weather conditions -->
     <string name="condition_clear">Clear</string>
@@ -26,24 +26,24 @@
     <string name="uv_level_extreme">Extreme</string>
 
     <!-- Units -->
-    <string name="unit_degrees">%1$d°</string>
-    <string name="unit_celsius">%1$d°C</string>
-    <string name="unit_fahrenheit">%1$d°F</string>
-    <string name="unit_kilometers_per_hour">%1$d km/h</string>
-    <string name="unit_miles_per_hour">%1$d mph</string>
-    <string name="unit_meters_per_second">%1$d m/s</string>
-    <string name="unit_knots">%1$d kn</string>
-    <string name="unit_kilometers">%1$s km</string>
-    <string name="unit_miles">%1$s mi</string>
-    <string name="unit_hectopascals">%1$d hPa</string>
-    <string name="unit_inches_of_mercury">%1$.2f inHg</string>
-    <string name="unit_millimeters_of_mercury">%1$d mmHg</string>
+    <string name="unit_degrees" translatable="false">%1$d°</string>
+    <string name="unit_celsius" translatable="false">%1$d°C</string>
+    <string name="unit_fahrenheit" translatable="false">%1$d°F</string>
+    <string name="unit_kilometers_per_hour" translatable="false">%1$d km/h</string>
+    <string name="unit_miles_per_hour" translatable="false">%1$d mph</string>
+    <string name="unit_meters_per_second" translatable="false">%1$d m/s</string>
+    <string name="unit_knots" translatable="false">%1$d kn</string>
+    <string name="unit_kilometers" translatable="false">%1$s km</string>
+    <string name="unit_miles" translatable="false">%1$s mi</string>
+    <string name="unit_hectopascals" translatable="false">%1$d hPa</string>
+    <string name="unit_inches_of_mercury" translatable="false">%1$.2f inHg</string>
+    <string name="unit_millimeters_of_mercury" translatable="false">%1$d mmHg</string>
     <string name="unit_percent">%1$d%%</string>
 
     <!-- Weather content shared by features -->
     <string name="weather_updated_at">Updated %1$s</string>
     <!-- Place name followed by its country, e.g. "Split, Croatia". -->
-    <string name="weather_place_with_country">%1$s, %2$s</string>
+    <string name="weather_place_with_country" translatable="false">%1$s, %2$s</string>
     <!-- Heading when the weather provider reports neither a place name nor a country (e.g. at sea). -->
     <string name="weather_place_unknown">Current location</string>
     <string name="weather_details_title">Details</string>

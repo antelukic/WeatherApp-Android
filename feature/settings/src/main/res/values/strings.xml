@@ -48,7 +48,7 @@
     <string name="settings_open_website">Open website</string>
 
     <!-- Between a library's version and its license, e.g. "3.6.2 · Apache License 2.0". -->
-    <string name="licenses_separator">" · "</string>
+    <string name="licenses_separator" translatable="false">" · "</string>
     <string name="licenses_close">Close</string>
     <string name="licenses_website">Website</string>
     <!-- Opens a license whose text isn't in the app. -->

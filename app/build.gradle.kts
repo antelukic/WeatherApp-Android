@@ -51,6 +51,14 @@ android {
         versionName = "1.0"
     }
 
+    androidResources {
+        // Lists the languages below in the system's per-app language setting (Android 13+).
+        generateLocaleConfig = true
+        // Only these languages ship, so library text (dialog buttons, the time picker) never mixes with English
+        // on a phone set to another language.
+        localeFilters += listOf("en", "hr", "de", "es", "it", "fr")
+    }
+
     buildFeatures {
         // The version name is shown in settings.
         buildConfig = true

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="condition_clear">Dégagé</string>
+    <string name="condition_partly_cloudy">Partiellement nuageux</string>
+    <string name="condition_cloudy">Nuageux</string>
+    <string name="condition_drizzle">Bruine</string>
+    <string name="condition_rain">Pluie</string>
+    <string name="condition_thunderstorm">Orage</string>
+    <string name="condition_snow">Neige</string>
+    <string name="condition_sleet">Neige fondue</string>
+    <string name="condition_fog">Brouillard</string>
+    <string name="condition_haze">Brume</string>
+    <string name="condition_squall">Grains</string>
+    <string name="condition_tornado">Tornade</string>
+    <string name="condition_unknown">Inconnu</string>
+    <string name="uv_level_low">Faible</string>
+    <string name="uv_level_moderate">Modéré</string>
+    <string name="uv_level_high">Élevé</string>
+    <string name="uv_level_very_high">Très élevé</string>
+    <string name="uv_level_extreme">Extrême</string>
+    <string name="unit_percent">%1$d %%</string>
+    <string name="weather_updated_at">Mis à jour à %1$s</string>
+    <string name="weather_place_unknown">Position actuelle</string>
+    <string name="weather_details_title">Détails</string>
+    <string name="weather_forecast_hourly_title">Prochaines 24 heures</string>
+    <string name="weather_forecast_daily_title">Prochains jours</string>
+    <string name="weather_forecast_rain_chance">Pluie %1$s</string>
+    <string name="weather_forecast_precipitation_description">%1$s de probabilité de précipitations</string>
+    <string name="weather_forecast_high_low_description">Maximale %1$s, minimale %2$s</string>
+    <string name="weather_detail_feels_like">Ressenti</string>
+    <string name="weather_detail_humidity">Humidité</string>
+    <string name="weather_detail_wind">Vent</string>
+    <string name="weather_detail_pressure">Pression</string>
+    <string name="weather_detail_visibility">Visibilité</string>
+    <string name="weather_detail_uv_index">Indice UV</string>
+    <string name="weather_loading">Chargement de la météo</string>
+    <string name="weather_error_offline_title">Vous êtes hors connexion</string>
+    <string name="weather_error_offline_body">Connectez-vous à Internet pour charger la météo.</string>
+    <string name="weather_error_generic_title">Météo indisponible</string>
+    <string name="weather_error_generic_body">Impossible de charger la météo pour le moment. Veuillez réessayer.</string>
+    <string name="weather_retry">Réessayer</string>
+    <string name="weather_message_offline">Vous êtes hors connexion. La dernière météo enregistrée est affichée.</string>
+    <string name="weather_message_refresh_failed">Impossible d\'actualiser la météo.</string>
+</resources>
